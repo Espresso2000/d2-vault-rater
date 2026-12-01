@@ -1187,6 +1187,10 @@ aside.drawer[data-mode=bottom].railed :is(.dp-hero, .dp-hero.art, .dp-sumbar, .d
 .drawer .dp-copy .row .perkline { display: none; }
 .drawer .dp-copy .row .nm { white-space: normal; overflow: visible; }
 .drawer .dp-copy .row:disabled { cursor: default; color: inherit; opacity: 1; }
+.dp-mw { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
+.dp-mw .msock { flex: none; }
+.dp-mw div { display: grid; gap: 2px; min-width: 0; }
+.dp-mw .cap { font-size: 10px; color: var(--faint); }
 .dp-copies { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 12px; align-items: start; }
 .dp-copies .pk-col { padding-inline: 6px; }
 .dp-dupes .pk-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; }
@@ -3752,7 +3756,12 @@ function vrMain() {
         <span class="tagtip" role="tooltip"><span><i>EVR</i>${w.et ? esc(tagDef(w.et).name) : "none"}</span><span><i>DIM</i>${esc(dimName(w))}</span></span></div>
       <div class="tagpop" id="tagpop" popover role="dialog" aria-label="Tags"></div>`;
   }
-  const copyCard = (c, self) => `<div class="dp-copy${self ? " self" : ""}" data-pw="${c.id}">${self ? '<span class="cap">This copy</span>' : ""}${self ? weaponRow(c).replace(/^<button class="([^"]*)" data-w="[^"]*"/, '<button class="$1" disabled') : weaponRow(c)}<div class="pk-cols">${perkColumns(c)}</div></div>`;
+  /** The masterwork under a copy's perks: its socket icon (hover for what it does) and name, as far as the report knows them. */
+  const copyMw = (c) => {
+    const i = (c.md || []).findIndex((x) => x.k === "masterwork"), x = c.md?.[i], name = x?.n || c.mw;
+    return name ? `<div class="dp-mw">${x?.ic ? `<button type="button" class="msock masterwork" data-ptip="md${i}" aria-label="${esc(name)}">${img(x.ic)}</button>` : ""}<div><span class="cap">Masterwork</span><b>${esc(name)}</b></div></div>` : "";
+  };
+  const copyCard = (c, self) => `<div class="dp-copy${self ? " self" : ""}" data-pw="${c.id}">${self ? '<span class="cap">This copy</span>' : ""}${self ? weaponRow(c).replace(/^<button class="([^"]*)" data-w="[^"]*"/, '<button class="$1" disabled') : weaponRow(c)}<div class="pk-cols">${perkColumns(c)}</div>${copyMw(c)}</div>`;
   const copiesPane = (w, copies) => `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Aegis pick</span><span><i class="lenh"></i>Enhanced</span><span>Hover or tap a perk for details</span></div><div class="dp-copies">${[copyCard(w, true), ...copies.map((c) => copyCard(c))].join("")}</div>${copies.length ? "" : '<p class="small muted">You have no other copy of this weapon.</p>'}`;
   const paintActs = (w) => { const box = $(".dp-acts", drawer); if (box && drawer.dataset.item === w.id) box.innerHTML = headActs(w); };
   function tagPicker(w) {
