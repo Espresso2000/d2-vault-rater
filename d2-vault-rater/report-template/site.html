@@ -1180,7 +1180,17 @@ button.d-close:hover { background: rgba(5,8,22,.9); border-color: var(--hover); 
 }
 aside.drawer[data-mode=bottom].railed :is(.dp-hero, .dp-hero.art, .dp-sumbar, .dp-body, .dp-dupes) { padding-left: 38px; }
 .dp-dupes { padding: 18px 20px 28px; display: grid; gap: 12px; }
-.drawer .dp-dupes .row .perkline { display: flex; flex-wrap: wrap; }
+/* Duplicates: this copy first, then the others, each with every perk it can use. The row's own perk summary would repeat them */
+.dp-copy { display: grid; gap: 10px; min-width: 0; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); }
+.dp-copy.self { border-color: rgba(var(--c3),.45); }
+.dp-copy > .cap { font-size: 10.5px; color: var(--green); }
+.drawer .dp-copy .row .perkline { display: none; }
+.drawer .dp-copy .row .nm { white-space: normal; overflow: visible; }
+.drawer .dp-copy .row:disabled { cursor: default; color: inherit; opacity: 1; }
+.dp-copies { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 12px; align-items: start; }
+.dp-copies .pk-col { padding-inline: 6px; }
+.dp-dupes .pk-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.dp-dupes .pk-legend > span:last-child { margin-top: 0; }
 
 /* Verdict as one row that opens to the reasons, with the copy that is kept beside them */
 /* Tight underneath: a closed row needs no room for hidden content, and the section after it sits closer */
@@ -3742,6 +3752,8 @@ function vrMain() {
         <span class="tagtip" role="tooltip"><span><i>EVR</i>${w.et ? esc(tagDef(w.et).name) : "none"}</span><span><i>DIM</i>${esc(dimName(w))}</span></span></div>
       <div class="tagpop" id="tagpop" popover role="dialog" aria-label="Tags"></div>`;
   }
+  const copyCard = (c, self) => `<div class="dp-copy${self ? " self" : ""}" data-pw="${c.id}">${self ? '<span class="cap">This copy</span>' : ""}${self ? weaponRow(c).replace(/^<button class="([^"]*)" data-w="[^"]*"/, '<button class="$1" disabled') : weaponRow(c)}<div class="pk-cols">${perkColumns(c)}</div></div>`;
+  const copiesPane = (w, copies) => `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Aegis pick</span><span><i class="lenh"></i>Enhanced</span><span>Hover or tap a perk for details</span></div><div class="dp-copies">${[copyCard(w, true), ...copies.map((c) => copyCard(c))].join("")}</div>${copies.length ? "" : '<p class="small muted">You have no other copy of this weapon.</p>'}`;
   const paintActs = (w) => { const box = $(".dp-acts", drawer); if (box && drawer.dataset.item === w.id) box.innerHTML = headActs(w); };
   function tagPicker(w) {
     const col = (name, cur, opts) => `<fieldset><legend>${name}</legend>${[["", "No tag"], ...opts].map(([k, l]) => `<label><input type="radio" name="pick-${name}" value="${esc(k)}"${(cur || "") === k ? " checked" : ""}>${esc(l)}</label>`).join("")}</fieldset>`;
@@ -3858,18 +3870,22 @@ function vrMain() {
   /* Perks: the frame, then a column of round sockets per perk slot, then the masterwork and mods. Hover (or focus) a
      socket for what it does; click one to compare it with the equipped perk and, through the local app, apply it. */
   const perkTagsHtml = (on, good, enh) => `<div class="ptags">${on ? '<span class="t-on">Equipped</span>' : ""}${good ? '<span class="t-good">Aegis pick</span>' : ""}${enh ? '<span class="t-enh">Enhanced</span>' : ""}</div>`;
-  function perkGrid(w) {
-    const cols = perkCols(w), en = new Set(w.en || []), st = w.st || {};
-    const fr = w.fr || (w.f ? { n: w.f } : null);
-    const head = [st["Rounds Per Minute"] && `${st["Rounds Per Minute"]} rpm`, st["Charge Time"] && `${st["Charge Time"]} ms charge`, st["Draw Time"] && `${st["Draw Time"]} ms draw`, st.Impact && `${st.Impact} impact`].filter(Boolean).slice(0, 2).join(" / ");
-    const frHtml = fr ? `<div class="pk-intr"${fr.d ? ' data-ptip="fr" tabindex="0"' : ""}>${fr.ic ? img(fr.ic) : ""}<div><b>${esc(fr.n)}</b>${head ? `<span>${esc(head)}</span>` : ""}</div></div>` : "";
-    const colsHtml = cols.map((p, ci) => {
+  function perkColumns(w) {
+    const en = new Set(w.en || []);
+    return perkCols(w).map((p, ci) => {
       const eq = p.a || p.o[0];
       return `<div class="pk-col" data-col="${ci}"><div class="pk-lab">${COL_SHORT[p.k] || esc(p.k)}</div><div class="pk-stack">${p.o.map((o, oi) => {
         const u = src(PERK_ICON[o]) || w.pi?.[o], on = o === eq, good = p.m.includes(o), enh = en.has(o);
         return `<button type="button" class="psock${on ? " on" : ""}${good ? " good" : ""}${enh ? " enh" : ""}" data-ptip="${ci}.${oi}" aria-label="${esc(o)}${on ? ", equipped" : ""}${good ? ", Aegis pick" : ""}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : `<span class="ptxt">${esc(o)}</span>`}</button>`;
       }).join("")}</div></div>`;
     }).join("");
+  }
+  function perkGrid(w) {
+    const en = new Set(w.en || []), st = w.st || {};
+    const fr = w.fr || (w.f ? { n: w.f } : null);
+    const head = [st["Rounds Per Minute"] && `${st["Rounds Per Minute"]} rpm`, st["Charge Time"] && `${st["Charge Time"]} ms charge`, st["Draw Time"] && `${st["Draw Time"]} ms draw`, st.Impact && `${st.Impact} impact`].filter(Boolean).slice(0, 2).join(" / ");
+    const frHtml = fr ? `<div class="pk-intr"${fr.d ? ' data-ptip="fr" tabindex="0"' : ""}>${fr.ic ? img(fr.ic) : ""}<div><b>${esc(fr.n)}</b>${head ? `<span>${esc(head)}</span>` : ""}</div></div>` : "";
+    const colsHtml = perkColumns(w);
     // A mod socket with mods to pick from opens the mod picker; the masterwork just shows what it is.
     const mods = (w.md || []).map((x, i) => { const pick = x.o?.length > 1; return `<button type="button" class="msock${x.k === "masterwork" ? " masterwork" : ""}${pick ? " pick" : ""}" data-ptip="md${i}"${pick ? ` data-modsock="${i}" aria-expanded="false"` : ""} aria-label="${esc(x.n)}${pick ? ", change mod" : ""}">${x.ic ? img(x.ic) : ""}</button>`; }).join("");
     const legend = `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Aegis pick</span>${en.size ? '<span><i class="lenh"></i>Enhanced</span>' : ""}<span>Hover or tap a perk for details${window.VR_LOCAL ? ", then apply it" : ""}${(w.md || []).some((x) => x.o?.length > 1) ? `. Tap the mod to ${window.VR_LOCAL ? "swap it" : "see the ones that fit"}` : ""}</span></div>`;
@@ -3896,7 +3912,7 @@ function vrMain() {
     : `<div class="ph${t.sq ? " sq" : ""}">${t.u ? `<img src="${t.u}" alt="">` : t.ic ? img(t.ic) : ""}<div><div class="nm"><span>${esc(t.n)}</span></div><div class="sm">${esc(t.sub)}</div></div></div>${t.on || t.good || t.enh ? perkTagsHtml(t.on, t.good, t.enh) : ""}${t.d ? `<p>${esc(t.d)}</p>` : '<p class="sm">No description in this report.</p>'}`;
   function hidePtip() { $("#ptip")?.remove(); }
   function showPtip(el) {
-    const w = W.get(drawer.dataset.item), t = w && ptipData(w, el.dataset.ptip);
+    const w = W.get(el.closest("[data-pw]")?.dataset.pw || drawer.dataset.item), t = w && ptipData(w, el.dataset.ptip);
     if (!t) return;
     hidePtip(); hideTip();
     document.body.insertAdjacentHTML("beforeend", `<div class="vtip ptip" id="ptip" role="tooltip" data-for="${esc(el.dataset.ptip)}">${ptipHtml(w, t)}</div>`);
@@ -3917,13 +3933,13 @@ function vrMain() {
   drawer.addEventListener("click", (e) => {
     const note = e.target.closest('[data-ptip="aegis"]');
     if (note) { clearTimeout(ptipTimer); return showPtip(note); } // stays until you tap elsewhere or scroll
-    const el = e.target.closest('[data-ptip="score"], [data-ptip="fr"], [data-ptip^="md"]:not([data-modsock])'); if (!el) return;
+    const el = e.target.closest('[data-ptip="score"], [data-ptip="fr"], [data-ptip^="md"]:not([data-modsock]), .dp-copy .psock'); if (!el) return;
     showPtip(el); clearTimeout(ptipTimer); ptipTimer = setTimeout(hidePtip, 4000);
   });
   // Clicking a perk socket shows its card under the grid; another option gets an Apply button (local app, known socket).
   drawer.addEventListener("click", (e) => {
     const s = e.target.closest(".psock"), w = W.get(drawer.dataset.item);
-    if (!s || !w) return;
+    if (!s || !w || s.closest(".dp-copy")) return; // applying a perk is for the open copy, on the Info tab
     const t = ptipData(w, s.dataset.ptip); if (!t) return;
     const wasPv = s.classList.contains("pv");
     clearPicks();
@@ -4057,7 +4073,7 @@ function vrMain() {
         [dpSec(3, "Perks", perkGrid(w), "", w.god ? "Wishlist god roll" : ""), dpSec(3, "Catalyst", catalystBlock(w), "", w.ct?.length > 1 ? `${w.ct.length} catalysts` : "")],
         [dpSec(4, "Stats", statBlock(w), "", statAside(w))],
         dpExplain(`<p><b>Overall score</b> is a 0-100 rating of this copy: 60% weapon plus 40% roll.</p><p><b>Weapon:</b> its Aegis tier (S 100, A 85, B 70, C 50, D 30), up to 5 more for a high rank in its tier. Weapons Aegis doesn't list use their wishlist rating.</p><p><b>Roll:</b> how well this copy's perks match Aegis's picks: each trait column is worth 35%, barrel and magazine 10% each, origin trait and masterwork 5% each.</p><p><b>Keep or Shard</b> also depends on your Strictness, duplicate copies and the wishlist, so the score alone doesn't decide it.</p>`),
-      ) + `</div><div data-pane="dupes" hidden><div class="dp-dupes">${copies.length ? `<div class="list">${copies.map(weaponRow).join("")}</div>` : '<p class="small muted">You have no other copy of this weapon.</p>'}</div></div>`,
+      ) + `</div><div data-pane="dupes" hidden><div class="dp-dupes">${copiesPane(w, copies)}</div></div>`,
     }, stepping);
   }
   rail.addEventListener("click", (e) => {
