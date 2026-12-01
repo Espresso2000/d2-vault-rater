@@ -1401,24 +1401,27 @@ aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 270px; }
 .pk-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 0; }
 .pk-cell { display: grid; align-content: start; justify-items: center; gap: 8px; min-width: 0; }
 .pk-cell .pk-lab { text-align: center; }
+.pk-end { padding-top: 4px; }
 .pk-fr { flex: 1 0 100%; grid-auto-flow: column; justify-content: start; justify-items: start; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); cursor: help; border-radius: 8px; }
 .pk-fr .pk-lab { display: none; }
 .pk-fr img, .pk-fr .ph { width: 52px; height: 52px; flex: none; border-radius: 8px; background: rgba(0,0,0,.3); }
 .pk-fr .nm { display: block; font: 600 16px/1.2 var(--display); }
 .pk-fr .rpm { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
 .pk-row > .pk-cols { flex: 1 0 100%; min-width: 0; }
-.pk-mw, .pk-mod { flex: none; padding-right: 16px; }
-.pk-mods { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.pk-mwname { max-width: 112px; font-size: 12px; line-height: 1.25; text-align: center; color: var(--muted); overflow-wrap: anywhere; }
-@container pkw (min-width: 540px) {
-  .pk-row { flex-wrap: nowrap; }
+.pk-end { flex: none; display: grid; gap: 14px; align-content: start; justify-items: start; }
+.pk-end .pk-cell { justify-items: start; }
+.pk-end .pk-lab { text-align: left; }
+.pk-mods { display: flex; flex-wrap: wrap; gap: 8px; }
+.pk-mwname { max-width: 100px; font-size: 12px; line-height: 1.25; color: var(--muted); overflow-wrap: anywhere; }
+@container pkw (min-width: 470px) {
+  .pk-row { flex-wrap: wrap; }
   .pk-fr { flex: none; display: grid; grid-auto-flow: row; justify-items: center; justify-content: center; align-content: start; gap: 8px; padding: 0 12px 0 0; border-bottom: 0; }
-  .pk-fr .pk-lab { display: block; visibility: hidden; }
+  .pk-fr .pk-lab { display: block; }
   .pk-fr .nm { display: none; }
   .pk-fr .rpm { margin: 0; max-width: 84px; text-align: center; }
   .pk-row > .pk-cols { flex: 0 1 auto; border-left: 1px solid var(--line-hi); }
   .pk-row > .pk-cols .pk-col:first-child { padding-left: 12px; }
-  .pk-mw, .pk-mod { padding: 0 12px; border-left: 1px solid var(--line-hi); }
+  .pk-end { padding: 0 0 0 12px; border-left: 1px solid var(--line-hi); }
 }
 .msock { position: relative; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 6px; border: 1px solid var(--line-hi); background: rgba(5,8,22,.75); }
 .msock img { width: 36px; height: 36px; border-radius: 3px; display: block; }
@@ -3966,7 +3969,7 @@ function vrMain() {
     const mwHtml = mw ? `<div class="pk-cell pk-mw"><span class="pk-lab">Masterwork</span>${sock(...mw)}<span class="pk-mwname">${esc(w.mw || mw[0].n)}</span></div>` : "";
     const modHtml = mods.length ? `<div class="pk-cell pk-mod"><span class="pk-lab">${mods.length > 1 ? "Mods" : "Mod"}</span><div class="pk-mods">${mods.map(([x, i]) => sock(x, i)).join("")}</div></div>` : "";
     const legend = `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Aegis pick</span>${en.size ? '<span><i class="lenh"></i>Enhanced</span>' : ""}<span>Hover or tap a perk for details${window.VR_LOCAL ? ", then apply it" : ""}${(w.md || []).some((x) => x.o?.length > 1) ? `. Tap the mod to ${window.VR_LOCAL ? "swap it" : "see the ones that fit"}` : ""}</span></div>`;
-    return `<div class="pk-wrap"><div class="pk-row">${frHtml}<div class="pk-cols">${perkColumns(w)}</div>${mwHtml}${modHtml}</div>${legend}</div><div class="pk-detail" aria-live="polite"></div>`;
+    return `<div class="pk-wrap"><div class="pk-row">${frHtml}<div class="pk-cols">${perkColumns(w)}</div>${mwHtml || modHtml ? `<div class="pk-end">${mwHtml}${modHtml}</div>` : ""}</div>${legend}</div><div class="pk-detail" aria-live="polite"></div>`;
   }
   /** What a hover card or the detail card shows for one perk socket, mod, the frame or the Overall score. */
   function ptipData(w, key) {
