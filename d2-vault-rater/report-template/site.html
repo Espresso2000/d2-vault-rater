@@ -1127,53 +1127,80 @@ button.d-close:hover { background: rgba(5,8,22,.9); border-color: var(--hover); 
 .dp-score .vtv { box-shadow: 0 6px 16px -6px rgba(0,0,0,.8); }
 .dp-score:focus-visible { outline-offset: 4px; border-radius: 12px; }
 
-/* Weapon panel: lock, verdict-and-tag control and its picker, beside the score ring */
-.dp-right { flex: none; display: flex; align-items: center; gap: 10px; }
-.dp-acts { display: flex; align-items: center; gap: 6px; text-shadow: none; }
-.dp-acts .dp-pill { overflow: visible; }
-.dp-pill .dp-lock.on { color: var(--gold); }
+/* Weapon panel: under the score ring, a lock dropdown and one verdict-and-tag control that opens the tag picker */
+.dp-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.dp-right .dp-score { align-self: center; }
+.dp-ring .cap { position: relative; margin-top: -6px; font: 600 10px/1 var(--display); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.dp-ring:has(.cap) { align-content: center; gap: 8px; }
+.dp-acts { display: flex; align-items: center; gap: 8px; text-shadow: none; }
+.dp-lockctl { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border-radius: 999px; background: rgba(5,8,22,.62); border: 1px solid rgba(242,193,78,.45); font-size: 13px; }
+.dp-lockctl.none { border-color: rgba(238,241,255,.18); }
+.dp-lockctl::after, .tagbtn::after { content: ""; width: 5px; height: 5px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.dp-lockctl select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.dp-lockctl:focus-within, .dp-lockctl:hover { border-color: var(--hover); }
+.dp-lockctl.off::after { content: none; }
 .tagctl { position: relative; }
-.dp-pill.tagctl button { display: flex; width: auto; gap: 6px; padding: 0 8px; }
-.dp-pill.tagctl button .etag { position: static; display: inline-grid; width: 14px; height: 14px; padding: 0; background: none; border: 0; box-shadow: none; }
-.dp-pill.tagctl button .etag svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
-.tagctl button .vtv { box-shadow: none; }
-.tagtip { position: absolute; right: 0; bottom: calc(100% + 8px); display: flex; gap: 10px; padding: 7px 11px; border-radius: 10px; background: #151c3e; border: 1px solid var(--line-hi); box-shadow: var(--shadow); font-size: 12.5px; white-space: nowrap; color: var(--ink); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s ease; }
+.tagbtn { --vc: var(--review); display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 11px; border-radius: 999px; color: var(--vc); background: color-mix(in srgb, var(--vc) 16%, rgba(5,8,22,.7)); border: 1px solid color-mix(in srgb, var(--vc) 34%, transparent); font: 700 12px var(--body); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.tagbtn.keep { --vc: var(--keep); } .tagbtn.shard { --vc: var(--shard); }
+.tagbtn:hover { border-color: var(--vc); }
+.tagbtn .slot { display: grid; place-items: center; align-self: stretch; min-width: 26px; padding-left: 8px; border-left: 1px solid color-mix(in srgb, var(--vc) 45%, transparent); }
+.tagbtn .slot svg { width: 14px; height: 14px; }
+.tagtip { position: absolute; z-index: 2; right: calc(100% + 8px); top: -3px; display: flex; gap: 10px; padding: 7px 11px; border-radius: 10px; background: #151c3e; border: 1px solid var(--line-hi); box-shadow: var(--shadow); font-size: 12.5px; white-space: nowrap; color: var(--ink); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s ease; }
 .tagtip span + span { padding-left: 10px; border-left: 1px solid var(--line-hi); }
 .tagtip i { font: 500 10px var(--mono); letter-spacing: .12em; font-style: normal; color: var(--faint); margin-right: 5px; }
-.tagctl:hover .tagtip, .tagctl:focus-within .tagtip { opacity: 1; visibility: visible; }
+.tagctl:hover .tagtip, .tagctl:has(:focus-visible) .tagtip { opacity: 1; visibility: visible; }
 .tagctl:has(~ .tagpop:popover-open) .tagtip { visibility: hidden; }
 .tagpop { position: fixed; inset: auto; margin: 0; width: min(320px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 12px; border-radius: 14px; background: #151c3e; border: 1px solid var(--line-hi); box-shadow: var(--shadow); color: var(--ink); text-shadow: none; }
-.tagpop .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.tagpop fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 2px; align-content: start; }
-.tagpop fieldset + fieldset { padding-left: 12px; border-left: 1px solid var(--line); }
-.tagpop legend { padding: 0 0 6px; font: 500 10.5px var(--mono); letter-spacing: .14em; color: var(--faint); }
+.tagpop .cols { display: grid; grid-template-columns: 1fr 1fr; }
+.tagpop fieldset { margin: 0; padding: 0 12px 0 0; border: 0; min-width: 0; display: grid; gap: 2px; align-content: start; }
+.tagpop fieldset + fieldset { padding: 0 0 0 12px; border-left: 1px solid var(--line-hi); }
+.tagpop legend { width: 100%; padding: 0 0 8px; text-align: center; font: 600 13px var(--display); letter-spacing: .08em; color: var(--ink); }
 .tagpop label { display: flex; align-items: center; gap: 7px; padding: 4px 2px; font-size: 13px; cursor: pointer; overflow-wrap: anywhere; }
 .tagpop input { margin: 0; accent-color: var(--cyan); }
-.tagpop .tb-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
-.tagpop .btn { padding: 6px 14px; }
+.tagpop .tb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.tagpop .btn { padding: 6px 14px; background: transparent; }
+.tagpop .btn.close { color: var(--shard); border-color: rgba(255,122,122,.45); }
+.tagpop .btn.save { color: var(--keep); border-color: rgba(51,227,160,.45); }
 
-/* Vertical tabs down the panel's left edge: they stay put while the panel scrolls */
-.dp-rail { position: sticky; top: calc(66px + env(safe-area-inset-top, 0px)); z-index: 4; height: 0; }
-.dp-rail > div { position: absolute; left: 0; top: 0; display: grid; gap: 6px; }
-.dp-rail button { writing-mode: vertical-rl; transform: rotate(180deg); width: 26px; padding: 12px 0; border: 1px solid var(--line-hi); border-right-width: 0; border-radius: 8px 0 0 8px; background: rgba(5,8,22,.75); color: var(--muted); font: 600 12px var(--display); letter-spacing: .04em; cursor: pointer; }
+/* Vertical tabs on the panel's left edge. They live beside the panel (it clips its own children), so each mode places them:
+   sticking out of a sidebar or pop-up; just inside a bottom strip or a phone sheet, where there's no room outside */
+.dp-rail { --w: 40px; position: fixed; z-index: 22; right: var(--dock-w); top: 64px; display: flex; flex-direction: column; width: var(--w); padding: 1.5px 0 1.5px 1.5px; border-radius: 6px 0 0 6px; background: #2bb98a; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
+.dp-rail.open { opacity: 1; visibility: visible; transition: opacity .25s ease .2s; }
+.dp-rail button { display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; rotate: 180deg; padding: 14px 0 18px; border: 0; background: #0d2033; color: var(--muted); font: 500 12.5px var(--display); cursor: pointer; }
 .dp-rail button:hover { color: var(--ink); }
-.dp-rail button[aria-selected=true] { color: #04102a; background: var(--grad); border-color: transparent; }
-aside.drawer.railed :is(.dp-hero, .dp-hero.art, .dp-sumbar, .dp-body, .dp-dupes) { padding-left: 38px; }
+.dp-rail button[aria-selected=true] { color: var(--ink); background: #12384a; font-weight: 600; }
+.dp-rail button:first-child { font-size: 22px; }
+/* The slanted join. The buttons are turned half way round, so "top" in the clip is the bottom on screen */
+.dp-rail button:first-child { clip-path: polygon(0 0, 100% 9px, 100% 100%, 0 100%); }
+.dp-rail button + button { margin-top: -7px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 9px)); padding-block: 14px; }
+.dp-rail[data-mode=modal] { right: calc(50% + min(1080px, 100% - 48px) / 2); top: calc(50% - min(880px, 100% - 48px) / 2 + 64px); }
+.dp-rail[data-mode=bottom] { --w: 26px; right: auto; left: 12px; top: calc(100% - var(--bottom-h) + 62px); }
+.dp-rail[data-mode=bottom] button:first-child { font-size: 13px; }
+@media (max-width: 1179px) {
+  .dp-rail[data-mode=modal] { --w: 26px; right: auto; left: 24px; }
+  .dp-rail[data-mode=modal] button:first-child { font-size: 13px; }
+  aside.drawer[data-mode=modal].railed :is(.dp-hero, .dp-hero.art, .dp-sumbar, .dp-body, .dp-dupes) { padding-left: 38px; }
+}
+aside.drawer[data-mode=bottom].railed :is(.dp-hero, .dp-hero.art, .dp-sumbar, .dp-body, .dp-dupes) { padding-left: 38px; }
 .dp-dupes { padding: 18px 20px 28px; display: grid; gap: 12px; }
 .drawer .dp-dupes .row .perkline { display: flex; flex-wrap: wrap; }
 
-/* The Aegis note: a card with a spine, popping out to the left of the panel */
-.vtip.ptip.aegis { width: min(300px, calc(100vw - 16px)); grid-template-columns: 26px minmax(0, 1fr); gap: 12px; padding-left: 0; max-height: calc(100vh - 16px); overflow: hidden; }
-.ptip.aegis .spine { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; margin: -12px 0; padding: 12px 0; line-height: 26px; background: var(--grad); color: #04102a; font: 600 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+/* The Aegis note. Beside the panel it's a tall card with the text running down it; with no room there, an ordinary card */
+.vtip.ptip.aegis { width: min(300px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: hidden; border-radius: 4px 4px 12px 12px; background: #0f2433; border-color: rgba(var(--c2),.3); border-top: 2px solid rgba(var(--c2),.7); }
 .vtip.ptip.aegis p { color: var(--ink); font-size: 13.5px; }
+.vtip.ptip.aegis p b { font-weight: 700; }
+.vtip.ptip.aegis.side { writing-mode: vertical-rl; display: block; width: auto; max-width: min(420px, 40vw); height: min(560px, calc(100vh - 160px)); padding: 16px 12px; }
+.vtip.ptip.aegis.side p { white-space: normal; line-height: 1.7; }
 
 /* Verdict as one row that opens to the reasons, with the copy that is kept beside them */
-.dp-verdict > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; user-select: none; }
+.dp-verdict > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; user-select: none; }
 .dp-verdict > summary::-webkit-details-marker { display: none; }
+.dp-verdict > summary .dp-h { margin-right: 4px; }
 .dp-verdict > summary .vtv { font-size: 11.5px; padding: 4px 11px; }
-.dp-verdict > summary .chev { margin-left: auto; width: 20px; height: 20px; }
-.dp-verdict > summary .chev::before { width: 5px; height: 5px; border-width: 1.5px; }
-.dp-why { display: flex; flex-wrap: wrap; align-items: start; gap: 12px; margin-top: 12px; }
+.dp-verdict > summary .chev { width: 20px; height: 20px; background: none; }
+.dp-verdict > summary .chev::before { width: 6px; height: 6px; border-width: 1.5px; transform: translate(-50%, -70%) rotate(45deg); }
+.dp-verdict[open] > summary .chev::before { transform: translate(-50%, -30%) rotate(-135deg); }
+.dp-why { display: flex; flex-wrap: wrap; align-items: start; gap: 12px; margin-top: 12px; padding: 12px; border-radius: 16px; background: #0f2433; }
 .dp-why > * { flex: 1 1 170px; min-width: 0; }
 .dp-kept { display: grid; gap: 6px; padding: 10px; border-radius: 10px; border: 1px solid rgba(var(--c3),.3); background: var(--glass); text-align: left; color: var(--ink); cursor: pointer; }
 .dp-kept:hover { border-color: var(--hover); }
@@ -1188,7 +1215,8 @@ aside.drawer.railed :is(.dp-hero, .dp-hero.art, .dp-sumbar, .dp-body, .dp-dupes)
 .dp-read > div { position: relative; flex: 1 1 0; min-width: 0; display: grid; gap: 4px; padding: 10px 14px; align-content: start; }
 .dp-read > div[data-ptip] { cursor: help; }
 .dp-read .hint { font-size: 11px; color: var(--cyan); }
-.dp-read .godst { position: absolute; top: 4px; right: 4px; padding: 1px 6px; gap: 3px; font-size: 10px; white-space: nowrap; }
+.dp-read .godst { position: absolute; top: 5px; left: 52px; padding: 2px 7px; gap: 3px; font-size: 10px; white-space: nowrap; }
+.dp-read > div:has(.godst) { flex-grow: 1.4; }
 .dp-read > div + div { border-left: 1px solid var(--line); }
 .dp-read .k { font: 500 9.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
 .dp-read .v { display: flex; align-items: center; gap: 7px; min-width: 0; font: 600 19px/1.1 var(--display); white-space: nowrap; }
@@ -1237,19 +1265,16 @@ label.dimpick:hover, label.dimpick:focus-within { border-color: currentColor; }
 aside.drawer[data-mode=bottom] .dp-hero, aside.drawer[data-mode=bottom] .dp-hero.art { min-height: 0; padding: 62px 200px 16px 28px; }
 aside.drawer[data-mode=bottom] .dp-hero .shot { object-position: 70% 40%; }
 aside.drawer[data-mode=bottom] .dp-score { position: absolute; right: 28px; bottom: 14px; grid-auto-flow: column; align-items: center; }
-aside.drawer[data-mode=bottom] .dp-right { position: absolute; right: 28px; bottom: 14px; }
-aside.drawer[data-mode=bottom] .dp-right .dp-score { position: static; grid-auto-flow: row; gap: 3px; }
-aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 250px; }
-/* Narrow panels: the controls and ring get their own line under the name */
-@container dp (max-width: 759px) {
+aside.drawer[data-mode=bottom] .dp-right { position: absolute; right: 28px; bottom: 14px; flex-direction: row; align-items: center; }
+aside.drawer[data-mode=bottom] .dp-right .dp-score { position: static; }
+aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 270px; }
+/* Narrow panels: the ring and controls get their own line under the name, and the god roll pill its own line in its cell */
+@container dp (max-width: 479px) {
   aside.drawer .dp-hero:has(.dp-right) { flex-wrap: wrap; align-content: flex-end; gap: 10px; }
   aside.drawer .dp-hero:has(.dp-right) .dp-id { flex-basis: 100%; }
-  aside.drawer .dp-right { position: static; margin-left: auto; }
+  aside.drawer .dp-right { position: static; flex-direction: row-reverse; align-items: center; margin-left: auto; }
+  .dp-read .godst { position: static; justify-self: start; order: 3; }
 }
-aside.drawer[data-mode=bottom] .dp-ring { width: 58px; height: 58px; }
-aside.drawer[data-mode=bottom] .dp-ring b { font-size: 21px; }
-aside.drawer[data-mode=bottom] .dp-ico img, aside.drawer[data-mode=bottom] .dp-ico .ph { width: 56px; height: 56px; }
-aside.drawer[data-mode=bottom] .dp-id h2 { font-size: 23px; }
 .dp-sec { display: grid; gap: 12px; padding: 18px 0; border-top: 1px solid var(--line); }
 .dp-sec.bare { padding-block: 16px; }
 .dp-body > .dp-col.l > :first-child { border-top: 0; }
@@ -1539,8 +1564,9 @@ body.vr-booting > .topbar, body.vr-booting > main, body.vr-booting > footer { di
   .dp-read > div { padding: 9px 10px; }
   .dp-read .v { font-size: 17px; }
   .dp-body { padding-inline: 14px; }
-  aside.drawer.railed :is(.dp-hero, .dp-hero.art, .dp-sumbar, .dp-body, .dp-dupes) { padding-left: 34px; padding-right: 14px; }
-  .dp-read .godst { position: static; justify-self: start; order: 3; }
+  aside.drawer.railed[data-mode] :is(.dp-hero, .dp-hero.art, .dp-sumbar, .dp-body, .dp-dupes) { padding-left: 34px; padding-right: 14px; }
+  .dp-rail[data-mode] { --w: 26px; right: auto; left: 0; top: calc(12vh + 66px); }
+  .dp-rail[data-mode] button:first-child { font-size: 13px; }
   .breakdown b { font-size: 19px; }
   .breakdown > div { padding: 10px 11px; }
   .wherebox .line { grid-template-columns: 82px minmax(0, 1fr); }
@@ -3465,9 +3491,13 @@ function vrMain() {
   if (!DMODES[dMode]) dMode = "dock";
   const phone = matchMedia("(max-width: 700px)");
   const drawerOpen = () => drawer.classList.contains("open");
+  const rail = document.createElement("nav");
+  rail.className = "dp-rail"; rail.setAttribute("aria-label", "Panel sections");
+  drawer.before(rail);
   function applyDrawerMode() {
     const open = drawerOpen(), modal = dMode === "modal" || phone.matches;
-    drawer.dataset.mode = dMode;
+    drawer.dataset.mode = rail.dataset.mode = dMode;
+    rail.classList.toggle("open", open && !!rail.firstChild);
     drawer.setAttribute("aria-modal", String(modal));
     scrim.classList.toggle("open", open && modal);
     document.body.classList.toggle("dock-open", open && dMode === "dock");
@@ -3509,7 +3539,7 @@ function vrMain() {
   }
   /** The panel's frame: the top bar (step, name once scrolled, display switch, close), the art header with the score
    * ring, the summary strip, then the sections. `score` is { v, label, verdict, tip } and `strip` the summary's HTML. */
-  function openDrawer({ id, ico, art, el, eyebrow, gold, title, titleMark = "", tier, sub, score, strip = "", body, rail = "", acts = "" }, stepping) {
+  function openDrawer({ id, ico, art, el, eyebrow, gold, title, titleMark = "", tier, sub, score, strip = "", body, tabs = "", acts = "" }, stepping) {
     const wasOpen = drawerOpen();
     if (!stepping && (!wasOpen || !drawer.contains(document.activeElement))) lastFocus = document.activeElement;
     hidePtip();
@@ -3518,16 +3548,17 @@ function vrMain() {
     if (!stepping) drawer.classList.remove("swap");
     const at = id ? navIds.indexOf(id) : -1, nav = at >= 0 && navIds.length > 1;
     drawer.style.setProperty("--elc", el ? `var(--${el})` : "var(--cyan)");
-    drawer.classList.toggle("railed", !!rail);
-    const ring = !score ? "" : `<div class="dp-score"${score.tip ? ` data-ptip="${score.tip}" tabindex="0"` : ""} aria-label="${esc(score.label)} ${score.v}"><div class="dp-ring" style="--v:${Math.max(0, Math.min(100, score.v))}"><b class="num">${score.v}</b></div>${score.verdict ? `<span class="vtv ${score.verdict}">${VERDICT[score.verdict]}</span>` : `<span class="cap">${esc(score.label)}</span>`}</div>`;
+    drawer.classList.toggle("railed", !!tabs);
+    rail.innerHTML = tabs;
+    const ring = !score ? "" : `<div class="dp-score"${score.tip ? ` data-ptip="${score.tip}" tabindex="0"` : ""} aria-label="${esc(score.label)} ${score.v}"><div class="dp-ring" style="--v:${Math.max(0, Math.min(100, score.v))}"><b class="num">${score.v}</b>${acts ? `<span class="cap">${esc(score.label)}</span>` : ""}</div>${score.verdict ? `<span class="vtv ${score.verdict}">${VERDICT[score.verdict]}</span>` : acts ? "" : `<span class="cap">${esc(score.label)}</span>`}</div>`;
     drawer.innerHTML = `<div class="dp-bar">${nav ? `<div class="dp-pill dp-nav" role="group" aria-label="Browse this list"><button type="button" data-step="-1" aria-label="Previous item" title="Previous (←)"${at ? "" : " disabled"}>${svgIcon("prev")}</button><span class="pos num">${at + 1} / ${navIds.length}</span><button type="button" data-step="1" aria-label="Next item" title="Next (→)"${at < navIds.length - 1 ? "" : " disabled"}>${svgIcon("next")}</button></div>` : ""}
         <div class="dp-mini" aria-hidden="true">${img(ico)}<b>${esc(title)}</b></div>
         <div class="dp-pill dmode" role="group" aria-label="Show details as">${Object.entries(DMODES).map(([k, [l, svg]]) => `<button type="button" data-dmode="${k}" title="${l}" aria-label="${l}"><svg viewBox="0 0 18 14" aria-hidden="true">${svg}</svg></button>`).join("")}</div>
         <button class="dp-pill d-close" type="button" aria-label="Close" title="Close (Esc)">${svgIcon("close")}</button></div>
-      ${rail}<header class="dp-hero${art ? " art" : ""}">${art ? `<img class="shot" src="${art}" alt="">` : ""}
+      <header class="dp-hero${art ? " art" : ""}">${art ? `<img class="shot" src="${art}" alt="">` : ""}
         <div class="dp-id"><span class="dp-ico${gold ? " exotic" : ""}">${img(ico)}${tier || ""}</span>
           <div style="min-width:0"><div class="eyebrow"${gold ? ' style="color:var(--gold)"' : ""}>${eyebrow}</div><h2 id="dp-title">${esc(title)}${titleMark}</h2><div class="dp-sub">${sub}</div></div></div>
-        ${acts ? `<div class="dp-right"><div class="dp-acts">${acts}</div>${ring}</div>` : ring}<span class="elline"></span></header>
+        ${acts ? `<div class="dp-right">${ring}<div class="dp-acts">${acts}</div></div>` : ring}<span class="elline"></span></header>
       ${strip ? `<div class="dp-sumbar">${strip}</div>` : ""}
       ${body}`;
     drawer.setAttribute("aria-labelledby", "dp-title");
@@ -3712,8 +3743,10 @@ function vrMain() {
   const dimName = (x) => (!DIMS.tags ? "off" : !DIMS.loaded ? "not loaded" : x.tg ? TAG_LABEL[x.tg] || x.tg : "none");
   function headActs(w) {
     const t = shownTag(w);
-    return `<div class="dp-pill"><button type="button" class="dp-lock${w.lk ? " on" : ""}" data-locktoggle aria-pressed="${!!w.lk}" aria-label="Locked" title="${w.lk ? "Locked" : "Unlocked"}${window.VR_LOCAL ? ". Click to change it in game" : ""}"${window.VR_LOCAL ? "" : " disabled"}>${w.lk ? "🔒" : "🔓"}</button></div>
-      <div class="dp-pill tagctl"><button type="button" popovertarget="tagpop" aria-label="${VERDICT[w.v]}. Set tags"><span class="vtv ${w.v}">${VERDICT[w.v]}</span>${t ? `<span class="etag" style="color:${esc(t.color)}">${tagSvg(t)}</span>` : ""}</button><button type="button" popovertarget="tagpop" aria-label="Open the tag picker" style="padding:0 6px"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+    const lock = window.VR_LOCAL
+      ? `<label class="dp-lockctl lockpick${w.lk ? " on" : " none"}" title="${w.lk ? "Locked" : "Unlocked"}. Locks or unlocks it in game"><span class="k">${w.lk ? "🔒" : "🔓"}</span><select data-lock="${w.id}" aria-label="Lock state"><option value="1"${w.lk ? " selected" : ""}>Locked</option><option value="0"${w.lk ? "" : " selected"}>Unlocked</option></select></label>`
+      : `<span class="dp-lockctl off${w.lk ? "" : " none"}" title="${w.lk ? "Locked" : "Unlocked"}">${w.lk ? "🔒" : "🔓"}</span>`;
+    return `${lock}<div class="tagctl"><button type="button" class="tagbtn ${w.v}" popovertarget="tagpop" aria-label="${VERDICT[w.v]}. Set tags">${VERDICT[w.v]}<span class="slot"${t ? ` style="color:${esc(t.color)}"` : ""}>${t ? tagSvg(t) : "–"}</span></button>
         <span class="tagtip" role="tooltip"><span><i>EVR</i>${w.et ? esc(tagDef(w.et).name) : "none"}</span><span><i>DIM</i>${esc(dimName(w))}</span></span></div>
       <div class="tagpop" id="tagpop" popover role="dialog" aria-label="Tags"></div>`;
   }
@@ -3722,7 +3755,7 @@ function vrMain() {
     const col = (name, cur, opts) => `<fieldset><legend>${name}</legend>${[["", "No tag"], ...opts].map(([k, l]) => `<label><input type="radio" name="pick-${name}" value="${esc(k)}"${(cur || "") === k ? " checked" : ""}>${esc(l)}</label>`).join("")}</fieldset>`;
     const dim = DIMS.tags && DIMS.loaded && window.VR_LOCAL ? col("DIM", w.tg, Object.entries(TAG_LABEL))
       : `<fieldset><legend>DIM</legend><p class="small muted">${DIMS.tags && DIMS.loaded ? `Now: ${esc(dimName(w))}. Change it from the local app.` : `DIM tags are ${esc(dimName(w))}.`}</p></fieldset>`;
-    return `<div class="cols">${col("EVR", w.et, TAGS.map((t) => [t.k, t.name]))}${dim}</div><div class="tb-row"><button type="button" class="btn ghost" popovertarget="tagpop" popovertargetaction="hide">Close</button><button type="button" class="btn primary" data-tagsave>Save</button></div>`;
+    return `<div class="cols">${col("EVR", w.et, TAGS.map((t) => [t.k, t.name]))}${dim}</div><div class="tb-row"><button type="button" class="btn close" popovertarget="tagpop" popovertargetaction="hide">Close</button><button type="button" class="btn save" data-tagsave>Save</button></div>`;
   }
   // Filled each time it opens (so Close discards), then placed under the control.
   drawer.addEventListener("toggle", (e) => {
@@ -3735,8 +3768,6 @@ function vrMain() {
   }, true);
   drawer.addEventListener("click", async (e) => {
     const w = W.get(drawer.dataset.item); if (!w) return;
-    const lock = e.target.closest("[data-locktoggle]");
-    if (lock) { lock.disabled = true; await setLock(w, !w.lk); paintActs(w); return; }
     if (!e.target.closest("[data-tagsave]")) return;
     const pop = $("#tagpop", drawer), val = (n) => $(`input[name="pick-${n}"]:checked`, pop)?.value;
     const evr = val("EVR") || null, dim = val("DIM");
@@ -3869,7 +3900,7 @@ function vrMain() {
     return `<div class="nm"><span>Overall score ${w.sc}</span></div><div class="sum"><span>${w.tier ? `Aegis tier ${w.tier}${w.rank ? " #" + w.rank : ""}` : "Wishlist rating"} · ${w.ws} × 60%</span><b>${wp}</b><span>Roll score · ${w.rs} × 40%</span><b>${rp}</b><span class="tot">Overall</span><b class="tot">${w.sc}</b></div>`;
   };
   const ptipHtml = (w, t) => t.score ? scoreTip(w)
-    : t.aegis ? `<span class="spine">Aegis</span><p>${esc(t.aegis)}</p>`
+    : t.aegis ? `<p><b>Aegis:</b> ${esc(t.aegis)}</p>`
     : `<div class="ph${t.sq ? " sq" : ""}">${t.u ? `<img src="${t.u}" alt="">` : t.ic ? img(t.ic) : ""}<div><div class="nm"><span>${esc(t.n)}</span></div><div class="sm">${esc(t.sub)}</div></div></div>${t.on || t.good || t.enh ? perkTagsHtml(t.on, t.good, t.enh) : ""}${t.d ? `<p>${esc(t.d)}</p>` : '<p class="sm">No description in this report.</p>'}`;
   function hidePtip() { $("#ptip")?.remove(); }
   function showPtip(el) {
@@ -3881,9 +3912,13 @@ function vrMain() {
     const below = r.bottom + 8 + th <= innerHeight;
     tip.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - tw / 2, innerWidth - tw - 8))}px`;
     tip.style.top = `${below ? r.bottom + 8 : Math.max(8, r.top - 8 - th)}px`;
-    // The Aegis card sits to the left of the panel where there's room, otherwise just under its cell.
-    const left = drawer.getBoundingClientRect().left - tw - 8;
-    if (t.aegis && left >= 8) { tip.style.left = `${left}px`; tip.style.top = `${Math.max(8, Math.min(r.top, innerHeight - th - 8))}px`; }
+    // The Aegis card stands to the left of the panel, clear of its tabs, where there's room; otherwise under its cell.
+    if (!t.aegis) return;
+    tip.classList.add("side");
+    const left = Math.min(drawer.getBoundingClientRect().left, rail.getBoundingClientRect().left) - tip.offsetWidth - 24;
+    if (left < 8) return tip.classList.remove("side");
+    tip.style.left = `${left}px`;
+    tip.style.top = `${Math.max(8, Math.min(rail.getBoundingClientRect().bottom + 8, innerHeight - tip.offsetHeight - 8))}px`;
   }
   drawer.addEventListener("pointerover", (e) => { const el = e.pointerType === "mouse" && e.target.closest("[data-ptip]"); if (el && $("#ptip")?.dataset.for !== el.dataset.ptip) showPtip(el); });
   drawer.addEventListener("pointerout", (e) => { const el = e.target.closest("[data-ptip]"); if (el && !el.contains(e.relatedTarget)) hidePtip(); });
@@ -4014,19 +4049,19 @@ function vrMain() {
     const copies = DATA.weapons.filter((x) => x.n === w.n && x.id !== w.id).sort((a, b) => b.sc - a.sc);
     const hover = matchMedia("(hover: none)").matches ? "Tap" : "Hover";
     const strip = dpStrip([
-      w.tier ? ["Aegis tier", tierBadge(w), `${w.rank ? "#" + w.rank + " " : ""}${esc(w.tab || "")}`, w.notes ? ` data-ptip="aegis" tabindex="0"` : "", w.notes ? `<span class="hint">${hover} for explanation</span>` : ""] : ["Wishlist", `<span class="num">${w.ws}</span>`, "not on Aegis's sheet"],
-      ["Roll", `<span class="num">${w.rs}</span>`, w.trash ? "trash roll" : "/ 100", "", w.god ? '<span class="godst" title="Wishlist god roll">★ God roll</span>' : ""],
+      w.tier ? ["Aegis tier", tierBadge(w), `${w.rank ? "#" + w.rank + " " : ""}${esc(w.tab || "")}`, w.notes ? ` data-ptip="aegis" tabindex="0"` : "", w.notes ? `<span class="hint">› ${hover} for explanation</span>` : ""] : ["Wishlist", `<span class="num">${w.ws}</span>`, "not on Aegis's sheet"],
+      ["Roll", `<span class="num">${w.rs}</span>`, w.god ? "god roll" : w.trash ? "trash roll" : "/ 100", "", w.god ? '<span class="godst">★ Wishlist god roll</span>' : ""],
       w.pw ? ["Light Level", `<span class="num gold">${w.pw}</span>`, w.gt ? "Tier " + w.gt : ""] : null,
     ]);
     // The copy that outlives this one: for a duplicate the best one not being sharded, otherwise one that scores higher.
     const kept = copies.find((x) => x.v !== "shard" && (w.c === "duplicate" || x.sc > w.sc));
     const keptCard = kept ? `<button type="button" class="dp-kept" data-w="${kept.id}"><span class="cap">Better copy you keep</span><span class="top">${img(kept.ic)}<span>${tierBadge(kept)} ${kept.lk ? "🔒" : ""}</span><b class="num">${kept.sc}</b></span><span class="ptags">${perkTags(kept)}</span></button>` : "";
-    const verdictRow = `<details class="dp-sec dp-verdict ${w.v}" style="--o:2"><summary><span class="vtv ${w.v}">${VERDICT[w.v]}</span><span class="small">${VERDICT_NOTE[w.v]}</span><span class="chev" aria-hidden="true"></span></summary><div class="dp-why"><ul class="reasons">${w.why.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>${keptCard}</div></details>`;
+    const verdictRow = `<details class="dp-sec dp-verdict ${w.v}" style="--o:2"><summary><h3 class="dp-h">Verdict</h3><span class="vtv ${w.v}">${VERDICT[w.v]}</span><span class="small">${VERDICT_NOTE[w.v]}</span><span class="chev" aria-hidden="true"></span></summary><div class="dp-why"><ul class="reasons">${w.why.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>${keptCard}</div></details>`;
     const facts = `<div class="facts">${fact("Ammo", w.am)}${fact("Champion", w.ch?.length ? [].concat(w.ch).map((c) => "Anti-" + c).join(", ") : null)}${fact("Masterwork", w.mw)}${fact("Gear tier", w.gt ? "Tier " + w.gt : null)}${fact("Where", w.loc)}${fact("Crafted", w.cr ? "Yes" : null)}${fact("Adept", w.ad ? "Yes" : null)}${fact("Aegis list", w.tab)}</div>`;
     const actions = movePanel(w, false) + dimPanel(w);
     const tab = (k, label, on) => `<button type="button" role="tab" data-pane-tab="${k}" aria-selected="${on}">${label}</button>`;
     openDrawer({
-      id, acts: headActs(w), rail: `<nav class="dp-rail" aria-label="Panel sections"><div role="tablist" aria-orientation="vertical">${tab("info", "Info", true)}${tab("dupes", `Duplicates (${copies.length})`, false)}</div></nav>`, ico: w.ic, art: src(w.ss), el: w.e, gold: isExotic(w), title: w.n,
+      id, acts: headActs(w), tabs: tab("info", "Info", true) + tab("dupes", `Duplicates (${copies.length})`, false), ico: w.ic, art: src(w.ss), el: w.e, gold: isExotic(w), title: w.n,
       eyebrow: `${esc(w.s)} · ${esc(w.r)}${w.loc && w.loc !== "Vault" ? " · " + esc(w.loc) : ""}`, tier: tierBadge(w),
       sub: `<span class="dp-type">${elIcon(w.e) || elDot(w.e)}<span>${esc(typeLine(w))}</span></span><span class="dp-marks">${ammoIcon(w.am)}${champIcon(w.ch)}</span>`,
       score: { v: w.sc, label: "Overall", tip: "score" },
@@ -4038,9 +4073,9 @@ function vrMain() {
       ) + `</div><div data-pane="dupes" hidden><div class="dp-dupes">${copies.length ? `<div class="list">${copies.map(weaponRow).join("")}</div>` : '<p class="small muted">You have no other copy of this weapon.</p>'}</div></div>`,
     }, stepping);
   }
-  drawer.addEventListener("click", (e) => {
+  rail.addEventListener("click", (e) => {
     const b = e.target.closest("[data-pane-tab]"); if (!b) return;
-    $$("[data-pane-tab]", drawer).forEach((t) => t.setAttribute("aria-selected", String(t === b)));
+    $$("[data-pane-tab]", rail).forEach((t) => t.setAttribute("aria-selected", String(t === b)));
     $$("[data-pane]", drawer).forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.paneTab));
     hidePtip();
   });
