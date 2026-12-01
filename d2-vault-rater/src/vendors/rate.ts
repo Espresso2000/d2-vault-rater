@@ -72,9 +72,9 @@ export async function rateVendors(
       const rating = rateWeapons([...vault.weapons, w], sources, settings).ratings.find((r) => r.instanceId === w.instanceId)!;
       const owned = ownedBest.get(baseName(w.name)) ?? null;
       const sale = v.sales[w.instanceId];
-      if (owned && rating.score > owned.score) rating.reasons.unshift(`beats your best copy (${rating.score} vs ${owned.score})`);
+      if (owned && rating.score > owned.score) { rating.reasons.unshift(`beats your best copy (${rating.score} vs ${owned.score})`); rating.reasonDirs.unshift("keep"); }
       // A preview without rolled perks is scored on the weapon alone; its roll is a gamble until bought.
-      if (!sale.rolled) rating.reasons.unshift("the roll is decided when you buy it, so only the weapon is rated");
+      if (!sale.rolled) { rating.reasons.unshift("the roll is decided when you buy it, so only the weapon is rated"); rating.reasonDirs.unshift("info"); }
       const buy = buyFor(rating);
       weapons.push({ rating, sale, buy: !sale.rolled && buy === "buy" && w.rarity !== "Exotic" ? "maybe" : buy, owned });
     }

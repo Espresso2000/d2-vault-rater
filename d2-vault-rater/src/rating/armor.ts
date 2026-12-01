@@ -1,3 +1,4 @@
+import type { ReasonDir } from "./weapons.js";
 import { normalizeName } from "../bungie/manifest.js";
 import type { ArmorRecord, Vault } from "../vault/types.js";
 import { strictnessFor, type Settings } from "./settings.js";
@@ -31,6 +32,8 @@ export interface ArmorRating {
   verdict: "keep" | "shard" | "review";
   label: "best" | "backup" | "protected" | "set" | "shard";
   reasons: string[];
+  /** Which way each of `reasons` points, in the same order. */
+  reasonDirs: ReasonDir[];
 }
 
 export interface SetInfo {
@@ -159,6 +162,7 @@ export function rateArmor(vault: Vault, settings: Settings, setData: ArmorSetDat
       verdict: "keep",
       label: "best",
       reasons: [],
+      reasonDirs: [],
     };
   });
 
@@ -177,20 +181,20 @@ export function rateArmor(vault: Vault, settings: Settings, setData: ArmorSetDat
 
   for (const r of ratings) {
     const a = byId.get(r.instanceId)!;
-    const why = (x: string) => r.reasons.push(x);
+    const why = (x: string, dir: ReasonDir) => { r.reasons.push(x); r.reasonDirs.push(dir); };
     const shard = (reason: string) => {
       r.verdict = "shard";
       r.label = "shard";
-      why(reason);
+      why(reason, "shard");
     };
-    why(`${r.archetype ?? "legacy armor"}${r.gearTier ? `, Tier ${r.gearTier}` : ""}: ${r.topStats.map((t) => `${t.name} ${t.value}`).join(" / ")}`);
+    why(`${r.archetype ?? "legacy armor"}${r.gearTier ? `, Tier ${r.gearTier}` : ""}: ${r.topStats.map((t) => `${t.name} ${t.value}`).join(" / ")}`, "info");
     if (r.setInfo) {
       const b = r.setInfo.bonuses.map((x) => `${x.pieces}pc ${x.name} (${x.tier ? x.tier + " tier" : "unrated"}${x.active ? ", active" : ""})`).join(", ");
-      why(`${r.setInfo.name} set, ${r.setInfo.ownedSlots} of 5 slots owned${b ? `: ${b}` : ", not on Aegis's set list"}`);
+      why(`${r.setInfo.name} set, ${r.setInfo.ownedSlots} of 5 slots owned${b ? `: ${b}` : ", not on Aegis's set list"}`, r.setInfo.value >= 50 ? "keep" : "info");
     }
     if (a.location.equipped || protect.has(normalizeName(r.name)) || protect.has(r.instanceId) || settings.dimKeep.includes(r.instanceId)) {
       r.label = "protected";
-      why(a.location.equipped ? "protected: equipped" : settings.dimKeep.includes(r.instanceId) ? "protected: tagged Favorite or Keep in DIM" : "protected: on your protect list");
+      why(a.location.equipped ? "protected: equipped" : settings.dimKeep.includes(r.instanceId) ? "protected: tagged Favorite or Keep in DIM" : "protected: on your protect list", "keep");
       continue;
     }
     if (r.rarity === "Exotic") {
@@ -198,8 +202,8 @@ export function rateArmor(vault: Vault, settings: Settings, setData: ArmorSetDat
       if (g[0] !== r) {
         r.verdict = "review";
         r.label = "shard";
-        why(`extra copy of ${r.name}; the best roll scores ${g[0].score}`);
-      } else why("best copy of this exotic");
+        why(`extra copy of ${r.name}; the best roll scores ${g[0].score}`, "shard");
+      } else why("best copy of this exotic", "keep");
       continue;
     }
     if (r.legacy) {
@@ -215,15 +219,15 @@ export function rateArmor(vault: Vault, settings: Settings, setData: ArmorSetDat
     // Keep the best piece per slot of a set whose bonus is worth running (C tier or better, 2+ slots owned).
     const setNeeded = r.setName && (r.setInfo?.ownedSlots ?? 0) >= 2 && (r.setInfo?.value ?? 0) >= 50 && r.score >= (bestInSet.get(setSlot(r)) ?? 0);
     if (rank === 0) {
-      why(`best ${r.classType} ${r.slot} for ${r.archetype} + ${r.topStats[2]?.name ?? "?"}`);
+      why(`best ${r.classType} ${r.slot} for ${r.archetype} + ${r.topStats[2]?.name ?? "?"}`, "keep");
     } else if (setNeeded) {
       r.label = "set";
-      why(`best ${r.setName} ${r.slot} for your set bonus`);
+      why(`best ${r.setName} ${r.slot} for your set bonus`, "keep");
     } else if (rank >= s.armorCopies) {
       shard(`you keep ${s.armorCopies} per archetype; a better copy scores ${g[0].score}`);
     } else {
       r.label = "backup";
-      why(`backup to a ${g[0].score} piece`);
+      why(`backup to a ${g[0].score} piece`, "keep");
     }
   }
 

@@ -1320,8 +1320,9 @@ aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 270px; }
 .dp-vhead .small { color: var(--muted); }
 .reasons { margin: 0; padding: 0; list-style: none; color: var(--ink); display: grid; gap: 7px; font-size: 14px; }
 .reasons li { position: relative; padding-left: 18px; }
-.reasons li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--vc, var(--green)); box-shadow: 0 0 8px var(--vc, var(--green)); }
-.dp-verdict.keep { --vc: var(--keep); } .dp-verdict.shard { --vc: var(--shard); } .dp-verdict.review { --vc: var(--review); }
+/* Bullets say which way a reason points: green to keep, red to shard, grey when it only describes the item */
+.reasons li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--rc, var(--faint)); box-shadow: 0 0 8px var(--rc, transparent); }
+.reasons li.r-keep { --rc: var(--keep); } .reasons li.r-shard { --rc: var(--shard); }
 .notes { padding: 12px 14px; border-radius: 10px; border-left: 2px solid var(--green); background: var(--glass); color: var(--muted); font-size: 14px; }
 .dp-quote { margin: 0; padding: 11px 14px 11px 16px; border-radius: 4px 10px 10px 4px; border-left: 2px solid rgba(var(--c2),.55); background: var(--glass); color: var(--muted); font-size: 13.5px; }
 .dp-quote b { color: var(--ink); font-weight: 600; }
@@ -3780,7 +3781,12 @@ function vrMain() {
   // The open copy's name, lock and tags are in the header just above, so its card is only the roll and why.
   // Duplicates folded to their header row; kept by item, so it holds while you move between copies (until the page reloads).
   const folded = new Set();
-  const copyCard = (c, self) => `<div class="dp-copy${self ? " self" : ""}${!self && folded.has(c.id) ? " min" : ""}" data-pw="${c.id}">${self ? '<div class="dp-copyhead"><span class="cap">This copy</span></div>' : `<div class="dp-copyhead"><button type="button" class="dp-fold" data-fold aria-expanded="${!folded.has(c.id)}" aria-label="Show this copy's perks"><span class="chev" aria-hidden="true"></span></button><div class="dp-acts">${headActs(c, "card")}</div></div>${weaponRow(c)}`}<div class="dp-roll"><div class="pk-cols">${perkColumns(c)}</div><div class="dp-side">${copyMw(c)}<ul class="reasons dp-verdict ${c.v}" aria-label="Why this verdict">${c.why.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div></div></div>`;
+  /** An item's verdict reasons, each marked with the way it points (`wd`; reports from before it show grey). */
+  const reasonList = (x, attrs = "") => `<ul class="reasons"${attrs}>${x.why.map((r, i) => {
+    const d = x.wd?.[i];
+    return `<li${d === "keep" || d === "shard" ? ` class="r-${d}" title="A reason to ${d}"` : ""}>${esc(r)}</li>`;
+  }).join("")}</ul>`;
+  const copyCard = (c, self) => `<div class="dp-copy${self ? " self" : ""}${!self && folded.has(c.id) ? " min" : ""}" data-pw="${c.id}">${self ? '<div class="dp-copyhead"><span class="cap">This copy</span></div>' : `<div class="dp-copyhead"><button type="button" class="dp-fold" data-fold aria-expanded="${!folded.has(c.id)}" aria-label="Show this copy's perks"><span class="chev" aria-hidden="true"></span></button><div class="dp-acts">${headActs(c, "card")}</div></div>${weaponRow(c)}`}<div class="dp-roll"><div class="pk-cols">${perkColumns(c)}</div><div class="dp-side">${copyMw(c)}${reasonList(c, ' aria-label="Why this verdict"')}</div></div></div>`;
   const foldLabel = (ids) => (ids.every((id) => folded.has(id)) ? "Expand all" : "Collapse all");
   function setFold(card, on) {
     folded[on ? "add" : "delete"](card.dataset.pw);
@@ -4111,7 +4117,7 @@ function vrMain() {
     // The copy that outlives this one: for a duplicate the best one not being sharded, otherwise one that scores higher.
     const kept = copies.find((x) => x.v !== "shard" && (w.c === "duplicate" || x.sc > w.sc));
     const keptCard = kept ? `<button type="button" class="dp-kept" data-w="${kept.id}"><span class="cap">Better copy you keep</span><span class="top">${img(kept.ic)}<span>${tierBadge(kept)} ${kept.lk ? "🔒" : ""}</span><b class="num">${kept.sc}</b></span><span class="ptags">${perkTags(kept)}</span></button>` : "";
-    const verdictRow = `<details class="dp-sec dp-verdict ${w.v}" style="--o:2"><summary><h3 class="dp-h">Verdict</h3><span class="vtv ${w.v}">${VERDICT[w.v]}</span><span class="small">${VERDICT_NOTE[w.v]}</span><span class="chev" aria-hidden="true"></span></summary><div class="dp-why"><ul class="reasons">${w.why.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>${keptCard}</div></details>`;
+    const verdictRow = `<details class="dp-sec dp-verdict ${w.v}" style="--o:2"><summary><h3 class="dp-h">Verdict</h3><span class="vtv ${w.v}">${VERDICT[w.v]}</span><span class="small">${VERDICT_NOTE[w.v]}</span><span class="chev" aria-hidden="true"></span></summary><div class="dp-why">${reasonList(w)}${keptCard}</div></details>`;
     const facts = `<div class="facts">${fact("Ammo", w.am)}${fact("Champion", w.ch?.length ? [].concat(w.ch).map((c) => "Anti-" + c).join(", ") : null)}${fact("Masterwork", w.mw)}${fact("Gear tier", w.gt ? "Tier " + w.gt : null)}${fact("Where", w.loc)}${fact("Crafted", w.cr ? "Yes" : null)}${fact("Adept", w.ad ? "Yes" : null)}${fact("Aegis list", w.tab)}</div>`;
     const actions = movePanel(w, false) + dimPanel(w);
     const tab = (k, label, on) => `<button type="button" role="tab" data-pane-tab="${k}" aria-selected="${on}">${label}</button>`;
@@ -4142,7 +4148,7 @@ function vrMain() {
       ["Gear tier", `<span class="num">${gearTier(a)}</span>`, a.legacy ? "legacy" : ""],
       a.pw ? ["Power", `<span class="num gold">${a.pw}</span>`, ""] : null,
     ], `${lockPick(a)}${dimTagPick(a)}${evrTagPick(a)}${a.loc && a.loc !== "Vault" ? `<span class="chip">${esc(a.loc)}</span>` : ""}`);
-    const why = `<div class="dp-vhead"><span class="vtv ${a.v}">${VERDICT[a.v]}</span><span class="small">${VERDICT_NOTE[a.v]}</span></div><ul class="reasons">${a.why.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
+    const why = `<div class="dp-vhead"><span class="vtv ${a.v}">${VERDICT[a.v]}</span><span class="small">${VERDICT_NOTE[a.v]}</span></div>${reasonList(a)}`;
     const parts = `<div class="breakdown" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[["Stats", a.parts.stats], ["Build fit", a.parts.buildFit], ["Set", a.parts.set], ["Tier / exotic", a.parts.extras]].map(([l, v]) => `<div><b class="num" style="font-size:17px">${Math.round(v)}</b><span>${l}</span></div>`).join("")}</div>`;
     const set = a.si ? `<div class="stack">${(DATA.sets?.[a.si.name]?.bonuses || a.si.bonuses).map((b) => bonusRow(b, a.si.ownedSlots)).join("") || '<p class="small muted">Not on the set list yet.</p>'}</div>` : "";
     openDrawer({

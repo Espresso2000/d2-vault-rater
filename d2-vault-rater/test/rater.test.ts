@@ -140,6 +140,22 @@ test("weapon rating: god roll scores high, duplicate and D tier get sharded at b
   assert.ok(r.gaps.some((g) => g.name === "The Recluse"));
 });
 
+test("every verdict reason says whether it argues to keep or to shard", () => {
+  const v = vault();
+  const w = rateWeapons(v.weapons, { aegis: aegis(), wishlists: null, manifest: m }, SettingsSchema.parse({}));
+  const a = rateArmor(v, SettingsSchema.parse({ preset: "strict" }));
+  for (const r of [...w.ratings, ...a.ratings]) assert.equal(r.reasonDirs.length, r.reasons.length, r.instanceId);
+  const dirs = (id: string) => Object.fromEntries(w.ratings.find((x) => x.instanceId === id)!.reasons.map((text, i) => [text.split(/[ :;]/)[0], w.ratings.find((x) => x.instanceId === id)!.reasonDirs[i]]));
+  assert.equal(dirs("u2").duplicate, "shard");
+  assert.equal(dirs("u2").Aegis, "keep", "a good tier still argues to keep, even on a duplicate");
+  assert.equal(dirs("eq").protected, "keep");
+  for (const r of [...w.ratings, ...a.ratings])
+    r.reasons.forEach((text, i) => {
+      if (/^(duplicate|outscored|below|you keep|matches a community trash|unrated|extra copy|legacy armor )/.test(text) && !/, Tier |: /.test(text)) assert.equal(r.reasonDirs[i], "shard", text);
+      if (/^(protected|recommended perks|best |backup)/.test(text)) assert.equal(r.reasonDirs[i], "keep", text);
+    });
+});
+
 test("strictness presets and per type overrides change the outcome", () => {
   const settings = SettingsSchema.parse({ preset: "lenient", overrides: { minTierKept: "D" } });
   assert.equal(strictnessFor(settings).copiesPerArchetype, 3);

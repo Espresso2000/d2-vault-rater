@@ -54,7 +54,12 @@ export interface WeaponRating {
   label: "best" | "backup" | "protected" | "unrated" | "shard";
   category: ShardCategory | null;
   reasons: string[];
+  /** Which way each of `reasons` points, in the same order. */
+  reasonDirs: ReasonDir[];
 }
+
+/** A reason argues for keeping the item, for sharding it, or only describes it. */
+export type ReasonDir = "keep" | "shard" | "info";
 
 export interface WeaponReport {
   ratings: WeaponRating[];
@@ -205,6 +210,7 @@ export function rateWeapons(
       label: "best",
       category: null,
       reasons: [],
+      reasonDirs: [],
     };
   });
 
@@ -258,17 +264,17 @@ export function rateWeapons(
 
   for (const r of ratings) {
     const s = strictnessFor(settings, r.type);
-    const why = (x: string) => r.reasons.push(x);
+    const why = (x: string, dir: ReasonDir) => { r.reasons.push(x); r.reasonDirs.push(dir); };
     const shard = (cat: ShardCategory, reason: string) => {
       r.verdict = "shard";
       r.label = "shard";
       r.category = cat;
-      why(reason);
+      why(reason, "shard");
     };
-    if (r.aegis) why(`Aegis ${r.aegis.grade ?? r.aegis.tier} tier${r.aegis.rank ? ` (#${r.aegis.rank} ${r.aegis.tab})` : ""}`);
-    else why(r.godRoll ? "not in Aegis's sheet; matches a community god roll" : "not in Aegis's sheet");
+    if (r.aegis) why(`Aegis ${r.aegis.grade ?? r.aegis.tier} tier${r.aegis.rank ? ` (#${r.aegis.rank} ${r.aegis.tab})` : ""}`, tierBelow(r.aegis.tier, s.minTierKept) ? "shard" : "keep");
+    else why(r.godRoll ? "not in Aegis's sheet; matches a community god roll" : "not in Aegis's sheet", r.godRoll ? "keep" : "info");
     const hits = [...(r.matched.perk1 ?? []), ...(r.matched.perk2 ?? [])];
-    if (hits.length) why(`recommended perks: ${hits.join(", ")}`);
+    if (hits.length) why(`recommended perks: ${hits.join(", ")}`, "keep");
 
     const prot = protectedReason(r);
     const group = groups.get(`${r.type}|${r.frame}|${r.element}`)!.filter((x) => !dupShard.has(x.instanceId));
@@ -278,12 +284,12 @@ export function rateWeapons(
       r.verdict = "review";
       r.label = "shard";
       r.category = "duplicate";
-      why("extra copy of an exotic; check the roll before sharding");
+      why("extra copy of an exotic; check the roll before sharding", "shard");
       continue;
     }
     if (prot) {
       r.label = "protected";
-      why(`protected: ${prot}`);
+      why(`protected: ${prot}`, "keep");
       continue;
     }
     if (dupShard.has(r.instanceId)) {
@@ -305,7 +311,7 @@ export function rateWeapons(
       }
       if (s.unrated === "keep" || s.unrated === "keep-flagged") {
         r.label = "unrated";
-        if (s.unrated === "keep-flagged") why("kept until it can be rated");
+        if (s.unrated === "keep-flagged") why("kept until it can be rated", "info");
         continue;
       }
     }
@@ -324,11 +330,11 @@ export function rateWeapons(
         continue;
       }
       r.label = "backup";
-      why(`backup to ${best.name}`);
+      why(`backup to ${best.name}`, "keep");
       continue;
     }
     r.label = "best";
-    why(`best ${archetype(r)} in ${r.element}`);
+    why(`best ${archetype(r)} in ${r.element}`, "keep");
   }
 
   const keepers = ratings.filter((r) => r.verdict === "keep");

@@ -183,7 +183,7 @@ function weaponCard({ rating: r, sale, buy, owned }: RatedSale<WeaponRating>) {
       <div class="vfoot">${buyBadge(buy)}${r.godRoll ? '<span class="vgod" title="Matches a community wishlist god roll">★ God roll</span>' : ""}${owned ? `<span class="small muted" title="Your best copy scores ${owned.score}">Own ${owned.count} · best ${owned.score}</span>` : ""}<span class="vcost">${price(sale.costs)}</span></div>
     </summary>
     <div class="vbody">
-      <ul class="reasons">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <ul class="reasons">${r.reasons.map((x, i) => `<li class="r-${r.reasonDirs[i]}">${esc(x)}</li>`).join("")}</ul>
       ${r.aegis?.notes ? `<div class="vnotes"><b>Aegis:</b> ${esc(r.aegis.notes)}</div>` : ""}
       ${sale.rolled ? `<div class="perkcols">${cols.map((p) => `<div class="perkcol"><div class="cap">${COL[p.kind] ?? esc(p.kind)}</div><div class="perkopts">${p.options.map((o) => perkIcon(o, p.icons?.[o], ["perk", p.active === o ? "on" : "", good.has(o) ? "good" : ""].filter(Boolean).join(" "))).join("")}</div></div>`).join("")}</div>` : ""}
       <div class="vfacts">${fact("Weapon", r.weaponScore)}${fact("Roll", sale.rolled ? r.rollScore : "—")}${fact("Aegis", r.aegis ? `${r.aegis.tier}${r.aegis.rank ? " #" + r.aegis.rank : ""}` : "Not on sheet")}</div>
@@ -200,7 +200,7 @@ function armorCard({ rating: a, sale, buy }: RatedSale<ArmorRating>) {
       <div class="vfoot">${buyBadge(buy)}<span class="vcost">${price(sale.costs)}</span></div>
     </summary>
     <div class="vbody">
-      <ul class="reasons">${a.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <ul class="reasons">${a.reasons.map((x, i) => `<li class="r-${a.reasonDirs[i]}">${esc(x)}</li>`).join("")}</ul>
       <div class="vfacts">${fact("Stats", Math.round(a.parts.stats))}${fact("Build fit", Math.round(a.parts.buildFit))}${fact("Set", Math.round(a.parts.set))}</div>
     </div></details>`;
 }
