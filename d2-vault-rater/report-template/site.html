@@ -1209,8 +1209,6 @@ aside.drawer[data-mode=bottom].railed :is(.dp-hero, .dp-hero.art, .dp-sumbar, .d
 .dp-mw .cap { font-size: 10px; color: var(--faint); }
 .dp-copies { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 12px; align-items: start; }
 .dp-copies .pk-col { padding-inline: 6px; }
-.dp-dupes .pk-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; }
-.dp-dupes .pk-legend > span:last-child { margin-top: 0; }
 
 /* Verdict as one row that opens to the reasons, with the copy that is kept beside them */
 /* Tight underneath: a closed row needs no room for hidden content, and the section after it sits closer */
@@ -1397,10 +1395,31 @@ aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 270px; }
 .psock.pv { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(242,193,78,.25); border-style: dashed; }
 .psock .ptxt { max-width: 92px; padding: 0 4px; font-size: 11px; line-height: 1.15; text-align: center; color: var(--ink); }
 .psock:has(.ptxt) { width: auto; min-width: 46px; height: auto; min-height: 34px; padding: 5px 8px; border-radius: 12px; }
-.pk-main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 0; }
-.pk-main .pk-cols { flex: 0 1 auto; min-width: 0; }
-.pk-side { flex: 1 1 92px; display: grid; gap: 12px; align-content: start; min-width: 92px; padding: 18px 0 0 12px; border-left: 1px solid var(--line-hi); }
-.pk-mods { display: flex; flex-wrap: wrap; gap: 8px; }
+/* One row where there's room: frame and its rpm, the perk columns, the masterwork, the mod. Narrower, the frame heads
+   the block, the columns follow and the masterwork and mod sit under them. The key is one line underneath. */
+.pk-wrap { container: pkw / inline-size; display: grid; gap: 12px; }
+.pk-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 0; }
+.pk-cell { display: grid; align-content: start; justify-items: center; gap: 8px; min-width: 0; }
+.pk-cell .pk-lab { text-align: center; }
+.pk-fr { flex: 1 0 100%; grid-auto-flow: column; justify-content: start; justify-items: start; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); cursor: help; border-radius: 8px; }
+.pk-fr .pk-lab { display: none; }
+.pk-fr img, .pk-fr .ph { width: 52px; height: 52px; flex: none; border-radius: 8px; background: rgba(0,0,0,.3); }
+.pk-fr .nm { display: block; font: 600 16px/1.2 var(--display); }
+.pk-fr .rpm { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.pk-row > .pk-cols { flex: 1 0 100%; min-width: 0; }
+.pk-mw, .pk-mod { flex: none; padding-right: 16px; }
+.pk-mods { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.pk-mwname { max-width: 112px; font-size: 12px; line-height: 1.25; text-align: center; color: var(--muted); overflow-wrap: anywhere; }
+@container pkw (min-width: 540px) {
+  .pk-row { flex-wrap: nowrap; }
+  .pk-fr { flex: none; display: grid; grid-auto-flow: row; justify-items: center; justify-content: center; align-content: start; gap: 8px; padding: 0 12px 0 0; border-bottom: 0; }
+  .pk-fr .pk-lab { display: block; visibility: hidden; }
+  .pk-fr .nm { display: none; }
+  .pk-fr .rpm { margin: 0; max-width: 84px; text-align: center; }
+  .pk-row > .pk-cols { flex: 0 1 auto; border-left: 1px solid var(--line-hi); }
+  .pk-row > .pk-cols .pk-col:first-child { padding-left: 12px; }
+  .pk-mw, .pk-mod { padding: 0 12px; border-left: 1px solid var(--line-hi); }
+}
 .msock { position: relative; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 6px; border: 1px solid var(--line-hi); background: rgba(5,8,22,.75); }
 .msock img { width: 36px; height: 36px; border-radius: 3px; display: block; }
 .msock.masterwork { border-color: rgba(242,193,78,.6); box-shadow: inset 0 0 12px -4px rgba(242,193,78,.6); }
@@ -1416,8 +1435,8 @@ aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 270px; }
 .mp-grid .msock img { width: 82%; height: 82%; }
 .mp-grid .msock .ptxt { font-size: 9.5px; line-height: 1.1; padding: 2px; text-align: center; color: var(--muted); overflow: hidden; }
 .mp-grid .msock.on { border-color: rgba(238,241,255,.92); box-shadow: 0 0 0 2px rgba(var(--c1),.45); }
-.pk-legend { display: grid; gap: 5px; font-size: 11.5px; color: var(--faint); }
-.pk-legend > span:last-child { margin-top: 2px; line-height: 1.35; }
+.pk-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 11.5px; color: var(--faint); }
+.pk-legend > span:last-child:not(:has(i)) { flex-basis: 100%; line-height: 1.35; }
 .pk-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; border: 1.5px solid; }
 .pk-legend .lon { border-color: #eef1ff; background: rgba(var(--c1),.6); }
 .pk-legend .lgood { border-color: var(--keep); }
@@ -1596,8 +1615,6 @@ body.vr-booting > .topbar, body.vr-booting > main, body.vr-booting > footer { di
   .psock { width: 42px; height: 42px; }
   .psock img { width: 34px; height: 34px; }
   .pk-col { padding-inline: 7px; }
-  .pk-side { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 0 0; border-left: 0; border-top: 1px solid var(--line); }
-  .pk-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .rad .rk, .rad.top .rk { font-size: 36px; }
   .rad .title h3, .rad.top .title h3 { font-size: 20px; }
   .rad .farm b { font-size: 26px; }
@@ -3942,13 +3959,14 @@ function vrMain() {
     const en = new Set(w.en || []), st = w.st || {};
     const fr = w.fr || (w.f ? { n: w.f } : null);
     const head = [st["Rounds Per Minute"] && `${st["Rounds Per Minute"]} rpm`, st["Charge Time"] && `${st["Charge Time"]} ms charge`, st["Draw Time"] && `${st["Draw Time"]} ms draw`, st.Impact && `${st.Impact} impact`].filter(Boolean).slice(0, 2).join(" / ");
-    const frHtml = fr ? `<div class="pk-intr"${fr.d ? ' data-ptip="fr" tabindex="0"' : ""}>${fr.ic ? img(fr.ic) : ""}<div><b>${esc(fr.n)}</b>${head ? `<span>${esc(head)}</span>` : ""}</div></div>` : "";
-    const colsHtml = perkColumns(w);
-    // A mod socket with mods to pick from opens the mod picker; the masterwork just shows what it is.
-    const mods = (w.md || []).map((x, i) => { const pick = x.o?.length > 1; return `<button type="button" class="msock${x.k === "masterwork" ? " masterwork" : ""}${pick ? " pick" : ""}" data-ptip="md${i}"${pick ? ` data-modsock="${i}" aria-expanded="false"` : ""} aria-label="${esc(x.n)}${pick ? ", change mod" : ""}">${x.ic ? img(x.ic) : ""}</button>`; }).join("");
+    const frHtml = fr ? `<div class="pk-cell pk-fr"${fr.d ? ' data-ptip="fr" tabindex="0"' : ""} title="${esc(fr.n)}"><span class="pk-lab">Frame</span>${fr.ic ? img(fr.ic) : '<span class="ph"></span>'}<div><span class="nm">${esc(fr.n)}</span>${head ? `<span class="rpm">${esc(head)}</span>` : ""}</div></div>` : "";
+    // The masterwork socket shows what it is, with its stat under it; the other mod sockets open the mod picker when there's a choice.
+    const sock = (x, i) => { const pick = x.o?.length > 1; return `<button type="button" class="msock${x.k === "masterwork" ? " masterwork" : ""}${pick ? " pick" : ""}" data-ptip="md${i}"${pick ? ` data-modsock="${i}" aria-expanded="false"` : ""} aria-label="${esc(x.n)}${pick ? ", change mod" : ""}">${x.ic ? img(x.ic) : ""}</button>`; };
+    const md = (w.md || []).map((x, i) => [x, i]), mw = md.find(([x]) => x.k === "masterwork"), mods = md.filter(([x]) => x.k !== "masterwork");
+    const mwHtml = mw ? `<div class="pk-cell pk-mw"><span class="pk-lab">Masterwork</span>${sock(...mw)}<span class="pk-mwname">${esc(w.mw || mw[0].n)}</span></div>` : "";
+    const modHtml = mods.length ? `<div class="pk-cell pk-mod"><span class="pk-lab">${mods.length > 1 ? "Mods" : "Mod"}</span><div class="pk-mods">${mods.map(([x, i]) => sock(x, i)).join("")}</div></div>` : "";
     const legend = `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Aegis pick</span>${en.size ? '<span><i class="lenh"></i>Enhanced</span>' : ""}<span>Hover or tap a perk for details${window.VR_LOCAL ? ", then apply it" : ""}${(w.md || []).some((x) => x.o?.length > 1) ? `. Tap the mod to ${window.VR_LOCAL ? "swap it" : "see the ones that fit"}` : ""}</span></div>`;
-    // Mods and the key sit in the space to the right of the perk columns (under them when the panel is too narrow).
-    return `${frHtml}<div class="pk-main"><div class="pk-cols">${colsHtml}</div><div class="pk-side">${mods ? `<div class="pk-mods">${mods}</div>` : ""}${legend}</div></div><div class="pk-detail" aria-live="polite"></div>`;
+    return `<div class="pk-wrap"><div class="pk-row">${frHtml}<div class="pk-cols">${perkColumns(w)}</div>${mwHtml}${modHtml}</div>${legend}</div><div class="pk-detail" aria-live="polite"></div>`;
   }
   /** What a hover card or the detail card shows for one perk socket, mod, the frame or the Overall score. */
   function ptipData(w, key) {
