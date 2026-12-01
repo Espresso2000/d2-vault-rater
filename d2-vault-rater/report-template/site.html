@@ -1183,11 +1183,19 @@ aside.drawer[data-mode=bottom].railed :is(.dp-hero, .dp-hero.art, .dp-sumbar, .d
 /* Duplicates: this copy first, then the others, each with every perk it can use. The row's own perk summary would repeat them */
 .dp-copy { display: grid; gap: 10px; min-width: 0; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); }
 .dp-copy.self { border-color: rgba(var(--c3),.45); }
-.dp-copy > .cap { font-size: 10.5px; color: var(--green); }
+.dp-copyhead { display: flex; align-items: center; gap: 10px; }
+.dp-copyhead .cap { font-size: 10.5px; color: var(--green); }
+.dp-copyhead .dp-acts { margin-left: auto; }
+.drawer .dp-copy .row { grid-template-columns: 48px minmax(0, 1fr) auto; }
+.drawer .dp-copy .row .c-verdict { display: none; }
 .drawer .dp-copy .row .perkline { display: none; }
 .drawer .dp-copy .row .nm { white-space: normal; overflow: visible; }
 .drawer .dp-copy .row:disabled { cursor: default; color: inherit; opacity: 1; }
-.dp-mw { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
+/* The masterwork stands beside the perk columns, and drops under them where there isn't room */
+.dp-roll { display: flex; flex-wrap: wrap; gap: 10px 12px; }
+.dp-roll .pk-cols { flex: 0 1 auto; min-width: 0; }
+.dp-mw { flex: 1 1 96px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 2px 0 0 12px; border-left: 1px solid var(--line-hi); font-size: 13px; }
+@container dp (max-width: 479px) { .dp-mw { flex-basis: 100%; flex-direction: row; align-items: center; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--line); } }
 .dp-mw .msock { flex: none; }
 .dp-mw div { display: grid; gap: 2px; min-width: 0; }
 .dp-mw .cap { font-size: 10px; color: var(--faint); }
@@ -3747,42 +3755,50 @@ function vrMain() {
   }
   /* The weapon header's controls: lock toggle, then the verdict and tag as one control that opens the tag picker. */
   const dimName = (x) => (!DIMS.tags ? "off" : !DIMS.loaded ? "not loaded" : x.tg ? TAG_LABEL[x.tg] || x.tg : "none");
-  function headActs(w) {
-    const t = shownTag(w);
+  function headActs(w, where = "head") {
+    const t = shownTag(w), pop = `tagpop-${where}-${w.id}`;
     const lock = window.VR_LOCAL
       ? `<label class="dp-lockctl lockpick${w.lk ? " on" : " none"}" title="${w.lk ? "Locked" : "Unlocked"}. Locks or unlocks it in game"><span class="k">${w.lk ? "🔒" : "🔓"}</span><select data-lock="${w.id}" aria-label="Lock state"><option value="1"${w.lk ? " selected" : ""}>Locked</option><option value="0"${w.lk ? "" : " selected"}>Unlocked</option></select></label>`
       : `<span class="dp-lockctl off${w.lk ? "" : " none"}" title="${w.lk ? "Locked" : "Unlocked"}">${w.lk ? "🔒" : "🔓"}</span>`;
-    return `${lock}<div class="tagctl"><button type="button" class="tagbtn ${w.v}" popovertarget="tagpop" aria-label="${VERDICT[w.v]}. Set tags">${VERDICT[w.v]}<span class="slot"${t ? ` style="color:${esc(t.color)}"` : ""}>${t ? tagSvg(t) : "–"}</span></button>
+    return `${lock}<div class="tagctl"><button type="button" class="tagbtn ${w.v}" popovertarget="${pop}" aria-label="${VERDICT[w.v]}. Set tags">${VERDICT[w.v]}<span class="slot"${t ? ` style="color:${esc(t.color)}"` : ""}>${t ? tagSvg(t) : "–"}</span></button>
         <span class="tagtip" role="tooltip"><span><i>EVR</i>${w.et ? esc(tagDef(w.et).name) : "none"}</span><span><i>DIM</i>${esc(dimName(w))}</span></span></div>
-      <div class="tagpop" id="tagpop" popover role="dialog" aria-label="Tags"></div>`;
+      <div class="tagpop" id="${pop}" popover role="dialog" aria-label="Tags"></div>`;
   }
   /** The masterwork under a copy's perks: its socket icon (hover for what it does) and name, as far as the report knows them. */
   const copyMw = (c) => {
     const i = (c.md || []).findIndex((x) => x.k === "masterwork"), x = c.md?.[i], name = x?.n || c.mw;
     return name ? `<div class="dp-mw">${x?.ic ? `<button type="button" class="msock masterwork" data-ptip="md${i}" aria-label="${esc(name)}">${img(x.ic)}</button>` : ""}<div><span class="cap">Masterwork</span><b>${esc(name)}</b></div></div>` : "";
   };
-  const copyCard = (c, self) => `<div class="dp-copy${self ? " self" : ""}" data-pw="${c.id}">${self ? '<span class="cap">This copy</span>' : ""}${self ? weaponRow(c).replace(/^<button class="([^"]*)" data-w="[^"]*"/, '<button class="$1" disabled') : weaponRow(c)}<div class="pk-cols">${perkColumns(c)}</div>${copyMw(c)}</div>`;
+  const copyCard = (c, self) => `<div class="dp-copy${self ? " self" : ""}" data-pw="${c.id}"><div class="dp-copyhead">${self ? '<span class="cap">This copy</span>' : ""}<div class="dp-acts">${headActs(c, "card")}</div></div>${self ? weaponRow(c).replace(/^<button class="([^"]*)" data-w="[^"]*"/, '<button class="$1" disabled') : weaponRow(c)}<div class="dp-roll"><div class="pk-cols">${perkColumns(c)}</div>${copyMw(c)}</div></div>`;
   const copiesPane = (w, copies) => `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Aegis pick</span><span><i class="lenh"></i>Enhanced</span><span>Hover or tap a perk for details</span></div><div class="dp-copies">${[copyCard(w, true), ...copies.map((c) => copyCard(c))].join("")}</div>${copies.length ? "" : '<p class="small muted">You have no other copy of this weapon.</p>'}`;
-  const paintActs = (w) => { const box = $(".dp-acts", drawer); if (box && drawer.dataset.item === w.id) box.innerHTML = headActs(w); };
-  function tagPicker(w) {
-    const col = (name, cur, opts) => `<fieldset><legend>${name}</legend>${[["", "No tag"], ...opts].map(([k, l]) => `<label><input type="radio" name="pick-${name}" value="${esc(k)}"${(cur || "") === k ? " checked" : ""}>${esc(l)}</label>`).join("")}</fieldset>`;
+  /** The copy a control or perk belongs to: its card on the Duplicates tab, otherwise the open weapon. */
+  const weaponAt = (el) => W.get(el.closest("[data-pw]")?.dataset.pw || drawer.dataset.item);
+  /** Redraws one weapon's controls wherever the panel shows them: the header and its card on the Duplicates tab. */
+  function paintActs(w) {
+    if (drawer.dataset.item === w.id) { const box = $(".dp-hero .dp-acts", drawer); if (box) box.innerHTML = headActs(w); }
+    const card = $(`.dp-copy[data-pw="${w.id}"]`, drawer);
+    if (card) card.outerHTML = copyCard(w, drawer.dataset.item === w.id);
+  }
+  function tagPicker(w, id) {
+    const col = (name, cur, opts) => `<fieldset><legend>${name}</legend>${[["", "No tag"], ...opts].map(([k, l]) => `<label><input type="radio" name="pick-${name}-${id}" value="${esc(k)}"${(cur || "") === k ? " checked" : ""}>${esc(l)}</label>`).join("")}</fieldset>`;
     const dim = DIMS.tags && DIMS.loaded && window.VR_LOCAL ? col("DIM", w.tg, Object.entries(TAG_LABEL))
       : `<fieldset><legend>DIM</legend><p class="small muted">${DIMS.tags && DIMS.loaded ? `Now: ${esc(dimName(w))}. Change it from the local app.` : `DIM tags are ${esc(dimName(w))}.`}</p></fieldset>`;
-    return `<div class="cols">${col("EVR", w.et, TAGS.map((t) => [t.k, t.name]))}${dim}</div><div class="tb-row"><button type="button" class="btn close" popovertarget="tagpop" popovertargetaction="hide">Close</button><button type="button" class="btn save" data-tagsave>Save</button></div>`;
+    return `<div class="cols">${col("EVR", w.et, TAGS.map((t) => [t.k, t.name]))}${dim}</div><div class="tb-row"><button type="button" class="btn close" popovertarget="${id}" popovertargetaction="hide">Close</button><button type="button" class="btn save" data-tagsave>Save</button></div>`;
   }
   // Filled each time it opens (so Close discards), then placed under the control.
   drawer.addEventListener("toggle", (e) => {
-    const pop = e.target, w = W.get(drawer.dataset.item);
-    if (pop.id !== "tagpop" || e.newState !== "open" || !w) return;
-    pop.innerHTML = tagPicker(w);
-    const r = $(".tagctl", drawer).getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const pop = e.target;
+    if (!pop.classList?.contains("tagpop") || e.newState !== "open") return;
+    const w = weaponAt(pop); if (!w) return;
+    pop.innerHTML = tagPicker(w, pop.id);
+    const r = $(".tagctl", pop.parentElement).getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
     pop.style.left = `${Math.max(8, Math.min(r.right - pw, innerWidth - pw - 8))}px`;
     pop.style.top = `${r.bottom + 8 + ph <= innerHeight ? r.bottom + 8 : Math.max(8, r.top - 8 - ph)}px`;
   }, true);
   drawer.addEventListener("click", async (e) => {
-    const w = W.get(drawer.dataset.item); if (!w) return;
     if (!e.target.closest("[data-tagsave]")) return;
-    const pop = $("#tagpop", drawer), val = (n) => $(`input[name="pick-${n}"]:checked`, pop)?.value;
+    const pop = e.target.closest(".tagpop"), w = weaponAt(pop); if (!w) return;
+    const val = (n) => $(`input[name="pick-${n}-${pop.id}"]:checked`, pop)?.value;
     const evr = val("EVR") || null, dim = val("DIM");
     pop.hidePopover();
     if (evr !== (w.et || null)) setEvrTag(w, evr);
@@ -3796,6 +3812,7 @@ function vrMain() {
     const ok = await setLock(x, state);
     sel.disabled = false;
     if (!ok) { sel.value = x.lk ? "1" : "0"; return; }
+    if (W.has(x.id)) return paintActs(x);
     pick.classList.toggle("on", state); pick.classList.toggle("none", !state); $(".k", pick).textContent = state ? "🔒" : "🔓";
   });
   // EVR tags live in this browser only, so they work on the hosted site too and never touch DIM.
@@ -3921,7 +3938,7 @@ function vrMain() {
     : `<div class="ph${t.sq ? " sq" : ""}">${t.u ? `<img src="${t.u}" alt="">` : t.ic ? img(t.ic) : ""}<div><div class="nm"><span>${esc(t.n)}</span></div><div class="sm">${esc(t.sub)}</div></div></div>${t.on || t.good || t.enh ? perkTagsHtml(t.on, t.good, t.enh) : ""}${t.d ? `<p>${esc(t.d)}</p>` : '<p class="sm">No description in this report.</p>'}`;
   function hidePtip() { $("#ptip")?.remove(); }
   function showPtip(el) {
-    const w = W.get(el.closest("[data-pw]")?.dataset.pw || drawer.dataset.item), t = w && ptipData(w, el.dataset.ptip);
+    const w = weaponAt(el), t = w && ptipData(w, el.dataset.ptip);
     if (!t) return;
     hidePtip(); hideTip();
     document.body.insertAdjacentHTML("beforeend", `<div class="vtip ptip" id="ptip" role="tooltip" data-for="${esc(el.dataset.ptip)}">${ptipHtml(w, t)}</div>`);
