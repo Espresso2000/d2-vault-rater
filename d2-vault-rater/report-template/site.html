@@ -1164,36 +1164,29 @@ button.d-close:hover { background: rgba(5,8,22,.9); border-color: var(--hover); 
 
 /* Vertical tabs on the panel's left edge. They live beside the panel (it clips its own children), so each mode places them:
    sticking out of a sidebar or pop-up; just inside a bottom strip or a phone sheet, where there's no room outside */
-.dp-rail { --w: 40px; position: fixed; z-index: 22; right: var(--dock-w); top: 64px; display: flex; flex-direction: column; width: var(--w); padding: 1.5px 0 1.5px 1.5px; border-radius: 6px 0 0 6px; background: #2bb98a; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
+.dp-rail { --w: 34px; position: fixed; z-index: 22; right: var(--dock-w); top: 64px; display: flex; flex-direction: column; width: var(--w); overflow: hidden; border: 1.5px solid #2bb98a; border-right: 0; border-radius: 12px 0 0 12px; background: #2bb98a; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
 .dp-rail.open { opacity: 1; visibility: visible; transition: opacity .25s ease .2s; }
-.dp-rail button { display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; rotate: 180deg; padding: 14px 0 18px; border: 0; background: #0d2033; color: var(--muted); font: 500 12.5px var(--display); cursor: pointer; }
+.dp-rail button { display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; rotate: 180deg; padding: 16px 0 20px; border: 0; background: #0d2033; color: var(--muted); font: 600 14px var(--display); cursor: pointer; }
 .dp-rail button:hover { color: var(--ink); }
-.dp-rail button[aria-selected=true] { color: var(--ink); background: #12384a; font-weight: 600; }
-.dp-rail button:first-child { font-size: 22px; }
+.dp-rail button[aria-selected=true] { color: var(--ink); background: #12384a; }
 /* The slanted join. The buttons are turned half way round, so "top" in the clip is the bottom on screen */
 .dp-rail button:first-child { clip-path: polygon(0 0, 100% 9px, 100% 100%, 0 100%); }
-.dp-rail button + button { margin-top: -7px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 9px)); padding-block: 14px; }
+.dp-rail button + button { margin-top: -7px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 9px)); padding-block: 16px; }
 .dp-rail[data-mode=modal] { right: calc(50% + min(1080px, 100% - 48px) / 2); top: calc(50% - min(880px, 100% - 48px) / 2 + 64px); }
-.dp-rail[data-mode=bottom] { --w: 26px; right: auto; left: 12px; top: calc(100% - var(--bottom-h) + 62px); }
-.dp-rail[data-mode=bottom] button:first-child { font-size: 13px; }
+.dp-rail[data-mode=bottom] { --w: 28px; right: auto; border-width: 1.5px 1.5px 1.5px 0; border-radius: 0 12px 12px 0; left: 12px; top: calc(100% - var(--bottom-h) + 62px); }
 @media (max-width: 1179px) {
-  .dp-rail[data-mode=modal] { --w: 26px; right: auto; left: 24px; }
-  .dp-rail[data-mode=modal] button:first-child { font-size: 13px; }
+  .dp-rail[data-mode=modal] { --w: 28px; right: auto; border-width: 1.5px 1.5px 1.5px 0; border-radius: 0 12px 12px 0; left: 24px; }
   aside.drawer[data-mode=modal].railed :is(.dp-hero, .dp-hero.art, .dp-sumbar, .dp-body, .dp-dupes) { padding-left: 38px; }
 }
 aside.drawer[data-mode=bottom].railed :is(.dp-hero, .dp-hero.art, .dp-sumbar, .dp-body, .dp-dupes) { padding-left: 38px; }
 .dp-dupes { padding: 18px 20px 28px; display: grid; gap: 12px; }
 .drawer .dp-dupes .row .perkline { display: flex; flex-wrap: wrap; }
 
-/* The Aegis note. Beside the panel it's a tall card with the text running down it; with no room there, an ordinary card */
-.vtip.ptip.aegis { width: min(300px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: hidden; border-radius: 4px 4px 12px 12px; background: #0f2433; border-color: rgba(var(--c2),.3); border-top: 2px solid rgba(var(--c2),.7); }
-.vtip.ptip.aegis p { color: var(--ink); font-size: 13.5px; }
-.vtip.ptip.aegis p b { font-weight: 700; }
-.vtip.ptip.aegis.side { writing-mode: vertical-rl; display: block; width: auto; max-width: min(420px, 40vw); height: min(560px, calc(100vh - 160px)); padding: 16px 12px; }
-.vtip.ptip.aegis.side p { white-space: normal; line-height: 1.7; }
-
 /* Verdict as one row that opens to the reasons, with the copy that is kept beside them */
-.dp-verdict > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; user-select: none; }
+/* Tight underneath: a closed row needs no room for hidden content, and the section after it sits closer */
+details.dp-sec.dp-verdict { display: block; padding: 14px 0 6px; }
+@container dp (max-width: 759px) { aside.drawer.railed .dp-col.m > :first-child { padding-top: 10px; } }
+.dp-verdict > summary { min-height: 28px; list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; user-select: none; }
 .dp-verdict > summary::-webkit-details-marker { display: none; }
 .dp-verdict > summary .dp-h { margin-right: 4px; }
 .dp-verdict > summary .vtv { font-size: 11.5px; padding: 4px 11px; }
@@ -1565,8 +1558,7 @@ body.vr-booting > .topbar, body.vr-booting > main, body.vr-booting > footer { di
   .dp-read .v { font-size: 17px; }
   .dp-body { padding-inline: 14px; }
   aside.drawer.railed[data-mode] :is(.dp-hero, .dp-hero.art, .dp-sumbar, .dp-body, .dp-dupes) { padding-left: 34px; padding-right: 14px; }
-  .dp-rail[data-mode] { --w: 26px; right: auto; left: 0; top: calc(12vh + 66px); }
-  .dp-rail[data-mode] button:first-child { font-size: 13px; }
+  .dp-rail[data-mode] { --w: 28px; right: auto; border-width: 1.5px 1.5px 1.5px 0; border-radius: 0 12px 12px 0; left: 0; top: calc(12vh + 66px); }
   .breakdown b { font-size: 19px; }
   .breakdown > div { padding: 10px 11px; }
   .wherebox .line { grid-template-columns: 82px minmax(0, 1fr); }
@@ -3907,18 +3899,13 @@ function vrMain() {
     const w = W.get(drawer.dataset.item), t = w && ptipData(w, el.dataset.ptip);
     if (!t) return;
     hidePtip(); hideTip();
-    document.body.insertAdjacentHTML("beforeend", `<div class="vtip ptip${t.aegis ? " aegis" : ""}" id="ptip" role="tooltip" data-for="${esc(el.dataset.ptip)}">${ptipHtml(w, t)}</div>`);
+    document.body.insertAdjacentHTML("beforeend", `<div class="vtip ptip" id="ptip" role="tooltip" data-for="${esc(el.dataset.ptip)}">${ptipHtml(w, t)}</div>`);
     const tip = $("#ptip"), r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
     const below = r.bottom + 8 + th <= innerHeight;
     tip.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - tw / 2, innerWidth - tw - 8))}px`;
     tip.style.top = `${below ? r.bottom + 8 : Math.max(8, r.top - 8 - th)}px`;
-    // The Aegis card stands to the left of the panel, clear of its tabs, where there's room; otherwise under its cell.
-    if (!t.aegis) return;
-    tip.classList.add("side");
-    const left = Math.min(drawer.getBoundingClientRect().left, rail.getBoundingClientRect().left) - tip.offsetWidth - 24;
-    if (left < 8) return tip.classList.remove("side");
-    tip.style.left = `${left}px`;
-    tip.style.top = `${Math.max(8, Math.min(rail.getBoundingClientRect().bottom + 8, innerHeight - tip.offsetHeight - 8))}px`;
+    // The Aegis note lines up with its cell and stays inside the panel.
+    if (t.aegis) tip.style.left = `${Math.max(8, Math.min(r.left, drawer.getBoundingClientRect().right - tw - 8))}px`;
   }
   drawer.addEventListener("pointerover", (e) => { const el = e.pointerType === "mouse" && e.target.closest("[data-ptip]"); if (el && $("#ptip")?.dataset.for !== el.dataset.ptip) showPtip(el); });
   drawer.addEventListener("pointerout", (e) => { const el = e.target.closest("[data-ptip]"); if (el && !el.contains(e.relatedTarget)) hidePtip(); });
