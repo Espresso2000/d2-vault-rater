@@ -1184,18 +1184,26 @@ aside.drawer[data-mode=bottom].railed :is(.dp-hero, .dp-hero.art, .dp-sumbar, .d
 .dp-copy { display: grid; gap: 10px; min-width: 0; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); }
 .dp-copy.self { border-color: rgba(var(--c3),.45); }
 .dp-copyhead { display: flex; align-items: center; gap: 10px; }
+.dp-fold { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 999px; background: none; cursor: pointer; }
+.dp-fold .chev::before { transform: translate(-50%, -70%) rotate(45deg); }
+.dp-fold[aria-expanded=false] .chev::before { transform: translate(-65%, -50%) rotate(-45deg); }
+.dp-fold:hover .chev { background: rgba(var(--c2),.16); }
+.dp-foldall { justify-self: end; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line-hi); background: none; color: var(--muted); font-size: 12px; cursor: pointer; }
+.dp-foldall:hover { color: var(--ink); border-color: var(--hover); }
+.dp-copy.min .dp-roll { display: none; }
 .dp-copyhead .cap { font-size: 10.5px; color: var(--green); }
 .dp-copyhead .dp-acts { margin-left: auto; }
 .drawer .dp-copy .row { grid-template-columns: 48px minmax(0, 1fr) auto; }
 .drawer .dp-copy .row .c-verdict { display: none; }
 .drawer .dp-copy .row .perkline { display: none; }
 .drawer .dp-copy .row .nm { white-space: normal; overflow: visible; }
-.drawer .dp-copy .row:disabled { cursor: default; color: inherit; opacity: 1; }
 /* The masterwork stands beside the perk columns, and drops under them where there isn't room */
 .dp-roll { display: flex; flex-wrap: wrap; gap: 10px 12px; }
 .dp-roll .pk-cols { flex: 0 1 auto; min-width: 0; }
-.dp-mw { flex: 1 1 96px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 2px 0 0 12px; border-left: 1px solid var(--line-hi); font-size: 13px; }
-@container dp (max-width: 479px) { .dp-mw { flex-basis: 100%; flex-direction: row; align-items: center; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--line); } }
+.dp-side { flex: 1 1 96px; display: grid; gap: 12px; align-content: start; min-width: 0; padding: 2px 0 0 12px; border-left: 1px solid var(--line-hi); overflow-wrap: anywhere; }
+.dp-side .reasons { gap: 5px; font-size: 12.5px; }
+.dp-mw { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: 13px; }
+@container dp (max-width: 479px) { .dp-side { flex-basis: 100%; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--line); } .dp-mw { flex-direction: row; align-items: center; } }
 .dp-mw .msock { flex: none; }
 .dp-mw div { display: grid; gap: 2px; min-width: 0; }
 .dp-mw .cap { font-size: 10px; color: var(--faint); }
@@ -3769,8 +3777,26 @@ function vrMain() {
     const i = (c.md || []).findIndex((x) => x.k === "masterwork"), x = c.md?.[i], name = x?.n || c.mw;
     return name ? `<div class="dp-mw">${x?.ic ? `<button type="button" class="msock masterwork" data-ptip="md${i}" aria-label="${esc(name)}">${img(x.ic)}</button>` : ""}<div><span class="cap">Masterwork</span><b>${esc(name)}</b></div></div>` : "";
   };
-  const copyCard = (c, self) => `<div class="dp-copy${self ? " self" : ""}" data-pw="${c.id}"><div class="dp-copyhead">${self ? '<span class="cap">This copy</span>' : ""}<div class="dp-acts">${headActs(c, "card")}</div></div>${self ? weaponRow(c).replace(/^<button class="([^"]*)" data-w="[^"]*"/, '<button class="$1" disabled') : weaponRow(c)}<div class="dp-roll"><div class="pk-cols">${perkColumns(c)}</div>${copyMw(c)}</div></div>`;
-  const copiesPane = (w, copies) => `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Aegis pick</span><span><i class="lenh"></i>Enhanced</span><span>Hover or tap a perk for details</span></div><div class="dp-copies">${[copyCard(w, true), ...copies.map((c) => copyCard(c))].join("")}</div>${copies.length ? "" : '<p class="small muted">You have no other copy of this weapon.</p>'}`;
+  // The open copy's name, lock and tags are in the header just above, so its card is only the roll.
+  // Duplicates folded to their header row; kept by item, so it holds while you move between copies (until the page reloads).
+  const folded = new Set();
+  const copyCard = (c, self) => `<div class="dp-copy${self ? " self" : ""}${!self && folded.has(c.id) ? " min" : ""}" data-pw="${c.id}">${self ? '<div class="dp-copyhead"><span class="cap">This copy</span></div>' : `<div class="dp-copyhead"><button type="button" class="dp-fold" data-fold aria-expanded="${!folded.has(c.id)}" aria-label="Show this copy's perks"><span class="chev" aria-hidden="true"></span></button><div class="dp-acts">${headActs(c, "card")}</div></div>${weaponRow(c)}`}<div class="dp-roll"><div class="pk-cols">${perkColumns(c)}</div><div class="dp-side">${copyMw(c)}${self ? "" : `<ul class="reasons dp-verdict ${c.v}" aria-label="Why this verdict">${c.why.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`}</div></div></div>`;
+  const foldLabel = (ids) => (ids.every((id) => folded.has(id)) ? "Expand all" : "Collapse all");
+  function setFold(card, on) {
+    folded[on ? "add" : "delete"](card.dataset.pw);
+    card.classList.toggle("min", on);
+    $("[data-fold]", card).setAttribute("aria-expanded", String(!on));
+  }
+  drawer.addEventListener("click", (e) => {
+    const one = e.target.closest("[data-fold]"), all = e.target.closest("[data-foldall]");
+    if (!one && !all) return;
+    const cards = $$(".dp-copy:not(.self)", drawer), ids = cards.map((c) => c.dataset.pw);
+    if (one) { const card = one.closest(".dp-copy"); setFold(card, !card.classList.contains("min")); }
+    else { const on = !ids.every((id) => folded.has(id)); cards.forEach((c) => setFold(c, on)); }
+    const btn = $("[data-foldall]", drawer); if (btn) btn.textContent = foldLabel(ids);
+    hidePtip();
+  });
+  const copiesPane = (w, copies) => `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Aegis pick</span><span><i class="lenh"></i>Enhanced</span><span>Hover or tap a perk for details</span></div>${copies.length ? `<button type="button" class="dp-foldall" data-foldall>${foldLabel(copies.map((c) => c.id))}</button>` : ""}<div class="dp-copies">${[copyCard(w, true), ...copies.map((c) => copyCard(c))].join("")}</div>${copies.length ? "" : '<p class="small muted">You have no other copy of this weapon.</p>'}`;
   /** The copy a control or perk belongs to: its card on the Duplicates tab, otherwise the open weapon. */
   const weaponAt = (el) => W.get(el.closest("[data-pw]")?.dataset.pw || drawer.dataset.item);
   /** Redraws one weapon's controls wherever the panel shows them: the header and its card on the Duplicates tab. */
