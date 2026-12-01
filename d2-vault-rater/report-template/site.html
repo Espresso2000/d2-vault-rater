@@ -1127,10 +1127,68 @@ button.d-close:hover { background: rgba(5,8,22,.9); border-color: var(--hover); 
 .dp-score .vtv { box-shadow: 0 6px 16px -6px rgba(0,0,0,.8); }
 .dp-score:focus-visible { outline-offset: 4px; border-radius: 12px; }
 
+/* Weapon panel: lock, verdict-and-tag control and its picker, beside the score ring */
+.dp-right { flex: none; display: flex; align-items: center; gap: 10px; }
+.dp-acts { display: flex; align-items: center; gap: 6px; text-shadow: none; }
+.dp-acts .dp-pill { overflow: visible; }
+.dp-pill .dp-lock.on { color: var(--gold); }
+.tagctl { position: relative; }
+.dp-pill.tagctl button { display: flex; width: auto; gap: 6px; padding: 0 8px; }
+.dp-pill.tagctl button .etag { position: static; display: inline-grid; width: 14px; height: 14px; padding: 0; background: none; border: 0; box-shadow: none; }
+.dp-pill.tagctl button .etag svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+.tagctl button .vtv { box-shadow: none; }
+.tagtip { position: absolute; right: 0; bottom: calc(100% + 8px); display: flex; gap: 10px; padding: 7px 11px; border-radius: 10px; background: #151c3e; border: 1px solid var(--line-hi); box-shadow: var(--shadow); font-size: 12.5px; white-space: nowrap; color: var(--ink); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s ease; }
+.tagtip span + span { padding-left: 10px; border-left: 1px solid var(--line-hi); }
+.tagtip i { font: 500 10px var(--mono); letter-spacing: .12em; font-style: normal; color: var(--faint); margin-right: 5px; }
+.tagctl:hover .tagtip, .tagctl:focus-within .tagtip { opacity: 1; visibility: visible; }
+.tagctl:has(~ .tagpop:popover-open) .tagtip { visibility: hidden; }
+.tagpop { position: fixed; inset: auto; margin: 0; width: min(320px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 12px; border-radius: 14px; background: #151c3e; border: 1px solid var(--line-hi); box-shadow: var(--shadow); color: var(--ink); text-shadow: none; }
+.tagpop .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tagpop fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 2px; align-content: start; }
+.tagpop fieldset + fieldset { padding-left: 12px; border-left: 1px solid var(--line); }
+.tagpop legend { padding: 0 0 6px; font: 500 10.5px var(--mono); letter-spacing: .14em; color: var(--faint); }
+.tagpop label { display: flex; align-items: center; gap: 7px; padding: 4px 2px; font-size: 13px; cursor: pointer; overflow-wrap: anywhere; }
+.tagpop input { margin: 0; accent-color: var(--cyan); }
+.tagpop .tb-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.tagpop .btn { padding: 6px 14px; }
+
+/* Vertical tabs down the panel's left edge: they stay put while the panel scrolls */
+.dp-rail { position: sticky; top: calc(66px + env(safe-area-inset-top, 0px)); z-index: 4; height: 0; }
+.dp-rail > div { position: absolute; left: 0; top: 0; display: grid; gap: 6px; }
+.dp-rail button { writing-mode: vertical-rl; transform: rotate(180deg); width: 26px; padding: 12px 0; border: 1px solid var(--line-hi); border-right-width: 0; border-radius: 8px 0 0 8px; background: rgba(5,8,22,.75); color: var(--muted); font: 600 12px var(--display); letter-spacing: .04em; cursor: pointer; }
+.dp-rail button:hover { color: var(--ink); }
+.dp-rail button[aria-selected=true] { color: #04102a; background: var(--grad); border-color: transparent; }
+aside.drawer.railed :is(.dp-hero, .dp-hero.art, .dp-sumbar, .dp-body, .dp-dupes) { padding-left: 38px; }
+.dp-dupes { padding: 18px 20px 28px; display: grid; gap: 12px; }
+.drawer .dp-dupes .row .perkline { display: flex; flex-wrap: wrap; }
+
+/* The Aegis note: a card with a spine, popping out to the left of the panel */
+.vtip.ptip.aegis { width: min(300px, calc(100vw - 16px)); grid-template-columns: 26px minmax(0, 1fr); gap: 12px; padding-left: 0; max-height: calc(100vh - 16px); overflow: hidden; }
+.ptip.aegis .spine { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; margin: -12px 0; padding: 12px 0; line-height: 26px; background: var(--grad); color: #04102a; font: 600 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+.vtip.ptip.aegis p { color: var(--ink); font-size: 13.5px; }
+
+/* Verdict as one row that opens to the reasons, with the copy that is kept beside them */
+.dp-verdict > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; user-select: none; }
+.dp-verdict > summary::-webkit-details-marker { display: none; }
+.dp-verdict > summary .vtv { font-size: 11.5px; padding: 4px 11px; }
+.dp-verdict > summary .chev { margin-left: auto; width: 20px; height: 20px; }
+.dp-verdict > summary .chev::before { width: 5px; height: 5px; border-width: 1.5px; }
+.dp-why { display: flex; flex-wrap: wrap; align-items: start; gap: 12px; margin-top: 12px; }
+.dp-why > * { flex: 1 1 170px; min-width: 0; }
+.dp-kept { display: grid; gap: 6px; padding: 10px; border-radius: 10px; border: 1px solid rgba(var(--c3),.3); background: var(--glass); text-align: left; color: var(--ink); cursor: pointer; }
+.dp-kept:hover { border-color: var(--hover); }
+.dp-kept .cap { font-size: 10.5px; color: var(--green); }
+.dp-kept .top { display: flex; align-items: center; gap: 9px; min-width: 0; font-size: 13px; }
+.dp-kept .top img, .dp-kept .top .ph { width: 36px; height: 36px; flex: none; border-radius: 6px; }
+.dp-kept .top b { margin-left: auto; font: 600 18px var(--display); }
+
 /* Summary strip: the numbers behind the score as readouts, then lock and tags */
 .dp-sumbar { display: grid; gap: 12px; padding: 14px 20px 4px; }
 .dp-read { display: flex; border: 1px solid var(--line); border-radius: 12px; background: var(--glass); overflow: hidden; }
-.dp-read > div { flex: 1 1 0; min-width: 0; display: grid; gap: 4px; padding: 10px 14px; }
+.dp-read > div { position: relative; flex: 1 1 0; min-width: 0; display: grid; gap: 4px; padding: 10px 14px; align-content: start; }
+.dp-read > div[data-ptip] { cursor: help; }
+.dp-read .hint { font-size: 11px; color: var(--cyan); }
+.dp-read .godst { position: absolute; top: 4px; right: 4px; padding: 1px 6px; gap: 3px; font-size: 10px; white-space: nowrap; }
 .dp-read > div + div { border-left: 1px solid var(--line); }
 .dp-read .k { font: 500 9.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
 .dp-read .v { display: flex; align-items: center; gap: 7px; min-width: 0; font: 600 19px/1.1 var(--display); white-space: nowrap; }
@@ -1179,6 +1237,15 @@ label.dimpick:hover, label.dimpick:focus-within { border-color: currentColor; }
 aside.drawer[data-mode=bottom] .dp-hero, aside.drawer[data-mode=bottom] .dp-hero.art { min-height: 0; padding: 62px 200px 16px 28px; }
 aside.drawer[data-mode=bottom] .dp-hero .shot { object-position: 70% 40%; }
 aside.drawer[data-mode=bottom] .dp-score { position: absolute; right: 28px; bottom: 14px; grid-auto-flow: column; align-items: center; }
+aside.drawer[data-mode=bottom] .dp-right { position: absolute; right: 28px; bottom: 14px; }
+aside.drawer[data-mode=bottom] .dp-right .dp-score { position: static; grid-auto-flow: row; gap: 3px; }
+aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 250px; }
+/* Narrow panels: the controls and ring get their own line under the name */
+@container dp (max-width: 759px) {
+  aside.drawer .dp-hero:has(.dp-right) { flex-wrap: wrap; align-content: flex-end; gap: 10px; }
+  aside.drawer .dp-hero:has(.dp-right) .dp-id { flex-basis: 100%; }
+  aside.drawer .dp-right { position: static; margin-left: auto; }
+}
 aside.drawer[data-mode=bottom] .dp-ring { width: 58px; height: 58px; }
 aside.drawer[data-mode=bottom] .dp-ring b { font-size: 21px; }
 aside.drawer[data-mode=bottom] .dp-ico img, aside.drawer[data-mode=bottom] .dp-ico .ph { width: 56px; height: 56px; }
@@ -1472,6 +1539,8 @@ body.vr-booting > .topbar, body.vr-booting > main, body.vr-booting > footer { di
   .dp-read > div { padding: 9px 10px; }
   .dp-read .v { font-size: 17px; }
   .dp-body { padding-inline: 14px; }
+  aside.drawer.railed :is(.dp-hero, .dp-hero.art, .dp-sumbar, .dp-body, .dp-dupes) { padding-left: 34px; padding-right: 14px; }
+  .dp-read .godst { position: static; justify-self: start; order: 3; }
   .breakdown b { font-size: 19px; }
   .breakdown > div { padding: 10px 11px; }
   .wherebox .line { grid-template-columns: 82px minmax(0, 1fr); }
@@ -3440,7 +3509,7 @@ function vrMain() {
   }
   /** The panel's frame: the top bar (step, name once scrolled, display switch, close), the art header with the score
    * ring, the summary strip, then the sections. `score` is { v, label, verdict, tip } and `strip` the summary's HTML. */
-  function openDrawer({ id, ico, art, el, eyebrow, gold, title, titleMark = "", tier, sub, score, strip = "", body }, stepping) {
+  function openDrawer({ id, ico, art, el, eyebrow, gold, title, titleMark = "", tier, sub, score, strip = "", body, rail = "", acts = "" }, stepping) {
     const wasOpen = drawerOpen();
     if (!stepping && (!wasOpen || !drawer.contains(document.activeElement))) lastFocus = document.activeElement;
     hidePtip();
@@ -3449,14 +3518,16 @@ function vrMain() {
     if (!stepping) drawer.classList.remove("swap");
     const at = id ? navIds.indexOf(id) : -1, nav = at >= 0 && navIds.length > 1;
     drawer.style.setProperty("--elc", el ? `var(--${el})` : "var(--cyan)");
+    drawer.classList.toggle("railed", !!rail);
+    const ring = !score ? "" : `<div class="dp-score"${score.tip ? ` data-ptip="${score.tip}" tabindex="0"` : ""} aria-label="${esc(score.label)} ${score.v}"><div class="dp-ring" style="--v:${Math.max(0, Math.min(100, score.v))}"><b class="num">${score.v}</b></div>${score.verdict ? `<span class="vtv ${score.verdict}">${VERDICT[score.verdict]}</span>` : `<span class="cap">${esc(score.label)}</span>`}</div>`;
     drawer.innerHTML = `<div class="dp-bar">${nav ? `<div class="dp-pill dp-nav" role="group" aria-label="Browse this list"><button type="button" data-step="-1" aria-label="Previous item" title="Previous (←)"${at ? "" : " disabled"}>${svgIcon("prev")}</button><span class="pos num">${at + 1} / ${navIds.length}</span><button type="button" data-step="1" aria-label="Next item" title="Next (→)"${at < navIds.length - 1 ? "" : " disabled"}>${svgIcon("next")}</button></div>` : ""}
         <div class="dp-mini" aria-hidden="true">${img(ico)}<b>${esc(title)}</b></div>
         <div class="dp-pill dmode" role="group" aria-label="Show details as">${Object.entries(DMODES).map(([k, [l, svg]]) => `<button type="button" data-dmode="${k}" title="${l}" aria-label="${l}"><svg viewBox="0 0 18 14" aria-hidden="true">${svg}</svg></button>`).join("")}</div>
         <button class="dp-pill d-close" type="button" aria-label="Close" title="Close (Esc)">${svgIcon("close")}</button></div>
-      <header class="dp-hero${art ? " art" : ""}">${art ? `<img class="shot" src="${art}" alt="">` : ""}
+      ${rail}<header class="dp-hero${art ? " art" : ""}">${art ? `<img class="shot" src="${art}" alt="">` : ""}
         <div class="dp-id"><span class="dp-ico${gold ? " exotic" : ""}">${img(ico)}${tier || ""}</span>
           <div style="min-width:0"><div class="eyebrow"${gold ? ' style="color:var(--gold)"' : ""}>${eyebrow}</div><h2 id="dp-title">${esc(title)}${titleMark}</h2><div class="dp-sub">${sub}</div></div></div>
-        ${score ? `<div class="dp-score"${score.tip ? ` data-ptip="${score.tip}" tabindex="0"` : ""} aria-label="${esc(score.label)} ${score.v}"><div class="dp-ring" style="--v:${Math.max(0, Math.min(100, score.v))}"><b class="num">${score.v}</b></div>${score.verdict ? `<span class="vtv ${score.verdict}">${VERDICT[score.verdict]}</span>` : `<span class="cap">${esc(score.label)}</span>`}</div>` : ""}<span class="elline"></span></header>
+        ${acts ? `<div class="dp-right"><div class="dp-acts">${acts}</div>${ring}</div>` : ring}<span class="elline"></span></header>
       ${strip ? `<div class="dp-sumbar">${strip}</div>` : ""}
       ${body}`;
     drawer.setAttribute("aria-labelledby", "dp-title");
@@ -3481,7 +3552,7 @@ function vrMain() {
     e.preventDefault(); step(e.key === "ArrowLeft" ? -1 : 1);
   });
   scrim.onclick = closeDrawer;
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && drawerOpen() && !e.defaultPrevented) { if ($("#ptip")) return hidePtip(); closeDrawer(); } });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && drawerOpen() && !e.defaultPrevented && !$(".tagpop:popover-open")) { if ($("#ptip")) return hidePtip(); closeDrawer(); } });
   /** Layout: `l` is the left column, `m` and `s` share the right (or take a column each when the panel is wide).
    * In one column every section keeps its own order (--o), so the most useful ones come first. */
   const dpLayout = (l, m, s, foot = "") => `<div class="dp-body"><div class="dp-col l">${l.join("")}</div><div class="dp-col r"><div class="dp-col m">${m.join("")}</div><div class="dp-col s">${s.join("")}</div></div>${foot}</div>`;
@@ -3616,19 +3687,72 @@ function vrMain() {
   // Lock state: a picker that locks or unlocks the item in game through the app; a plain label in a report without it.
   const lockPick = (x) => !window.VR_LOCAL ? `<span class="lkst${x.lk ? " on" : ""}">${x.lk ? "🔒 Locked" : "Unlocked"}</span>`
     : `<label class="chip dimpick lockpick${x.lk ? " on" : " none"}" title="Locks or unlocks it in game"><span class="k">${x.lk ? "🔒" : "🔓"}</span><select data-lock="${x.id}" aria-label="Lock state"><option value="1"${x.lk ? " selected" : ""}>Locked</option><option value="0"${x.lk ? "" : " selected"}>Unlocked</option></select></label>`;
+  /** Locks or unlocks in game; true when it worked. */
+  async function setLock(x, state) {
+    const t = cornerToast(`${state ? "Locking" : "Unlocking"} ${x.n}…`);
+    const res = await api("/api/lock", { id: x.id, state }).catch((err) => ({ ok: false, error: err.message }));
+    if (!res.ok) { t.done(`Couldn't ${state ? "lock" : "unlock"} ${x.n}: ${res.error}`, false); return false; }
+    x.lk = state;
+    t.done(`${x.n} ${state ? "locked" : "unlocked"}`, true);
+    rerender();
+    return true;
+  }
+  async function saveDimTag(x, tag) {
+    const t = cornerToast(`Saving the DIM tag for ${x.n}…`);
+    try {
+      const res = await api("/api/tag", { id: x.id, tag, notes: x.nt || null });
+      if (!res.ok) throw new Error(res.error);
+      x.tg = tag;
+      t.done(`${x.n}: ${tag ? TAG_LABEL[tag] : "no tag"} saved to DIM`, true);
+      rerender();
+      return true;
+    } catch (err) { t.done(`Couldn't save the DIM tag: ${err.message}`, false); return false; }
+  }
+  /* The weapon header's controls: lock toggle, then the verdict and tag as one control that opens the tag picker. */
+  const dimName = (x) => (!DIMS.tags ? "off" : !DIMS.loaded ? "not loaded" : x.tg ? TAG_LABEL[x.tg] || x.tg : "none");
+  function headActs(w) {
+    const t = shownTag(w);
+    return `<div class="dp-pill"><button type="button" class="dp-lock${w.lk ? " on" : ""}" data-locktoggle aria-pressed="${!!w.lk}" aria-label="Locked" title="${w.lk ? "Locked" : "Unlocked"}${window.VR_LOCAL ? ". Click to change it in game" : ""}"${window.VR_LOCAL ? "" : " disabled"}>${w.lk ? "🔒" : "🔓"}</button></div>
+      <div class="dp-pill tagctl"><button type="button" popovertarget="tagpop" aria-label="${VERDICT[w.v]}. Set tags"><span class="vtv ${w.v}">${VERDICT[w.v]}</span>${t ? `<span class="etag" style="color:${esc(t.color)}">${tagSvg(t)}</span>` : ""}</button><button type="button" popovertarget="tagpop" aria-label="Open the tag picker" style="padding:0 6px"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+        <span class="tagtip" role="tooltip"><span><i>EVR</i>${w.et ? esc(tagDef(w.et).name) : "none"}</span><span><i>DIM</i>${esc(dimName(w))}</span></span></div>
+      <div class="tagpop" id="tagpop" popover role="dialog" aria-label="Tags"></div>`;
+  }
+  const paintActs = (w) => { const box = $(".dp-acts", drawer); if (box && drawer.dataset.item === w.id) box.innerHTML = headActs(w); };
+  function tagPicker(w) {
+    const col = (name, cur, opts) => `<fieldset><legend>${name}</legend>${[["", "No tag"], ...opts].map(([k, l]) => `<label><input type="radio" name="pick-${name}" value="${esc(k)}"${(cur || "") === k ? " checked" : ""}>${esc(l)}</label>`).join("")}</fieldset>`;
+    const dim = DIMS.tags && DIMS.loaded && window.VR_LOCAL ? col("DIM", w.tg, Object.entries(TAG_LABEL))
+      : `<fieldset><legend>DIM</legend><p class="small muted">${DIMS.tags && DIMS.loaded ? `Now: ${esc(dimName(w))}. Change it from the local app.` : `DIM tags are ${esc(dimName(w))}.`}</p></fieldset>`;
+    return `<div class="cols">${col("EVR", w.et, TAGS.map((t) => [t.k, t.name]))}${dim}</div><div class="tb-row"><button type="button" class="btn ghost" popovertarget="tagpop" popovertargetaction="hide">Close</button><button type="button" class="btn primary" data-tagsave>Save</button></div>`;
+  }
+  // Filled each time it opens (so Close discards), then placed under the control.
+  drawer.addEventListener("toggle", (e) => {
+    const pop = e.target, w = W.get(drawer.dataset.item);
+    if (pop.id !== "tagpop" || e.newState !== "open" || !w) return;
+    pop.innerHTML = tagPicker(w);
+    const r = $(".tagctl", drawer).getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+    pop.style.left = `${Math.max(8, Math.min(r.right - pw, innerWidth - pw - 8))}px`;
+    pop.style.top = `${r.bottom + 8 + ph <= innerHeight ? r.bottom + 8 : Math.max(8, r.top - 8 - ph)}px`;
+  }, true);
+  drawer.addEventListener("click", async (e) => {
+    const w = W.get(drawer.dataset.item); if (!w) return;
+    const lock = e.target.closest("[data-locktoggle]");
+    if (lock) { lock.disabled = true; await setLock(w, !w.lk); paintActs(w); return; }
+    if (!e.target.closest("[data-tagsave]")) return;
+    const pop = $("#tagpop", drawer), val = (n) => $(`input[name="pick-${n}"]:checked`, pop)?.value;
+    const evr = val("EVR") || null, dim = val("DIM");
+    pop.hidePopover();
+    if (evr !== (w.et || null)) setEvrTag(w, evr);
+    if (dim !== undefined && (dim || null) !== (w.tg || null) && await saveDimTag(w, dim || null)) paintActs(w);
+  });
   drawer.addEventListener("change", async (e) => {
     const sel = e.target.closest("select[data-lock]"); if (!sel) return;
     const x = W.get(sel.dataset.lock) || A.get(sel.dataset.lock); if (!x) return;
     const state = sel.value === "1", pick = sel.closest(".lockpick");
     sel.disabled = true;
-    const t = cornerToast(`${state ? "Locking" : "Unlocking"} ${x.n}…`);
-    const res = await api("/api/lock", { id: x.id, state }).catch((err) => ({ ok: false, error: err.message }));
+    const ok = await setLock(x, state);
     sel.disabled = false;
-    if (!res.ok) { sel.value = x.lk ? "1" : "0"; t.done(`Couldn't ${state ? "lock" : "unlock"} ${x.n}: ${res.error}`, false); return; }
-    x.lk = state;
+    if (!ok) { sel.value = x.lk ? "1" : "0"; return; }
     pick.classList.toggle("on", state); pick.classList.toggle("none", !state); $(".k", pick).textContent = state ? "🔒" : "🔓";
-    t.done(`${x.n} ${state ? "locked" : "unlocked"}`, true);
-    rerender();
   });
   // EVR tags live in this browser only, so they work on the hosted site too and never touch DIM.
   const evrTagPick = (x) => `<label class="chip dimpick evrpick${x.et ? "" : " none"}"${x.et ? ` style="color:${esc(tagDef(x.et).color)}"` : ""} title="EVR tag, saved in this browser. Alt+1 to 9 sets one on the item under the mouse or open here, Alt+0 clears"><span class="k">EVR</span><select data-evrtag="${x.id}" aria-label="EVR tag"><option value="">No tag</option>${TAGS.map((t, i) => `<option value="${t.k}"${x.et === t.k ? " selected" : ""}>${i + 1} · ${esc(t.name)}</option>`).join("")}</select></label>`;
@@ -3638,6 +3762,7 @@ function vrMain() {
     store.set("vr-evrtags", JSON.stringify(EVR));
     const sel = $(`select[data-evrtag="${x.id}"]`, drawer);
     if (sel) { sel.value = k || ""; paintPick(sel.closest(".evrpick"), x); }
+    if (W.has(x.id)) paintActs(x);
     rerender();
   }
   drawer.addEventListener("change", (e) => {
@@ -3660,18 +3785,8 @@ function vrMain() {
     const x = W.get(sel.dataset.dimtag) || A.get(sel.dataset.dimtag); if (!x) return;
     const tag = sel.value || null, before = x.tg || null, pick = sel.closest(".dimpick");
     sel.disabled = true;
-    const t = cornerToast(`Saving the DIM tag for ${x.n}…`);
-    try {
-      const res = await api("/api/tag", { id: x.id, tag, notes: x.nt || null });
-      if (!res.ok) throw new Error(res.error);
-      x.tg = tag;
-      pick.className = `chip dimpick ${tag || "none"}`;
-      t.done(`${x.n}: ${tag ? TAG_LABEL[tag] : "no tag"} saved to DIM`, true);
-      rerender();
-    } catch (err) {
-      sel.value = before || "";
-      t.done(`Couldn't save the DIM tag: ${err.message}`, false);
-    }
+    if (await saveDimTag(x, tag)) pick.className = `chip dimpick ${tag || "none"}`;
+    else sel.value = before || "";
     sel.disabled = false;
   });
   drawer.addEventListener("click", async (e) => {
@@ -3741,6 +3856,7 @@ function vrMain() {
   /** What a hover card or the detail card shows for one perk socket, mod, the frame or the Overall score. */
   function ptipData(w, key) {
     if (key === "score") return { score: true };
+    if (key === "aegis") return w.notes ? { aegis: w.notes } : null;
     if (key === "fr") { const fr = w.fr || { n: w.f }; return { n: fr.n, ic: fr.ic, d: fr.d, sub: "Intrinsic" }; }
     if (key.startsWith("mo")) { const [i, j] = key.slice(2).split(".").map(Number), x = w.md?.[i], n = x?.o?.[j]; return n && { n, ic: MOD_INFO[n]?.ic, d: MOD_INFO[n]?.d, sub: n === x.n ? "Weapon mod · equipped" : "Weapon mod", sq: true }; }
     if (key.startsWith("md")) { const x = w.md?.[Number(key.slice(2))]; return x && { n: x.n, ic: x.ic, d: x.d, sub: x.k === "masterwork" ? "Masterwork" : "Weapon mod", sq: true }; }
@@ -3753,17 +3869,21 @@ function vrMain() {
     return `<div class="nm"><span>Overall score ${w.sc}</span></div><div class="sum"><span>${w.tier ? `Aegis tier ${w.tier}${w.rank ? " #" + w.rank : ""}` : "Wishlist rating"} · ${w.ws} × 60%</span><b>${wp}</b><span>Roll score · ${w.rs} × 40%</span><b>${rp}</b><span class="tot">Overall</span><b class="tot">${w.sc}</b></div>`;
   };
   const ptipHtml = (w, t) => t.score ? scoreTip(w)
+    : t.aegis ? `<span class="spine">Aegis</span><p>${esc(t.aegis)}</p>`
     : `<div class="ph${t.sq ? " sq" : ""}">${t.u ? `<img src="${t.u}" alt="">` : t.ic ? img(t.ic) : ""}<div><div class="nm"><span>${esc(t.n)}</span></div><div class="sm">${esc(t.sub)}</div></div></div>${t.on || t.good || t.enh ? perkTagsHtml(t.on, t.good, t.enh) : ""}${t.d ? `<p>${esc(t.d)}</p>` : '<p class="sm">No description in this report.</p>'}`;
   function hidePtip() { $("#ptip")?.remove(); }
   function showPtip(el) {
     const w = W.get(drawer.dataset.item), t = w && ptipData(w, el.dataset.ptip);
     if (!t) return;
     hidePtip(); hideTip();
-    document.body.insertAdjacentHTML("beforeend", `<div class="vtip ptip" id="ptip" role="tooltip" data-for="${esc(el.dataset.ptip)}">${ptipHtml(w, t)}</div>`);
+    document.body.insertAdjacentHTML("beforeend", `<div class="vtip ptip${t.aegis ? " aegis" : ""}" id="ptip" role="tooltip" data-for="${esc(el.dataset.ptip)}">${ptipHtml(w, t)}</div>`);
     const tip = $("#ptip"), r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
     const below = r.bottom + 8 + th <= innerHeight;
     tip.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - tw / 2, innerWidth - tw - 8))}px`;
     tip.style.top = `${below ? r.bottom + 8 : Math.max(8, r.top - 8 - th)}px`;
+    // The Aegis card sits to the left of the panel where there's room, otherwise just under its cell.
+    const left = drawer.getBoundingClientRect().left - tw - 8;
+    if (t.aegis && left >= 8) { tip.style.left = `${left}px`; tip.style.top = `${Math.max(8, Math.min(r.top, innerHeight - th - 8))}px`; }
   }
   drawer.addEventListener("pointerover", (e) => { const el = e.pointerType === "mouse" && e.target.closest("[data-ptip]"); if (el && $("#ptip")?.dataset.for !== el.dataset.ptip) showPtip(el); });
   drawer.addEventListener("pointerout", (e) => { const el = e.target.closest("[data-ptip]"); if (el && !el.contains(e.relatedTarget)) hidePtip(); });
@@ -3773,6 +3893,8 @@ function vrMain() {
   // A tap on the Overall score (no hover on phones) shows its breakdown for a few seconds.
   let ptipTimer = 0;
   drawer.addEventListener("click", (e) => {
+    const note = e.target.closest('[data-ptip="aegis"]');
+    if (note) { clearTimeout(ptipTimer); return showPtip(note); } // stays until you tap elsewhere or scroll
     const el = e.target.closest('[data-ptip="score"], [data-ptip="fr"], [data-ptip^="md"]:not([data-modsock])'); if (!el) return;
     showPtip(el); clearTimeout(ptipTimer); ptipTimer = setTimeout(hidePtip, 4000);
   });
@@ -3886,31 +4008,42 @@ function vrMain() {
 
   /** The summary strip: readouts ([label, value, note]) over the lock and tag pickers. */
   const VERDICT_NOTE = { keep: "Worth a vault slot", shard: "Safe to dismantle", review: "Your call" };
-  const dpStrip = (reads, state) => `<div class="dp-read">${reads.filter(Boolean).map(([k, v, note]) => `<div><span class="k">${k}</span><span class="v">${v}${note ? `<small>${note}</small>` : ""}</span></div>`).join("")}</div>${state ? `<div class="dp-state">${state}</div>` : ""}`;
+  const dpStrip = (reads, state) => `<div class="dp-read">${reads.filter(Boolean).map(([k, v, note, attrs = "", extra = ""]) => `<div${attrs}><span class="k">${k}</span><span class="v">${v}${note ? `<small>${note}</small>` : ""}</span>${extra}</div>`).join("")}</div>${state ? `<div class="dp-state">${state}</div>` : ""}`;
   function openWeapon(id, stepping) {
     const w = W.get(id); if (!w) return; markSeen(id);
     const copies = DATA.weapons.filter((x) => x.n === w.n && x.id !== w.id).sort((a, b) => b.sc - a.sc);
+    const hover = matchMedia("(hover: none)").matches ? "Tap" : "Hover";
     const strip = dpStrip([
-      w.tier ? ["Aegis tier", tierBadge(w), `${w.rank ? "#" + w.rank + " " : ""}${esc(w.tab || "")}`] : ["Wishlist", `<span class="num">${w.ws}</span>`, "not on Aegis's sheet"],
-      ["Roll", `<span class="num">${w.rs}</span>`, w.god ? "god roll" : w.trash ? "trash roll" : "/ 100"],
-      w.pw ? ["Power", `<span class="num gold">${w.pw}</span>`, w.gt ? "Tier " + w.gt : ""] : null,
-    ], `${lockPick(w)}${dimTagPick(w)}${evrTagPick(w)}${w.god ? '<span class="godst">★ Wishlist god roll</span>' : ""}`);
-    const why = `<div class="dp-vhead"><span class="vtv ${w.v}">${VERDICT[w.v]}</span><span class="small">${VERDICT_NOTE[w.v]}</span></div><ul class="reasons">${w.why.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>${w.notes ? `<p class="dp-quote"><b>Aegis:</b> ${esc(w.notes)}</p>` : ""}`;
+      w.tier ? ["Aegis tier", tierBadge(w), `${w.rank ? "#" + w.rank + " " : ""}${esc(w.tab || "")}`, w.notes ? ` data-ptip="aegis" tabindex="0"` : "", w.notes ? `<span class="hint">${hover} for explanation</span>` : ""] : ["Wishlist", `<span class="num">${w.ws}</span>`, "not on Aegis's sheet"],
+      ["Roll", `<span class="num">${w.rs}</span>`, w.trash ? "trash roll" : "/ 100", "", w.god ? '<span class="godst" title="Wishlist god roll">★ God roll</span>' : ""],
+      w.pw ? ["Light Level", `<span class="num gold">${w.pw}</span>`, w.gt ? "Tier " + w.gt : ""] : null,
+    ]);
+    // The copy that outlives this one: for a duplicate the best one not being sharded, otherwise one that scores higher.
+    const kept = copies.find((x) => x.v !== "shard" && (w.c === "duplicate" || x.sc > w.sc));
+    const keptCard = kept ? `<button type="button" class="dp-kept" data-w="${kept.id}"><span class="cap">Better copy you keep</span><span class="top">${img(kept.ic)}<span>${tierBadge(kept)} ${kept.lk ? "🔒" : ""}</span><b class="num">${kept.sc}</b></span><span class="ptags">${perkTags(kept)}</span></button>` : "";
+    const verdictRow = `<details class="dp-sec dp-verdict ${w.v}" style="--o:2"><summary><span class="vtv ${w.v}">${VERDICT[w.v]}</span><span class="small">${VERDICT_NOTE[w.v]}</span><span class="chev" aria-hidden="true"></span></summary><div class="dp-why"><ul class="reasons">${w.why.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>${keptCard}</div></details>`;
     const facts = `<div class="facts">${fact("Ammo", w.am)}${fact("Champion", w.ch?.length ? [].concat(w.ch).map((c) => "Anti-" + c).join(", ") : null)}${fact("Masterwork", w.mw)}${fact("Gear tier", w.gt ? "Tier " + w.gt : null)}${fact("Where", w.loc)}${fact("Crafted", w.cr ? "Yes" : null)}${fact("Adept", w.ad ? "Yes" : null)}${fact("Aegis list", w.tab)}</div>`;
     const actions = movePanel(w, false) + dimPanel(w);
+    const tab = (k, label, on) => `<button type="button" role="tab" data-pane-tab="${k}" aria-selected="${on}">${label}</button>`;
     openDrawer({
-      id, ico: w.ic, art: src(w.ss), el: w.e, gold: isExotic(w), title: w.n,
+      id, acts: headActs(w), rail: `<nav class="dp-rail" aria-label="Panel sections"><div role="tablist" aria-orientation="vertical">${tab("info", "Info", true)}${tab("dupes", `Duplicates (${copies.length})`, false)}</div></nav>`, ico: w.ic, art: src(w.ss), el: w.e, gold: isExotic(w), title: w.n,
       eyebrow: `${esc(w.s)} · ${esc(w.r)}${w.loc && w.loc !== "Vault" ? " · " + esc(w.loc) : ""}`, tier: tierBadge(w),
       sub: `<span class="dp-type">${elIcon(w.e) || elDot(w.e)}<span>${esc(typeLine(w))}</span></span><span class="dp-marks">${ammoIcon(w.am)}${champIcon(w.ch)}</span>`,
-      score: { v: w.sc, label: "Overall", verdict: w.v, tip: "score" }, strip,
-      body: dpLayout(
-        [dpSec(2, "Verdict", why, `dp-verdict ${w.v}`), dpSec(5, "", whereBox(w.src), "bare"), dpSec(6, "Roles", roleList(w)), dpSec(7, "Actions", actions), dpSec(9, "Details", facts + lookups(w, true))],
+      score: { v: w.sc, label: "Overall", tip: "score" },
+      body: `<div data-pane="info"><div class="dp-sumbar">${strip}</div>` + dpLayout(
+        [verdictRow, dpSec(5, "", whereBox(w.src), "bare"), dpSec(6, "Roles", roleList(w)), dpSec(7, "Actions", actions), dpSec(9, "Details", facts + lookups(w, true))],
         [dpSec(3, "Perks", perkGrid(w), "", w.god ? "Wishlist god roll" : ""), dpSec(3, "Catalyst", catalystBlock(w), "", w.ct?.length > 1 ? `${w.ct.length} catalysts` : "")],
-        [dpSec(4, "Stats", statBlock(w), "", statAside(w)), copies.length ? dpSec(8, `Other copies · ${copies.length}`, `<div class="list">${copies.map(weaponRow).join("")}</div>`) : ""],
+        [dpSec(4, "Stats", statBlock(w), "", statAside(w))],
         dpExplain(`<p><b>Overall score</b> is a 0-100 rating of this copy: 60% weapon plus 40% roll.</p><p><b>Weapon:</b> its Aegis tier (S 100, A 85, B 70, C 50, D 30), up to 5 more for a high rank in its tier. Weapons Aegis doesn't list use their wishlist rating.</p><p><b>Roll:</b> how well this copy's perks match Aegis's picks: each trait column is worth 35%, barrel and magazine 10% each, origin trait and masterwork 5% each.</p><p><b>Keep or Shard</b> also depends on your Strictness, duplicate copies and the wishlist, so the score alone doesn't decide it.</p>`),
-      ),
+      ) + `</div><div data-pane="dupes" hidden><div class="dp-dupes">${copies.length ? `<div class="list">${copies.map(weaponRow).join("")}</div>` : '<p class="small muted">You have no other copy of this weapon.</p>'}</div></div>`,
     }, stepping);
   }
+  drawer.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pane-tab]"); if (!b) return;
+    $$("[data-pane-tab]", drawer).forEach((t) => t.setAttribute("aria-selected", String(t === b)));
+    $$("[data-pane]", drawer).forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.paneTab));
+    hidePtip();
+  });
   function openArmor(id, stepping) {
     const a = A.get(id); if (!a) return; markSeen(id);
     const others = DATA.armor.filter((x) => x.id !== a.id && x.cls === a.cls && x.s === a.s && (x.arch || "") === (a.arch || "")).sort((x, y) => y.sc - x.sc).slice(0, 6);
