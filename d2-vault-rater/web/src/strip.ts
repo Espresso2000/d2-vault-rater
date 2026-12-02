@@ -3,7 +3,7 @@
  * shared strip functions in src/bungie/strip.ts, minus cosmetic plugs.
  * Used by the manifest worker (in the browser) and the snapshot script (in Node).
  */
-import { STRIP_FORMAT, stripActivities, stripCatalysts, stripCollectibles, stripPlugSets, stripItems, stripNamed, type Raw } from "../../src/bungie/strip.js";
+import { STRIP_FORMAT, stripActivities, stripCatalysts, stripCollectibles, stripPlugSets, stripItems, stripNamed, stripStatGroups, type Raw } from "../../src/bungie/strip.js";
 
 export const TABLES = {
   items: ["DestinyInventoryItemDefinition", (t: Raw) => stripItems(t)],
@@ -13,6 +13,7 @@ export const TABLES = {
   records: ["DestinyRecordDefinition", stripCatalysts],
   activities: ["DestinyActivityDefinition", stripActivities],
   plugSets: ["DestinyPlugSetDefinition", stripPlugSets],
+  statGroups: ["DestinyStatGroupDefinition", stripStatGroups],
 } as const;
 
 export type TableKey = keyof typeof TABLES;
@@ -33,6 +34,7 @@ export interface LiteManifest {
   records: Raw;
   activities: Raw;
   plugSets: Raw;
+  statGroups: Raw;
 }
 
 /** In a worker: download one manifest table from bungie.net, telling the page which. */

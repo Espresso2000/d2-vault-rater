@@ -23,7 +23,9 @@ export interface ItemDef {
   };
   plug?: { plugCategoryIdentifier: string };
   /** A weapon's base stats (its default roll), by stat hash. */
-  stats?: { stats: Record<string, { statHash: number; value: number }> };
+  stats?: { stats: Record<string, { statHash: number; value: number }>; statGroupHash?: number };
+  /** What a weapon or plug adds to each stat before the weapon's stat group turns it into the number shown. */
+  investmentStats?: { statTypeHash: number; value: number; isConditionallyActive?: boolean }[];
   /** Links to DestinyCollectibleDefinition, which holds the "Source: ..." text. */
   collectibleHash?: number;
 }
@@ -54,6 +56,8 @@ export interface Manifest {
   records?: Record<string, CatalystDef>;
   /** Plug hashes by plug set hash, for a weapon's full perk pool. Missing in manifests cached before they were kept. */
   plugSets?: Record<string, number[]>;
+  /** Stat group hash -> stat hash -> [[investment, shown], ...]: how investment becomes the number the game shows. */
+  statGroups?: Record<string, Record<string, [number, number][]>>;
 }
 
 /** Element names by Bungie damage type. */

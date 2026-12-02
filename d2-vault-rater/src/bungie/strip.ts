@@ -4,8 +4,8 @@
  * app ships and stores them (see web/src/strip.ts).
  */
 
-/** Bumped when stripped tables gain fields, so caches made by an older format are rebuilt. 2: plug icons. 3: plug descriptions. 4: stat icons. 5: weapon base stats. 6: weapon mod plug sets. 7: weapon breaker type. 8: plug breaker type. 9: weapon shaders, ornaments, mementos, trackers and shaped plugs (for the browser). 10: weapon perk sockets' plug sets, and the plug set table, for the full perk pool. 11: perks listed on the socket itself. */
-export const STRIP_FORMAT = 11;
+/** Bumped when stripped tables gain fields, so caches made by an older format are rebuilt. 2: plug icons. 3: plug descriptions. 4: stat icons. 5: weapon base stats. 6: weapon mod plug sets. 7: weapon breaker type. 8: plug breaker type. 9: weapon shaders, ornaments, mementos, trackers and shaped plugs (for the browser). 10: weapon perk sockets' plug sets, and the plug set table, for the full perk pool. 11: perks listed on the socket itself. 12: investment stats and stat groups, for the stat preview. */
+export const STRIP_FORMAT = 12;
 
 /** The hidden sandbox perks a weapon's frame (or exotic trait) carries to stun champions: 1 Barrier, 2 Overload, 3 Unstoppable. */
 const BREAKER_PERKS: Record<number, number> = { 3469621377: 1, 472686235: 2, 2917776374: 3 };
@@ -41,6 +41,12 @@ function socketSets(items: Raw, entries: Raw[] | undefined, categories: Raw[] | 
   return any ? out : undefined;
 }
 
+/** A weapon's or plug's non-zero stat investments, or undefined. */
+const investment = (d: Raw) => {
+  const list = (d.investmentStats as Raw[] | undefined)?.filter((x) => x.value).map((x) => ({ statTypeHash: x.statTypeHash, value: x.value, isConditionallyActive: x.isConditionallyActive || undefined }));
+  return list?.length ? list : undefined;
+};
+
 /** Each plug set as the plugs that can currently roll in it: all the perk pool needs. */
 export const stripPlugSets = (table: Raw): Raw =>
   Object.fromEntries(Object.entries(table).map(([k, d]) => [k, [...new Set(((d as Raw).reusablePlugItems ?? []).filter((p: Raw) => p.currentlyCanRoll !== false).map((p: Raw) => p.plugItemHash))]]));
@@ -73,7 +79,8 @@ export function stripItems(items: Raw, allPlugs = false): Raw {
         // Socket entries only carry what mod sockets and perk sockets can hold.
         sockets: d.sockets && { socketCategories: d.sockets.socketCategories, socketEntries: socketSets(items, d.sockets.socketEntries, d.sockets.socketCategories) },
         // Base stats, for the stats the live item data leaves out (hidden ones like Aim Assistance and Zoom).
-        stats: d.stats?.stats && { stats: Object.fromEntries(Object.values(d.stats.stats as Raw).map((x: Raw) => [x.statHash, { statHash: x.statHash, value: x.value }])) },
+        stats: d.stats?.stats && { stats: Object.fromEntries(Object.values(d.stats.stats as Raw).map((x: Raw) => [x.statHash, { statHash: x.statHash, value: x.value }])), statGroupHash: d.stats.statGroupHash },
+        investmentStats: investment(d),
         collectibleHash: d.collectibleHash,
       };
     } else if (d.itemType === 2) {
@@ -94,12 +101,16 @@ export function stripItems(items: Raw, allPlugs = false): Raw {
         itemType: d.itemType,
         itemTypeDisplayName: d.itemTypeDisplayName,
         plug: { plugCategoryIdentifier: d.plug.plugCategoryIdentifier },
+        investmentStats: investment(d),
         breakerType: (d.perks as Raw[] | undefined)?.map((p) => BREAKER_PERKS[p.perkHash]).find(Boolean),
       };
     }
   }
   return out;
 }
+
+export const stripStatGroups = (table: Raw): Raw =>
+  Object.fromEntries(Object.entries(table).map(([k, d]) => [k, Object.fromEntries(((d as Raw).scaledStats ?? []).map((x: Raw) => [x.statHash, (x.displayInterpolation ?? []).map((p: Raw) => [p.value, p.weight])]))]));
 
 export const stripNamed = (table: Raw): Raw => {
   const out: Raw = {};

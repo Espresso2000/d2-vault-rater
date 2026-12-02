@@ -177,6 +177,22 @@ function classifySocket(pci: string): PerkColumn["kind"] | "skip" | "barrelOrMag
   return "barrelOrMag";
 }
 
+/** A definition's stat investments by stat name. Conditional ones are left out: they only apply in some situations. */
+function investmentOf(m: Manifest, hash: number | undefined): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const s of (hash ? m.items[hash]?.investmentStats : undefined) ?? []) {
+    const n = m.stats[s.statTypeHash]?.displayProperties?.name;
+    if (n && !s.isConditionallyActive) out[n] = (out[n] ?? 0) + s.value;
+  }
+  return out;
+}
+
+/** The weapon's stat curves by stat name, from its definition's stat group. */
+function curvesOf(m: Manifest, def: ItemDef): Record<string, [number, number][]> {
+  const group = m.statGroups?.[def.stats?.statGroupHash ?? 0] ?? {};
+  return Object.fromEntries(Object.entries(group).flatMap(([h, points]) => { const n = m.stats[Number(h)]?.displayProperties?.name; return n && points.length ? [[n, points]] : []; }));
+}
+
 /**
  * Every perk a weapon can roll, by column, from its definition's perk sockets: the random plug set (or the socket's
  * reusable one) with any perks listed on the socket itself, else its one fixed plug. `kinds` names the columns by socket index, as read from the copy.
@@ -194,10 +210,10 @@ function poolOf(m: Manifest, def: ItemDef, kinds: Map<number, PerkColumn["kind"]
     const byName = new Map<string, PoolColumn["perks"][number]>();
     // Base versions first, so a perk shows its base icon and text with an "enhanced" mark.
     for (const h of [...named].sort((a, b) => Number(isEnhanced(m, a)) - Number(isEnhanced(m, b)))) {
-      const name = plugName(m, h), d = m.items[h].displayProperties;
+      const name = plugName(m, h), d = m.items[h].displayProperties, stats = investmentOf(m, h);
       const seen = byName.get(name);
       if (seen) seen.enhanced ||= isEnhanced(m, h);
-      else byName.set(name, { name, enhanced: isEnhanced(m, h), icon: d.icon ? bungieUrl(d.icon) : null, description: d.description ?? "" });
+      else byName.set(name, { name, enhanced: isEnhanced(m, h), icon: d.icon ? bungieUrl(d.icon) : null, description: d.description ?? "", ...(Object.keys(stats).length ? { stats } : {}) });
     }
     return [{ kind, perks: [...byName.values()] }];
   });
@@ -235,6 +251,7 @@ export function decodeProfile(raw: RawProfile, m: Manifest): Vault {
   const armor: ArmorRecord[] = [];
   const statIcons: Record<string, string> = {};
   const pools: Record<number, PoolColumn[]> = {};
+  const curves: NonNullable<Vault["curves"]> = {};
 
   for (const { item, where, equipped, postmaster } of located) {
     const id = item.itemInstanceId;
@@ -313,6 +330,10 @@ export function decodeProfile(raw: RawProfile, m: Manifest): Vault {
       }
       // Once per weapon: copies share a definition, so they share a pool.
       pools[item.itemHash] ??= poolOf(m, def, new Map(columns.map((c) => [c.socket!, c.kind])));
+      curves[item.itemHash] ??= curvesOf(m, def);
+      const investment = investmentOf(m, item.itemHash);
+      for (const s of sockets) for (const [n, v] of Object.entries(investmentOf(m, s?.plugHash))) investment[n] = (investment[n] ?? 0) + v;
+      const perkStats = Object.fromEntries(columns.flatMap((c) => Object.entries(c.hashes ?? {}).map(([n, h]) => [n, investmentOf(m, h)])));
       const catalysts = rarity(def) === "Exotic" ? catalystsOf(m, raw, id, name, def, sockets, reusable) : [];
       weapons.push({
         kind: "weapon",
@@ -337,6 +358,8 @@ export function decodeProfile(raw: RawProfile, m: Manifest): Vault {
         baseStats,
         intrinsic,
         mods,
+        investment,
+        perkStats,
         ...extrasOf(m, sockets, raw.itemComponents?.plugObjectives?.data?.[id]?.objectivesPerPlug ?? {}),
         ...(catalysts.length ? { catalysts } : {}),
         icon: bungieUrl(def.displayProperties.icon),
@@ -394,6 +417,7 @@ export function decodeProfile(raw: RawProfile, m: Manifest): Vault {
     armor,
     statIcons,
     pools,
+    curves,
     space: { used: (raw.profileInventory?.data?.items ?? []).filter((i) => i.bucketHash === VAULT_BUCKET).length, capacity: null },
   };
 }

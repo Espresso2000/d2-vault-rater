@@ -1455,7 +1455,27 @@ aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 270px; }
 .pool-perk.good { border-color: rgba(51,227,160,.65); box-shadow: 0 0 16px -6px rgba(51,227,160,.75), inset 0 0 14px -10px var(--keep); }
 .pool-perk.on { background: rgba(var(--c1),.28); }
 .pool-perk.on img { box-shadow: 0 0 0 2px #eef1ff, 0 0 14px rgba(var(--c1),.9); }
-.pk-all { justify-self: start; }
+/* Preview at the top of the pop-up: the gun, and its stats with the chosen perks */
+.pool-prev { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; padding: 12px; border-radius: 14px; border: 1px solid var(--line-hi); background: var(--panel); }
+.pool-art { position: relative; display: grid; place-items: center; min-height: 180px; overflow: hidden; border-radius: 10px; background: radial-gradient(70% 90% at 70% 30%, color-mix(in srgb, var(--elc, var(--cyan)) 28%, transparent), transparent 70%), var(--deep); }
+.pool-art .ico { width: 112px; height: 112px; border-radius: 14px; box-shadow: 0 18px 50px -12px rgba(0,0,0,.9); }
+.pool-art .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 45%; }
+.pool-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 4px 20px; align-content: center; min-width: 0; font-size: 12px; }
+.pool-st { display: grid; grid-template-columns: 96px 30px minmax(40px, 1fr) 34px; align-items: center; gap: 8px; }
+.pool-st > span:first-child { color: var(--muted); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pool-st b { text-align: right; }
+.pool-st .bar { position: relative; height: 7px; border-radius: 99px; background: var(--glass-hi); overflow: hidden; }
+.pool-st .bar i { position: absolute; top: 0; bottom: 0; left: 0; background: #d5dbf2; }
+.pool-st .bar i.up { background: var(--keep); } .pool-st .bar i.down { background: var(--shard); opacity: .7; }
+.pool-st em { font-style: normal; font-weight: 700; }
+.pool-st.up em, .pool-st.up b { color: var(--keep); } .pool-st.down em, .pool-st.down b { color: var(--shard); }
+.pool-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 11.5px; color: var(--faint); }
+.pool-foot .btn { margin-left: auto; padding: 4px 12px; font-size: 12px; }
+.pool-perk[aria-pressed=true] { outline: 2px dashed var(--gold); outline-offset: 1px; }
+.pool-key .lsel { border: 1.5px dashed var(--gold); border-radius: 3px; }
+@media (min-width: 701px) and (min-height: 860px) { .pool-prev { position: sticky; top: 0; z-index: 2; } }
+@media (max-width: 700px) { .pool-prev { grid-template-columns: minmax(0, 1fr); } .pool-art { min-height: 150px; } }
+.pk-all { margin-left: auto; padding: 4px 12px; font-size: 12px; }
 
 .msock { position: relative; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 6px; border: 1px solid var(--line-hi); background: rgba(5,8,22,.75); }
 .msock img { width: 36px; height: 36px; border-radius: 3px; display: block; }
@@ -1473,7 +1493,6 @@ aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 270px; }
 .mp-grid .msock .ptxt { font-size: 9.5px; line-height: 1.1; padding: 2px; text-align: center; color: var(--muted); overflow: hidden; }
 .mp-grid .msock.on { border-color: rgba(238,241,255,.92); box-shadow: 0 0 0 2px rgba(var(--c1),.45); }
 .pk-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 11.5px; color: var(--faint); }
-.pk-legend > span:last-child:not(:has(i)) { flex-basis: 100%; line-height: 1.35; }
 .pk-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; border: 1.5px solid; }
 .pk-legend .lon { border-color: #eef1ff; background: rgba(var(--c1),.6); }
 .pk-legend .lgood { border-color: var(--keep); }
@@ -3977,6 +3996,34 @@ function vrMain() {
     const rest = names.filter((n) => !lead.includes(n));
     return `<div class="wstats">${lead.map(row).join("")}${lead.length && rest.length ? '<div class="wsep"></div>' : ""}${rest.map(row).join("")}</div>${base.size ? `<p class="dp-foot">Faded stats are the weapon's base values. Bungie doesn't send them for your copy, so its perks may change them.</p>` : ""}`;
   };
+  // STATS-BEGIN
+  /** Bungie's stat curve: linear between the [investment, shown] points, flat beyond the ends, halves to even. */
+  function interp(points, v) {
+    const p = [...points].sort((a, b) => a[0] - b[0]);
+    const i = p.findIndex((x) => x[0] >= v);
+    let y;
+    if (i === 0) y = p[0][1];
+    else if (i < 0) y = p[p.length - 1][1];
+    else y = p[i - 1][1] + ((v - p[i - 1][0]) / (p[i][0] - p[i - 1][0])) * (p[i][1] - p[i - 1][1]);
+    const f = Math.floor(y);
+    return y - f === 0.5 ? (f % 2 ? f + 1 : f) : Math.round(y);
+  }
+  /**
+   * The stats shown after swapping perks. `current` is the copy's shown stats, `inv` its total investment, `curves` the
+   * weapon's stat curves, `out` and `into` the stats of the plugs taken out and put in. Each result is the current number
+   * plus the difference the curve makes, so an unchanged choice reads exactly as the game shows it.
+   */
+  function previewStats(current, inv, curves, out, into) {
+    const delta = {};
+    for (const s of into) for (const [n, v] of Object.entries(s || {})) delta[n] = (delta[n] || 0) + v;
+    for (const s of out) for (const [n, v] of Object.entries(s || {})) delta[n] = (delta[n] || 0) - v;
+    return Object.fromEntries(Object.entries(current).map(([n, shown]) => {
+      if (!delta[n]) return [n, shown];
+      const base = inv[n] || 0, c = curves[n];
+      return [n, Math.max(0, shown + (c ? interp(c, base + delta[n]) - interp(c, base) : delta[n]))];
+    }));
+  }
+  // STATS-END
   const statAside = (w) => (w.am ? `${esc(w.am)} ammo` : "");
 
   /* Perks: the frame, then a column of round sockets per perk slot, then the masterwork and mods. Hover (or focus) a
@@ -3988,7 +4035,7 @@ function vrMain() {
       const eq = p.a || p.o[0];
       return `<div class="pk-col" data-col="${ci}"><div class="pk-lab">${COL_SHORT[p.k] || esc(p.k)}</div><div class="pk-stack">${p.o.map((o, oi) => {
         const u = src(PERK_ICON[o]) || w.pi?.[o], on = o === eq, good = p.m.includes(o), enh = en.has(o);
-        return `<button type="button" class="psock${on ? " on" : ""}${good ? " good" : ""}${enh ? " enh" : ""}" data-ptip="${ci}.${oi}" aria-label="${esc(o)}${on ? ", equipped" : ""}${good ? ", Aegis pick" : ""}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : `<span class="ptxt">${esc(o)}</span>`}</button>`;
+        return `<button type="button" class="psock${on ? " on" : ""}${good ? " good" : ""}${enh ? " enh" : ""}" data-ptip="${ci}.${oi}" aria-label="${esc(o)}${on ? ", equipped" : ""}${good ? ", Aegis pick" : ""}. Details${window.VR_LOCAL && !on ? " and apply" : ""}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : `<span class="ptxt">${esc(o)}</span>`}</button>`;
       }).join("")}</div></div>`;
     }).join("");
   }
@@ -4027,22 +4074,53 @@ function vrMain() {
       const items = all.map((raw) => {
         const enh = raw.startsWith("+"), n = enh ? raw.slice(1) : raw, key = perkKey(n);
         const equipped = key === on, own = have.has(key), good = rec.has(key) || !!mine?.m.some((x) => perkKey(x) === key), u = src(PERK_ICON[n]);
-        return `<button type="button" class="pool-perk${equipped ? " on" : ""}${own ? " own" : ""}${good ? " good" : ""}" aria-expanded="false" title="${esc(PERK_DESC[n] || n)}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : '<span class="ph"></span>'}<b>${esc(n)}${enh ? `<span class="up" title="${en.has(n) ? "Enhanced on your copy" : "Has an enhanced version"}">⬆</span>` : ""}${equipped ? "<em>Equipped</em>" : own ? "<em>On yours</em>" : ""}${good ? '<em style="color:var(--keep)">Aegis pick</em>' : ""}</b><small>${esc(PERK_DESC[n] || "No description.")}</small></button>`;
+        return `<button type="button" data-k="${k}" data-n="${esc(n)}" aria-pressed="false" class="pool-perk${equipped ? " on" : ""}${own ? " own" : ""}${good ? " good" : ""}" aria-expanded="false" title="${esc(PERK_DESC[n] || n)}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : '<span class="ph"></span>'}<b>${esc(n)}${enh ? `<span class="up" title="${en.has(n) ? "Enhanced on your copy" : "Has an enhanced version"}">⬆</span>` : ""}${equipped ? "<em>Equipped</em>" : own ? "<em>On yours</em>" : ""}${good ? '<em style="color:var(--keep)">Aegis pick</em>' : ""}</b><small>${esc(PERK_DESC[n] || "No description.")}</small></button>`;
       });
       return `<section class="pool-col"><h3>${POOL_LABEL[k] || esc(k)}<span title="${extra.length ? `${list.length} can roll today, plus ${extra.length} only on your copy` : `${list.length} can roll`}">${list.length}${extra.length ? ` +${extra.length}` : ""}</span></h3>${items.join("")}</section>`;
     };
     poolDlg.innerHTML = `<div class="exdlg-in">
-      <div class="pool-head"><div><h2 id="pool-h">${esc(w.n)}: all perks</h2><p class="small muted">${fixed ? "Fixed roll: this weapon always drops with these perks." : "Everything this weapon can currently roll, column by column. Tap a perk to read all of it."}</p></div><button type="button" class="dp-pill d-close" aria-label="Close">${svgIcon("close")}</button></div>
-      <div class="pool-key"><span><i class="lon"></i>Equipped</span><span><i class="lown"></i>On your copy</span><span><i class="lgood"></i>Aegis pick</span><span><span class="up">⬆</span>Enhanced version</span></div>
+      <div class="pool-head"><div><h2 id="pool-h">${esc(w.n)}: all perks</h2><p class="small muted">${fixed ? "Fixed roll: this weapon always drops with these perks." : "Everything this weapon can currently roll, column by column. Choose perks to preview the stats; nothing changes in game."}</p></div><button type="button" class="dp-pill d-close" aria-label="Close">${svgIcon("close")}</button></div>
+      <div class="pool-key"><span><i class="lon"></i>Equipped</span><span><i class="lown"></i>On your copy</span><span><i class="lgood"></i>Aegis pick</span><span><span class="up">⬆</span>Enhanced version</span><span><i class="lsel"></i>Previewing</span></div>
+      <div class="pool-prev" style="--elc:var(--${esc(w.e)})"><div class="pool-art">${w.ic && src(w.ic) ? `<img class="ico" src="${src(w.ic)}" alt="">` : ""}${w.art && src(w.art) ? `<img class="shot" src="${src(w.art)}" alt="">` : ""}</div><div class="pool-stats" aria-live="polite"></div>
+        <div class="pool-foot"><span>An estimate from the game's stat data: effects that only apply in some situations aren't counted.</span><button type="button" class="btn ghost" data-poolreset>Reset to equipped</button></div></div>
       <div class="pool-cols">${cols.map(column).join("")}</div></div>`;
+    // The art comes from bungie.net; offline, the icon behind it stays.
+    const shot = $(".pool-art .shot", poolDlg); if (shot) shot.onerror = () => shot.remove();
+    preview = { w, sel: equippedChoice(w) };
+    drawPreview();
     poolDlg.showModal();
     poolDlg.scrollTop = 0;
   }
+  // The preview: which perk is chosen in each column, starting from what's equipped.
+  let preview = null;
+  const equippedChoice = (w) => Object.fromEntries(w.pk.map((p) => [p.k, p.a || p.o[0]]));
+  const statsOfPerk = (w, n) => w.ps?.[n] ?? DATA.perkStats?.[n] ?? {};
+  function drawPreview() {
+    const { w, sel } = preview, was = equippedChoice(w), changed = Object.keys(sel).filter((k) => sel[k] !== was[k]);
+    const cur = w.st || {}, next = previewStats(cur, w.inv || {}, DATA.curves?.[w.h] || {}, changed.map((k) => statsOfPerk(w, was[k])), changed.map((k) => statsOfPerk(w, sel[k])));
+    const names = WSTATS.filter((n) => cur[n] != null && (cur[n] > 0 || next[n] > 0 || n === "Recoil Direction"));
+    const row = (n) => {
+      const a = cur[n], b = next[n], d = b - a, pct = (v) => Math.max(0, Math.min(100, v));
+      // for times and heat, less is better
+      const better = /Charge Time|Draw Time|Heat Generated/.test(n) ? d < 0 : d > 0;
+      const bar = WSTAT_NUM.has(n) || n === "Recoil Direction" || b > 100 ? "<span></span>" : `<span class="bar"><i style="width:${pct(Math.min(a, b))}%"></i>${d ? `<i class="${better ? "up" : "down"}" style="left:${pct(Math.min(a, b))}%;width:${pct(Math.abs(d))}%"></i>` : ""}</span>`;
+      return `<div class="pool-st${d ? (better ? " up" : " down") : ""}"><span>${esc(WSTAT_LABEL[n] || n)}</span><b>${b}</b>${bar}<em>${d > 0 ? "+" + d : d < 0 ? "−" + -d : ""}</em></div>`;
+    };
+    $(".pool-stats", poolDlg).innerHTML = names.map(row).join("") || '<p class="small muted">No stats in this report.</p>';
+    $("[data-poolreset]", poolDlg).disabled = !changed.length;
+    $$(".pool-perk", poolDlg).forEach((b) => b.setAttribute("aria-pressed", String(sel[b.dataset.k] === b.dataset.n && changed.includes(b.dataset.k))));
+  }
   poolDlg.addEventListener("click", (e) => {
+    if (e.target.closest("[data-poolreset]")) { preview.sel = equippedChoice(preview.w); return drawPreview(); }
     // The backdrop is the dialog element itself; everything visible sits inside its wrapper.
     if (e.target === poolDlg || e.target.closest(".d-close")) return poolDlg.close();
     const p = e.target.closest(".pool-perk");
-    if (p) p.setAttribute("aria-expanded", String(p.getAttribute("aria-expanded") !== "true"));
+    if (!p) return;
+    // Choosing a perk previews it (and opens its text); choosing it again goes back to what's equipped.
+    const { w, sel } = preview, k = p.dataset.k, again = sel[k] === p.dataset.n && p.getAttribute("aria-expanded") === "true";
+    sel[k] = again ? equippedChoice(w)[k] : p.dataset.n;
+    $$(`.pool-perk[data-k="${k}"]`, poolDlg).forEach((b) => b.setAttribute("aria-expanded", String(b === p && !again)));
+    drawPreview();
   });
   drawer.addEventListener("click", (e) => { const w = e.target.closest("[data-allperks]") && W.get(drawer.dataset.item); if (w) { hidePtip(); openPool(w); } });
   function perkGrid(w) {
@@ -4051,7 +4129,7 @@ function vrMain() {
     const head = [st["Rounds Per Minute"] && `${st["Rounds Per Minute"]} rpm`, st["Charge Time"] && `${st["Charge Time"]} ms charge`, st["Draw Time"] && `${st["Draw Time"]} ms draw`, st.Impact && `${st.Impact} impact`].filter(Boolean).slice(0, 2).join(" / ");
     const frHtml = fr ? `<div class="pk-cell pk-fr"${fr.d ? ' data-ptip="fr" tabindex="0"' : ""} title="${esc(fr.n)}"><span class="pk-lab">Frame</span>${fr.ic ? img(fr.ic) : '<span class="ph"></span>'}<div><span class="nm">${esc(fr.n)}</span>${head ? `<span class="rpm">${esc(head)}</span>` : ""}</div></div>` : "";
     // Four socket tiles: masterwork, mod (a picker when there's a choice), shader and ornament; an empty one is dashed.
-    const sock = (x, i) => { const pick = x.o?.length > 1; return `<button type="button" class="msock${x.k === "masterwork" ? " masterwork" : ""}${pick ? " pick" : ""}" data-ptip="md${i}"${pick ? ` data-modsock="${i}" aria-expanded="false"` : ""} aria-label="${esc(x.n)}${pick ? ", change mod" : ""}">${x.ic ? img(x.ic) : ""}</button>`; };
+    const sock = (x, i) => { const pick = x.o?.length > 1; return `<button type="button" class="msock${x.k === "masterwork" ? " masterwork" : ""}${pick ? " pick" : ""}" data-ptip="md${i}"${pick ? ` data-modsock="${i}" aria-expanded="false"` : ""} aria-label="${esc(x.n)}${pick ? (window.VR_LOCAL ? ", change mod" : ", see the mods that fit") : ""}">${x.ic ? img(x.ic) : ""}</button>`; };
     const md = (w.md || []).map((x, i) => [x, i]), mw = md.find(([x]) => x.k === "masterwork"), mods = md.filter(([x]) => x.k !== "masterwork");
     const none = '<span class="msock none" aria-hidden="true">–</span>';
     const tile = (label, icon, name) => `<div class="pk-cell"><span class="pk-lab">${label}</span>${icon}<span class="pk-name" title="${esc(name)}">${esc(name)}</span></div>`;
@@ -4063,8 +4141,8 @@ function vrMain() {
       plugTile("Shader", w.sh, w.kl === undefined && !w.orn ? "–" : "Default"),
       plugTile("Ornament", w.orn, w.kl === undefined && !w.sh ? "–" : "Default"),
     ].join("");
-    const legend = `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Aegis pick</span>${en.size ? '<span><i class="lenh"></i>Enhanced</span>' : ""}<span>Hover or tap a perk for details${window.VR_LOCAL ? ", then apply it" : ""}${(w.md || []).some((x) => x.o?.length > 1) ? `. Tap the mod to ${window.VR_LOCAL ? "swap it" : "see the ones that fit"}` : ""}</span></div>`;
-    return `<div class="pk-wrap"><div class="pk-row">${frHtml}<div class="pk-cols">${perkColumns(w)}</div></div>${legend}${pool(w) ? '<button type="button" class="btn ghost pk-all" data-allperks aria-haspopup="dialog">View all perks</button>' : ""}<div class="pk-bottom"><div class="pk-socks">${socks}</div>${history(w)}</div></div><div class="pk-detail" aria-live="polite"></div>`;
+    const legend = `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Aegis pick</span>${en.size ? '<span><i class="lenh"></i>Enhanced</span>' : ""}${pool(w) ? '<button type="button" class="btn ghost pk-all" data-allperks aria-haspopup="dialog">View all perks</button>' : ""}</div>`;
+    return `<div class="pk-wrap"><div class="pk-row">${frHtml}<div class="pk-cols">${perkColumns(w)}</div></div>${legend}<div class="pk-bottom"><div class="pk-socks">${socks}</div>${history(w)}</div></div><div class="pk-detail" aria-live="polite"></div>`;
   }
   /** What a hover card or the detail card shows for one perk socket, mod, the frame or the Overall score. */
   function ptipData(w, key) {

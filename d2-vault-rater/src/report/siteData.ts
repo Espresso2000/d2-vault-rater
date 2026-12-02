@@ -36,6 +36,9 @@ export function buildSiteData(w: WeaponReport, a: ArmorReport, o: ReportOptions,
   };
   // Enhanced perk names on a weapon, for the gold arrow on its perk sockets.
   const enhancedOf = (rec?: { columns: { enhanced: string[] }[] }) => { const e = rec?.columns.flatMap((c) => c.enhanced) ?? []; return e.length ? e : undefined; };
+  // Each perk's stats once (the base version), for the stat preview.
+  const perkStats: Record<string, Record<string, number>> = {};
+  for (const pool of Object.values(o.vault?.pools ?? {})) for (const c of pool) for (const p of c.perks) if (p.stats) perkStats[p.name] ??= p.stats;
   const cosmetic = (p: { name: string; icon: string | null } | undefined) => (p ? { n: p.name, ic: imageKey(p.icon) } : undefined);
   const plugData = (p: { name: string; icon: string | null; description: string } | null | undefined) => (p ? { n: p.name, ic: imageKey(p.icon), d: p.description || undefined } : undefined);
   const weapons = w.ratings.map((r) => {
@@ -88,6 +91,10 @@ export function buildSiteData(w: WeaponReport, a: ArmorReport, o: ReportOptions,
     md: recW.get(r.instanceId)?.mods?.map((x) => ({ ...plugData(x)!, k: x.kind, si: x.socket, o: x.options?.map((o) => o.name) })),
     rmw: r.recMasterwork?.length ? r.recMasterwork : undefined,
     rp: r.recPerks?.length ? r.recPerks : undefined,
+    art: imageKey(r.screenshot, false),
+    inv: recW.get(r.instanceId)?.investment,
+    // Only the perks whose numbers differ from the pool's base version (enhanced ones, or perks the pool doesn't list).
+    ps: ((diff) => (diff.length ? Object.fromEntries(diff) : undefined))(Object.entries(recW.get(r.instanceId)?.perkStats ?? {}).filter(([n, s]) => JSON.stringify(s) !== JSON.stringify(perkStats[n] ?? {}))),
     // Beside the sockets: shader, ornament, memento, tracker counts and a shaped weapon's level and date.
     sh: cosmetic(recW.get(r.instanceId)?.shader),
     orn: cosmetic(recW.get(r.instanceId)?.ornament),
@@ -163,6 +170,8 @@ export function buildSiteData(w: WeaponReport, a: ArmorReport, o: ReportOptions,
   for (const pool of Object.values(o.vault?.pools ?? {})) for (const c of pool) for (const p of c.perks) if (p.description) perkDescs[p.name] ??= p.description;
   const data = {
     pools,
+    perkStats,
+    curves: o.vault?.curves,
     perkIcons,
     modInfo,
     // One icon per armor stat, for the highest-stat symbol on armor tiles.

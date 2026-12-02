@@ -65,6 +65,10 @@ export interface WeaponRecord {
   pvpKills?: number;
   /** A shaped weapon's level, progress to the next (0-1) and when it was shaped (Unix seconds). Bungie gives no date for other weapons. */
   shaped?: { level?: number; progress?: number; date?: number };
+  /** For the stat preview: this copy's total investment by stat name (definition plus every plug in it), and the
+   * stats of each perk it has, by perk name. */
+  investment?: Record<string, number>;
+  perkStats?: Record<string, Record<string, number>>;
   /** An exotic's catalysts (one or several). Missing for other weapons and in older vault snapshots. */
   catalysts?: Catalyst[];
   icon: string;
@@ -130,7 +134,7 @@ export interface ArmorRecord {
 /** One perk column of a weapon's full pool: every perk it can roll with today, enhanced versions folded into their base. */
 export interface PoolColumn {
   kind: PerkColumn["kind"];
-  perks: { name: string; enhanced: boolean; icon: string | null; description: string }[];
+  perks: { name: string; enhanced: boolean; icon: string | null; description: string; stats?: Record<string, number> }[];
 }
 
 export interface Vault {
@@ -144,6 +148,8 @@ export interface Vault {
   statIcons?: Record<string, string>;
   /** The full perk pool of each owned weapon, by item hash. */
   pools?: Record<number, PoolColumn[]>;
+  /** How each owned weapon's investment becomes shown stats, by item hash then stat name: [[investment, shown], ...]. */
+  curves?: Record<number, Record<string, [number, number][]>>;
   /** Items in the vault's general bucket (weapons, armor, ghosts, ships...) and how many it holds. */
   space?: { used: number; capacity: number | null };
 }
