@@ -18,7 +18,7 @@ export interface ItemDef {
   breakerType?: number;
   sockets?: {
     /** Stripped tables keep only the plug set hashes of weapon mod sockets (an empty entry for the rest). */
-    socketEntries?: { socketTypeHash?: number; singleInitialItemHash?: number; reusablePlugSetHash?: number; randomizedPlugSetHash?: number }[];
+    socketEntries?: { socketTypeHash?: number; singleInitialItemHash?: number; reusablePlugSetHash?: number; randomizedPlugSetHash?: number; reusablePlugItems?: { plugItemHash: number }[] }[];
     socketCategories: { socketCategoryHash: number; socketIndexes: number[] }[];
   };
   plug?: { plugCategoryIdentifier: string };
@@ -52,6 +52,8 @@ export interface Manifest {
   itemSets: Record<string, ItemSetDef>;
   /** Exotic catalyst records. Missing in manifests cached before they were kept. */
   records?: Record<string, CatalystDef>;
+  /** Plug hashes by plug set hash, for a weapon's full perk pool. Missing in manifests cached before they were kept. */
+  plugSets?: Record<string, number[]>;
 }
 
 /** Element names by Bungie damage type. */

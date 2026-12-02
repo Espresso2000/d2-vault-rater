@@ -1,6 +1,6 @@
 import { DAMAGE_TYPES as DAMAGE, normalizeName, type Manifest, type ItemDef } from "../bungie/defs.js";
 import { bungieUrl } from "../bungie/client.js";
-import type { ArmorRecord, ArmorSlot, Catalyst, ClassName, PerkColumn, Vault, WeaponMod, WeaponPlug, WeaponRecord, WeaponSlot } from "./types.js";
+import type { ArmorRecord, ArmorSlot, Catalyst, ClassName, PerkColumn, PoolColumn, Vault, WeaponMod, WeaponPlug, WeaponRecord, WeaponSlot } from "./types.js";
 
 /** 309 is each plug's objectives (catalyst kills); 900 the account's records (is a catalyst finished). */
 export const PROFILE_COMPONENTS = [100, 102, 200, 201, 205, 300, 304, 305, 306, 307, 309, 310, 900];
@@ -177,6 +177,32 @@ function classifySocket(pci: string): PerkColumn["kind"] | "skip" | "barrelOrMag
   return "barrelOrMag";
 }
 
+/**
+ * Every perk a weapon can roll, by column, from its definition's perk sockets: the random plug set (or the socket's
+ * reusable one) with any perks listed on the socket itself, else its one fixed plug. `kinds` names the columns by socket index, as read from the copy.
+ */
+function poolOf(m: Manifest, def: ItemDef, kinds: Map<number, PerkColumn["kind"]>): PoolColumn[] {
+  const idxs = def.sockets?.socketCategories?.find((c) => c.socketCategoryHash === SOCKET_CATEGORY.weaponPerks)?.socketIndexes ?? [];
+  return idxs.flatMap((i) => {
+    const e = def.sockets?.socketEntries?.[i];
+    const set = e?.randomizedPlugSetHash ?? e?.reusablePlugSetHash;
+    const listed = [...((set ? m.plugSets?.[set] : undefined) ?? []), ...(e?.reusablePlugItems ?? []).map((p) => p.plugItemHash)];
+    const hashes = [...new Set(listed.length ? listed : e?.singleInitialItemHash ? [e.singleInitialItemHash] : [])];
+    const named = hashes.filter((h) => plugName(m, h) && classifySocket(m.items[h]?.plug?.plugCategoryIdentifier ?? "") !== "skip");
+    const kind = kinds.get(i);
+    if (!named.length || !kind) return [];
+    const byName = new Map<string, PoolColumn["perks"][number]>();
+    // Base versions first, so a perk shows its base icon and text with an "enhanced" mark.
+    for (const h of [...named].sort((a, b) => Number(isEnhanced(m, a)) - Number(isEnhanced(m, b)))) {
+      const name = plugName(m, h), d = m.items[h].displayProperties;
+      const seen = byName.get(name);
+      if (seen) seen.enhanced ||= isEnhanced(m, h);
+      else byName.set(name, { name, enhanced: isEnhanced(m, h), icon: d.icon ? bungieUrl(d.icon) : null, description: d.description ?? "" });
+    }
+    return [{ kind, perks: [...byName.values()] }];
+  });
+}
+
 export function decodeProfile(raw: RawProfile, m: Manifest): Vault {
   const user = raw.profile?.data?.userInfo;
   const chars = raw.characters?.data ?? {};
@@ -208,6 +234,7 @@ export function decodeProfile(raw: RawProfile, m: Manifest): Vault {
   const weapons: WeaponRecord[] = [];
   const armor: ArmorRecord[] = [];
   const statIcons: Record<string, string> = {};
+  const pools: Record<number, PoolColumn[]> = {};
 
   for (const { item, where, equipped, postmaster } of located) {
     const id = item.itemInstanceId;
@@ -284,6 +311,8 @@ export function decodeProfile(raw: RawProfile, m: Manifest): Vault {
         const n = m.stats[st.statHash]?.displayProperties?.name;
         if (n && !(n in stats)) { stats[n] = st.value; baseStats.push(n); }
       }
+      // Once per weapon: copies share a definition, so they share a pool.
+      pools[item.itemHash] ??= poolOf(m, def, new Map(columns.map((c) => [c.socket!, c.kind])));
       const catalysts = rarity(def) === "Exotic" ? catalystsOf(m, raw, id, name, def, sockets, reusable) : [];
       weapons.push({
         kind: "weapon",
@@ -364,6 +393,7 @@ export function decodeProfile(raw: RawProfile, m: Manifest): Vault {
     weapons,
     armor,
     statIcons,
+    pools,
     space: { used: (raw.profileInventory?.data?.items ?? []).filter((i) => i.bucketHash === VAULT_BUCKET).length, capacity: null },
   };
 }

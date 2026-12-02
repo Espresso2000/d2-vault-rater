@@ -127,6 +127,12 @@ export interface ArmorRecord {
   location: Location;
 }
 
+/** One perk column of a weapon's full pool: every perk it can roll with today, enhanced versions folded into their base. */
+export interface PoolColumn {
+  kind: PerkColumn["kind"];
+  perks: { name: string; enhanced: boolean; icon: string | null; description: string }[];
+}
+
 export interface Vault {
   fetchedAt: string;
   membershipId: string;
@@ -136,6 +142,8 @@ export interface Vault {
   armor: ArmorRecord[];
   /** Armor stat name -> its icon URL, from the manifest. */
   statIcons?: Record<string, string>;
+  /** The full perk pool of each owned weapon, by item hash. */
+  pools?: Record<number, PoolColumn[]>;
   /** Items in the vault's general bucket (weapons, armor, ghosts, ships...) and how many it holds. */
   space?: { used: number; capacity: number | null };
 }

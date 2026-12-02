@@ -87,6 +87,7 @@ export function buildSiteData(w: WeaponReport, a: ArmorReport, o: ReportOptions,
     // A mod socket also carries its socket index and the names of the mods that fit (their icons and text are in `modInfo`).
     md: recW.get(r.instanceId)?.mods?.map((x) => ({ ...plugData(x)!, k: x.kind, si: x.socket, o: x.options?.map((o) => o.name) })),
     rmw: r.recMasterwork?.length ? r.recMasterwork : undefined,
+    rp: r.recPerks?.length ? r.recPerks : undefined,
     // Beside the sockets: shader, ornament, memento, tracker counts and a shaped weapon's level and date.
     sh: cosmetic(recW.get(r.instanceId)?.shader),
     orn: cosmetic(recW.get(r.instanceId)?.ornament),
@@ -141,6 +142,17 @@ export function buildSiteData(w: WeaponReport, a: ArmorReport, o: ReportOptions,
   // One icon per perk name across the vault, so the page can show perks as symbols.
   const perkIcons: Record<string, string> = {};
   for (const r of w.ratings) for (const p of r.perks) for (const [n, url] of Object.entries(p.icons ?? {})) perkIcons[n] ??= imageKey(url) ?? "";
+  // Full perk pools by item hash, as [column, [perk names, "+" marking one with an enhanced version]]; the icons and
+  // descriptions join the two maps above, so each perk is stored once.
+  const pools: Record<number, [string, string[]][]> = {};
+  for (const r of w.ratings) {
+    const pool = o.vault?.pools?.[r.itemHash];
+    if (!pool?.length || pools[r.itemHash]) continue;
+    pools[r.itemHash] = pool.map((c) => [c.kind, c.perks.map((p) => {
+      if (p.icon) perkIcons[p.name] ??= imageKey(p.icon) ?? "";
+      return p.enhanced ? `+${p.name}` : p.name;
+    })]);
+  }
   // The page's top card per kind (raid, dungeon): highest farm score, then name, as the R&Ds tab sorts them.
   const bestRads = new Set([...groupBy(o.activities ?? [], (x) => x.kind).values()].map((l) => l.sort((x, y) => y.score - x.score || x.name.localeCompare(y.name))[0]));
   const perkDescs: Record<string, string> = {};
@@ -148,7 +160,9 @@ export function buildSiteData(w: WeaponReport, a: ArmorReport, o: ReportOptions,
   // One icon and description per weapon mod name, for the mod picker.
   const modInfo: Record<string, { ic: string | null; d?: string }> = {};
   for (const rec of recW.values()) for (const x of rec.mods ?? []) for (const op of x.options ?? []) modInfo[op.name] ??= { ic: imageKey(op.icon), d: op.description || undefined };
+  for (const pool of Object.values(o.vault?.pools ?? {})) for (const c of pool) for (const p of c.perks) if (p.description) perkDescs[p.name] ??= p.description;
   const data = {
+    pools,
     perkIcons,
     modInfo,
     // One icon per armor stat, for the highest-stat symbol on armor tiles.

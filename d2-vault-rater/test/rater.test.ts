@@ -161,6 +161,22 @@ test("weapon extras: shader, ornament, tracker counts and a shaped weapon's leve
   assert.deepEqual(w.shaped, { level: 17, date: 1700000000, progress: 0.25 });
 });
 
+test("full perk pool: random sets, enhanced versions folded, fixed sockets kept", () => {
+  const man = manifest();
+  man.items[9101] = { hash: 9101, displayProperties: { name: "Rampage" }, itemType: 19, itemTypeDisplayName: "Enhanced Trait", plug: { plugCategoryIdentifier: "frames" } };
+  man.items[9102] = { hash: 9102, displayProperties: { name: "Rampage" }, itemType: 19, itemTypeDisplayName: "Trait", plug: { plugCategoryIdentifier: "frames" } };
+  const def = man.items[1001];
+  def.sockets!.socketEntries![3] = { randomizedPlugSetHash: 5 };
+  def.sockets!.socketEntries![1] = { singleInitialItemHash: GOD_UNFORGIVEN[1] };
+  man.plugSets = { 5: [9101, 9102, GOD_UNFORGIVEN[3]] };
+  const pool = decodeProfile(profile([{ id: "x", hash: 1001, plugs: GOD_UNFORGIVEN }]), man).pools![1001];
+  const traits = pool.find((c) => c.perks.some((p) => p.name === "Rampage"))!;
+  assert.equal(traits.perks.filter((p) => p.name === "Rampage").length, 1, "one entry for base and enhanced");
+  assert.equal(traits.perks.find((p) => p.name === "Rampage")!.enhanced, true);
+  assert.equal(traits.perks.length, 2);
+  assert.equal(pool.find((c) => c.kind === "barrel")!.perks.length, 1, "a socket without a set has its one fixed perk");
+});
+
 test("every verdict reason says whether it argues to keep or to shard", () => {
   const v = vault();
   const w = rateWeapons(v.weapons, { aegis: aegis(), wishlists: null, manifest: m }, SettingsSchema.parse({}));

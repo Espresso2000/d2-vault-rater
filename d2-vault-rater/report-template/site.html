@@ -1428,6 +1428,35 @@ aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 270px; }
   .pk-row > .pk-cols { flex: 0 1 auto; border-left: 1px solid var(--line-hi); }
   .pk-row > .pk-cols .pk-col:first-child { padding-left: 12px; }
 }
+/* The full perk pool: a pop-up with one list per column; the same marks as the grid */
+.exdlg.pooldlg { width: min(1160px, calc(100% - 24px)); max-width: none; max-height: calc(100% - 32px); }
+.pool-head { display: flex; align-items: flex-start; gap: 12px; }
+.pool-head h2 { margin: 0; }
+.pool-head .d-close { margin-left: auto; flex: none; }
+.pool-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--faint); }
+.pool-key i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; border: 1.5px solid; }
+.pool-key .lon { border-color: #eef1ff; background: rgba(var(--c1),.6); }
+.pool-key .lown { border-color: #eef1ff; }
+.pool-key .lgood { border-color: var(--keep); background: rgba(51,227,160,.35); }
+.pool-key .up { color: var(--gold); margin-right: 4px; }
+.pool-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px; align-items: start; }
+.pool-col { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.pool-col h3 { display: flex; justify-content: space-between; margin: 0; padding-bottom: 7px; border-bottom: 1px solid var(--line-hi); font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+.pool-col h3 span { color: var(--faint); font-weight: 500; }
+.pool-perk { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 2px 9px; align-items: center; width: 100%; padding: 7px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--glass); color: var(--ink); text-align: left; cursor: pointer; }
+.pool-perk:hover { border-color: var(--hover); }
+.pool-perk img, .pool-perk .ph { grid-row: span 2; align-self: start; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.35); }
+.pool-perk b { font: 600 13px/1.2 var(--body); overflow-wrap: anywhere; }
+.pool-perk b .up { color: var(--gold); margin-left: 4px; }
+.pool-perk b em { display: inline-block; white-space: nowrap; margin-left: 5px; font: 600 9.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; font-style: normal; color: var(--muted); }
+.pool-perk small { font-size: 11.5px; line-height: 1.35; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: pre-line; }
+.pool-perk[aria-expanded=true] small { display: block; }
+.pool-perk.own { border-color: rgba(238,241,255,.45); }
+.pool-perk.good { border-color: rgba(51,227,160,.65); box-shadow: 0 0 16px -6px rgba(51,227,160,.75), inset 0 0 14px -10px var(--keep); }
+.pool-perk.on { background: rgba(var(--c1),.28); }
+.pool-perk.on img { box-shadow: 0 0 0 2px #eef1ff, 0 0 14px rgba(var(--c1),.9); }
+.pk-all { justify-self: start; }
+
 .msock { position: relative; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 6px; border: 1px solid var(--line-hi); background: rgba(5,8,22,.75); }
 .msock img { width: 36px; height: 36px; border-radius: 3px; display: block; }
 .msock.masterwork { border-color: rgba(242,193,78,.6); box-shadow: inset 0 0 12px -4px rgba(242,193,78,.6); }
@@ -3626,12 +3655,12 @@ function vrMain() {
     if (e.target.closest(".d-close")) closeDrawer();
   });
   addEventListener("keydown", (e) => {
-    if (!drawerOpen() || e.altKey || e.ctrlKey || e.metaKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    if (!drawerOpen() || $("dialog[open]") || e.altKey || e.ctrlKey || e.metaKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
     if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
     e.preventDefault(); step(e.key === "ArrowLeft" ? -1 : 1);
   });
   scrim.onclick = closeDrawer;
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && drawerOpen() && !e.defaultPrevented && !$(".tagpop:popover-open")) { if ($("#ptip")) return hidePtip(); closeDrawer(); } });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && drawerOpen() && !e.defaultPrevented && !$(".tagpop:popover-open") && !$("dialog[open]")) { if ($("#ptip")) return hidePtip(); closeDrawer(); } });
   /** Layout: `l` is the left column, `m` and `s` share the right (or take a column each when the panel is wide).
    * In one column every section keeps its own order (--o), so the most useful ones come first. */
   const dpLayout = (l, m, s, foot = "") => `<div class="dp-body"><div class="dp-col l">${l.join("")}</div><div class="dp-col r"><div class="dp-col m">${m.join("")}</div><div class="dp-col s">${s.join("")}</div></div>${foot}</div>`;
@@ -3979,6 +4008,43 @@ function vrMain() {
     ].filter(Boolean);
     return `<dl class="pk-hist">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
   }
+  /* ---------- View all perks: everything this weapon can roll ---------- */
+  const pool = (w) => DATA.pools?.[w.h];
+  const POOL_LABEL = { barrel: "Barrel", magazine: "Mag", perk1: "Trait 1", perk2: "Trait 2", origin: "Origin", other: "Other" };
+  const perkKey = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  document.body.insertAdjacentHTML("beforeend", '<dialog class="exdlg pooldlg" id="pooldlg" aria-labelledby="pool-h"></dialog>');
+  const poolDlg = $("#pooldlg");
+  function openPool(w) {
+    const cols = pool(w); if (!cols) return;
+    const rec = new Set((w.rp || []).map(perkKey)), en = new Set(w.en || []);
+    // A weapon with one perk per column has a fixed roll: there is nothing else to chase.
+    const fixed = cols.every(([, list]) => list.length === 1);
+    const column = ([k, list]) => {
+      const mine = w.pk.find((p) => p.k === k), have = new Set((mine?.o || []).map(perkKey)), on = mine && perkKey(mine.a || mine.o[0] || "");
+      // anything your copy has that today's pool doesn't list (a retired roll) still shows
+      const listed = new Set(list.map((n) => perkKey(n.replace(/^\+/, "")))), extra = (mine?.o || []).filter((n) => !listed.has(perkKey(n)));
+      const all = [...list, ...extra];
+      const items = all.map((raw) => {
+        const enh = raw.startsWith("+"), n = enh ? raw.slice(1) : raw, key = perkKey(n);
+        const equipped = key === on, own = have.has(key), good = rec.has(key) || !!mine?.m.some((x) => perkKey(x) === key), u = src(PERK_ICON[n]);
+        return `<button type="button" class="pool-perk${equipped ? " on" : ""}${own ? " own" : ""}${good ? " good" : ""}" aria-expanded="false" title="${esc(PERK_DESC[n] || n)}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : '<span class="ph"></span>'}<b>${esc(n)}${enh ? `<span class="up" title="${en.has(n) ? "Enhanced on your copy" : "Has an enhanced version"}">⬆</span>` : ""}${equipped ? "<em>Equipped</em>" : own ? "<em>On yours</em>" : ""}${good ? '<em style="color:var(--keep)">Aegis pick</em>' : ""}</b><small>${esc(PERK_DESC[n] || "No description.")}</small></button>`;
+      });
+      return `<section class="pool-col"><h3>${POOL_LABEL[k] || esc(k)}<span title="${extra.length ? `${list.length} can roll today, plus ${extra.length} only on your copy` : `${list.length} can roll`}">${list.length}${extra.length ? ` +${extra.length}` : ""}</span></h3>${items.join("")}</section>`;
+    };
+    poolDlg.innerHTML = `<div class="exdlg-in">
+      <div class="pool-head"><div><h2 id="pool-h">${esc(w.n)}: all perks</h2><p class="small muted">${fixed ? "Fixed roll: this weapon always drops with these perks." : "Everything this weapon can currently roll, column by column. Tap a perk to read all of it."}</p></div><button type="button" class="dp-pill d-close" aria-label="Close">${svgIcon("close")}</button></div>
+      <div class="pool-key"><span><i class="lon"></i>Equipped</span><span><i class="lown"></i>On your copy</span><span><i class="lgood"></i>Aegis pick</span><span><span class="up">⬆</span>Enhanced version</span></div>
+      <div class="pool-cols">${cols.map(column).join("")}</div></div>`;
+    poolDlg.showModal();
+    poolDlg.scrollTop = 0;
+  }
+  poolDlg.addEventListener("click", (e) => {
+    // The backdrop is the dialog element itself; everything visible sits inside its wrapper.
+    if (e.target === poolDlg || e.target.closest(".d-close")) return poolDlg.close();
+    const p = e.target.closest(".pool-perk");
+    if (p) p.setAttribute("aria-expanded", String(p.getAttribute("aria-expanded") !== "true"));
+  });
+  drawer.addEventListener("click", (e) => { const w = e.target.closest("[data-allperks]") && W.get(drawer.dataset.item); if (w) { hidePtip(); openPool(w); } });
   function perkGrid(w) {
     const en = new Set(w.en || []), st = w.st || {};
     const fr = w.fr || (w.f ? { n: w.f } : null);
@@ -3998,7 +4064,7 @@ function vrMain() {
       plugTile("Ornament", w.orn, w.kl === undefined && !w.sh ? "–" : "Default"),
     ].join("");
     const legend = `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Aegis pick</span>${en.size ? '<span><i class="lenh"></i>Enhanced</span>' : ""}<span>Hover or tap a perk for details${window.VR_LOCAL ? ", then apply it" : ""}${(w.md || []).some((x) => x.o?.length > 1) ? `. Tap the mod to ${window.VR_LOCAL ? "swap it" : "see the ones that fit"}` : ""}</span></div>`;
-    return `<div class="pk-wrap"><div class="pk-row">${frHtml}<div class="pk-cols">${perkColumns(w)}</div></div>${legend}<div class="pk-bottom"><div class="pk-socks">${socks}</div>${history(w)}</div></div><div class="pk-detail" aria-live="polite"></div>`;
+    return `<div class="pk-wrap"><div class="pk-row">${frHtml}<div class="pk-cols">${perkColumns(w)}</div></div>${legend}${pool(w) ? '<button type="button" class="btn ghost pk-all" data-allperks aria-haspopup="dialog">View all perks</button>' : ""}<div class="pk-bottom"><div class="pk-socks">${socks}</div>${history(w)}</div></div><div class="pk-detail" aria-live="polite"></div>`;
   }
   /** What a hover card or the detail card shows for one perk socket, mod, the frame or the Overall score. */
   function ptipData(w, key) {

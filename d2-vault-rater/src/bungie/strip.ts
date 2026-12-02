@@ -4,8 +4,8 @@
  * app ships and stores them (see web/src/strip.ts).
  */
 
-/** Bumped when stripped tables gain fields, so caches made by an older format are rebuilt. 2: plug icons. 3: plug descriptions. 4: stat icons. 5: weapon base stats. 6: weapon mod plug sets. 7: weapon breaker type. 8: plug breaker type. 9: weapon shaders, ornaments, mementos, trackers and shaped plugs (for the browser). */
-export const STRIP_FORMAT = 9;
+/** Bumped when stripped tables gain fields, so caches made by an older format are rebuilt. 2: plug icons. 3: plug descriptions. 4: stat icons. 5: weapon base stats. 6: weapon mod plug sets. 7: weapon breaker type. 8: plug breaker type. 9: weapon shaders, ornaments, mementos, trackers and shaped plugs (for the browser). 10: weapon perk sockets' plug sets, and the plug set table, for the full perk pool. 11: perks listed on the socket itself. */
+export const STRIP_FORMAT = 11;
 
 /** The hidden sandbox perks a weapon's frame (or exotic trait) carries to stun champions: 1 Barrier, 2 Overload, 3 Unstoppable. */
 const BREAKER_PERKS: Record<number, number> = { 3469621377: 1, 472686235: 2, 2917776374: 3 };
@@ -16,11 +16,22 @@ const COSMETIC = /shader|ornament|skin|emote|ghost|transmat|vehicle|ship|memento
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Raw = Record<string, any>;
 
-/** A weapon's socket entries cut to the plug set hashes of its mod sockets (found by their default plug), or undefined if it has none. */
-function modSocketSets(items: Raw, entries: Raw[] | undefined): Raw[] | undefined {
+/** Bungie's "weapon perks" socket category (barrel, magazine, traits, origin). */
+const PERK_CATEGORY = 4241085061;
+
+/**
+ * A weapon's socket entries cut to what the rater reads: the plug set of a mod socket (found by its default plug), for
+ * the mods you could put in it, and where a perk socket's perks come from, for the full pool. Undefined if it has neither.
+ */
+function socketSets(items: Raw, entries: Raw[] | undefined, categories: Raw[] | undefined): Raw[] | undefined {
   if (!entries?.length) return undefined;
+  const perks = new Set(categories?.find((c) => c.socketCategoryHash === PERK_CATEGORY)?.socketIndexes ?? []);
   let any = false;
-  const out = entries.map((e) => {
+  const out = entries.map((e, i) => {
+    if (perks.has(i)) {
+      any = true;
+      return { reusablePlugSetHash: e.reusablePlugSetHash || undefined, randomizedPlugSetHash: e.randomizedPlugSetHash || undefined, singleInitialItemHash: e.singleInitialItemHash || undefined, reusablePlugItems: e.reusablePlugItems?.length ? e.reusablePlugItems.map((p: Raw) => ({ plugItemHash: p.plugItemHash })) : undefined };
+    }
     const pci = items[e.singleInitialItemHash]?.plug?.plugCategoryIdentifier ?? "";
     const set = e.reusablePlugSetHash || e.randomizedPlugSetHash;
     if (!/weapon\.mod_/.test(pci) || !set) return {};
@@ -29,6 +40,10 @@ function modSocketSets(items: Raw, entries: Raw[] | undefined): Raw[] | undefine
   });
   return any ? out : undefined;
 }
+
+/** Each plug set as the plugs that can currently roll in it: all the perk pool needs. */
+export const stripPlugSets = (table: Raw): Raw =>
+  Object.fromEntries(Object.entries(table).map(([k, d]) => [k, [...new Set(((d as Raw).reusablePlugItems ?? []).filter((p: Raw) => p.currentlyCanRoll !== false).map((p: Raw) => p.plugItemHash))]]));
 
 /** Cosmetic-looking plugs the details panel shows for a weapon: its shader, ornament, memento, kill tracker and shaping data. */
 const weaponExtra = (d: Raw) => /^shader$|^mementos$|trackers$|frame_identifiers$/.test(d.plug.plugCategoryIdentifier ?? "") || d.itemTypeDisplayName === "Weapon Ornament";
@@ -55,8 +70,8 @@ export function stripItems(items: Raw, allPlugs = false): Raw {
         equippingBlock: d.equippingBlock && { ammoType: d.equippingBlock.ammoType },
         // An exotic's built-in champion stun (1 Barrier, 2 Overload, 3 Unstoppable).
         breakerType: d.breakerType || undefined,
-        // Socket entries only carry the plug set of a weapon mod socket, for the mods you could put in it.
-        sockets: d.sockets && { socketCategories: d.sockets.socketCategories, socketEntries: modSocketSets(items, d.sockets.socketEntries) },
+        // Socket entries only carry what mod sockets and perk sockets can hold.
+        sockets: d.sockets && { socketCategories: d.sockets.socketCategories, socketEntries: socketSets(items, d.sockets.socketEntries, d.sockets.socketCategories) },
         // Base stats, for the stats the live item data leaves out (hidden ones like Aim Assistance and Zoom).
         stats: d.stats?.stats && { stats: Object.fromEntries(Object.values(d.stats.stats as Raw).map((x: Raw) => [x.statHash, { statHash: x.statHash, value: x.value }])) },
         collectibleHash: d.collectibleHash,

@@ -42,6 +42,8 @@ export interface WeaponRating {
   score: number;
   /** Rolled options that match Aegis's picks, by column. */
   matched: Partial<Record<ColumnKey, string[]>>;
+  /** Every perk Aegis recommends for this weapon, whether this copy has it or not. */
+  recPerks?: string[];
   /** Aegis's recommended masterwork stats for this weapon. */
   recMasterwork?: string[];
   perks: { kind: string; active: string; options: string[]; icons?: Record<string, string>; descriptions?: Record<string, string>; socket?: number }[];
@@ -202,6 +204,7 @@ export function rateWeapons(
       roles,
       roleWhy,
       matched,
+      recPerks: a ? [...new Set((["barrel", "magazine", "perk1", "perk2", "origin"] as const).flatMap((k) => a.recommended[k] ?? []))] : [],
       recMasterwork: a?.recommended.masterwork ?? [],
       perks: w.columns.map((c) => ({ kind: c.kind, active: c.active, options: c.options, icons: c.icons, descriptions: c.descriptions, socket: c.socket })),
       godRoll,
