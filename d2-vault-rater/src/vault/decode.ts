@@ -131,6 +131,41 @@ function catalystsOf(m: Manifest, raw: RawProfile, id: string, weaponName: strin
   return [...out.values()];
 }
 
+/** Objectives of the kill tracker and shaped-weapon plugs. */
+const OBJECTIVE = { level: 3077315735, date: 3947811849 };
+const PVP_TRACKER = /crucible/i;
+
+/** What this copy has on beyond its perks: shader, ornament, memento, tracker counts and shaping data. */
+function extrasOf(m: Manifest, sockets: RawSocket[], objectives: Record<string, RawObjective[]>): Pick<WeaponRecord, "shader" | "ornament" | "memento" | "kills" | "pvpKills" | "shaped"> {
+  const out: ReturnType<typeof extrasOf> = {};
+  for (const s of sockets) {
+    const d = s?.plugHash ? m.items[s.plugHash] : undefined;
+    if (!d || s?.isVisible === false) continue;
+    const pci = d.plug?.plugCategoryIdentifier ?? "", name = d.displayProperties?.name ?? "";
+    // "Default Shader", "Default Ornament" and the empty memento socket mean nothing is on it.
+    if (pci === "shader" && !/^default/i.test(name)) out.shader = plugOf(m, s.plugHash) ?? undefined;
+    else if (/skins/.test(pci) && !/^default/i.test(name)) out.ornament = plugOf(m, s.plugHash) ?? undefined;
+    else if (pci === "mementos" && name) out.memento = name;
+  }
+  // Objectives come for every tracker the weapon offers, whichever one is showing.
+  for (const [hash, list] of Object.entries(objectives)) {
+    const d = m.items[Number(hash)], pci = d?.plug?.plugCategoryIdentifier ?? "";
+    if (/trackers$/.test(pci)) {
+      const n = list[0]?.progress;
+      if (n !== undefined) out[PVP_TRACKER.test(d!.displayProperties.name) ? "pvpKills" : "kills"] = n;
+    } else if (/frame_identifiers$/.test(pci)) {
+      const shaped: NonNullable<WeaponRecord["shaped"]> = {};
+      for (const o of list as (RawObjective & { objectiveHash?: number })[]) {
+        if (o.objectiveHash === OBJECTIVE.level) shaped.level = o.progress;
+        else if (o.objectiveHash === OBJECTIVE.date) shaped.date = o.progress;
+        else if (o.completionValue > 1) shaped.progress = (o.progress ?? 0) / o.completionValue;
+      }
+      out.shaped = shaped;
+    }
+  }
+  return out;
+}
+
 function isEnhanced(m: Manifest, hash: number): boolean {
   return /enhanced/i.test(m.items[hash]?.itemTypeDisplayName ?? "");
 }
@@ -273,6 +308,7 @@ export function decodeProfile(raw: RawProfile, m: Manifest): Vault {
         baseStats,
         intrinsic,
         mods,
+        ...extrasOf(m, sockets, raw.itemComponents?.plugObjectives?.data?.[id]?.objectivesPerPlug ?? {}),
         ...(catalysts.length ? { catalysts } : {}),
         icon: bungieUrl(def.displayProperties.icon),
         screenshot: def.screenshot ? bungieUrl(def.screenshot) : null,

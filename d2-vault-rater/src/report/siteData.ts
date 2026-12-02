@@ -36,6 +36,7 @@ export function buildSiteData(w: WeaponReport, a: ArmorReport, o: ReportOptions,
   };
   // Enhanced perk names on a weapon, for the gold arrow on its perk sockets.
   const enhancedOf = (rec?: { columns: { enhanced: string[] }[] }) => { const e = rec?.columns.flatMap((c) => c.enhanced) ?? []; return e.length ? e : undefined; };
+  const cosmetic = (p: { name: string; icon: string | null } | undefined) => (p ? { n: p.name, ic: imageKey(p.icon) } : undefined);
   const plugData = (p: { name: string; icon: string | null; description: string } | null | undefined) => (p ? { n: p.name, ic: imageKey(p.icon), d: p.description || undefined } : undefined);
   const weapons = w.ratings.map((r) => {
     const matched = new Set(Object.values(r.matched).flat());
@@ -86,6 +87,13 @@ export function buildSiteData(w: WeaponReport, a: ArmorReport, o: ReportOptions,
     // A mod socket also carries its socket index and the names of the mods that fit (their icons and text are in `modInfo`).
     md: recW.get(r.instanceId)?.mods?.map((x) => ({ ...plugData(x)!, k: x.kind, si: x.socket, o: x.options?.map((o) => o.name) })),
     rmw: r.recMasterwork?.length ? r.recMasterwork : undefined,
+    // Beside the sockets: shader, ornament, memento, tracker counts and a shaped weapon's level and date.
+    sh: cosmetic(recW.get(r.instanceId)?.shader),
+    orn: cosmetic(recW.get(r.instanceId)?.ornament),
+    mem: recW.get(r.instanceId)?.memento,
+    kl: recW.get(r.instanceId)?.kills,
+    pvp: recW.get(r.instanceId)?.pvpKills,
+    shp: recW.get(r.instanceId)?.shaped,
     // Exotic catalysts: name, icon, effect (d), unlock text (u), source (s), whether you have it (a) and open objectives (p).
     ct: recW.get(r.instanceId)?.catalysts?.map((c) => ({ n: c.name, ic: imageKey(c.icon), d: c.description || undefined, u: c.unlock, s: c.source, a: c.acquired, p: c.progress })),
     loc: where(recW.get(r.instanceId)?.location),

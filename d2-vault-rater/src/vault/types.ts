@@ -56,6 +56,15 @@ export interface WeaponRecord {
   /** The intrinsic (frame) perk and the masterwork and weapon mod plugs, for the details panel. Missing in older vault snapshots. */
   intrinsic?: WeaponPlug | null;
   mods?: WeaponMod[];
+  /** The shader, ornament (none for the default look) and memento on this copy. Missing in older vault snapshots. */
+  shader?: WeaponPlug;
+  ornament?: WeaponPlug;
+  memento?: string;
+  /** This copy's tracker counts: everything defeated, and opponents defeated in the Crucible. */
+  kills?: number;
+  pvpKills?: number;
+  /** A shaped weapon's level, progress to the next (0-1) and when it was shaped (Unix seconds). Bungie gives no date for other weapons. */
+  shaped?: { level?: number; progress?: number; date?: number };
   /** An exotic's catalysts (one or several). Missing for other weapons and in older vault snapshots. */
   catalysts?: Catalyst[];
   icon: string;

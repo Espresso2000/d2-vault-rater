@@ -140,6 +140,27 @@ test("weapon rating: god roll scores high, duplicate and D tier get sharded at b
   assert.ok(r.gaps.some((g) => g.name === "The Recluse"));
 });
 
+test("weapon extras: shader, ornament, tracker counts and a shaped weapon's level and date", () => {
+  const man = manifest();
+  const plug = (hash: number, name: string, pci: string, typeName = "") => (man.items[hash] = { hash, displayProperties: { name }, itemType: 19, itemTypeDisplayName: typeName, plug: { plugCategoryIdentifier: pci } });
+  plug(9001, "Indigo Matrix", "shader", "Shader");
+  plug(9002, "Default Ornament", "exotic_all_skins");
+  plug(9003, "Kill Tracker", "v400.plugs.weapons.masterworks.trackers");
+  plug(9004, "Crucible Tracker", "v400.plugs.weapons.masterworks.trackers");
+  plug(9005, "Shaped Weapon", "crafting.plugs.frame_identifiers");
+  const raw = profile([{ id: "x", hash: 1001, plugs: [...GOD_UNFORGIVEN, 9001, 9002] }], []);
+  raw.itemComponents!.plugObjectives = { data: { x: { objectivesPerPlug: {
+    9003: [{ progress: 1234, completionValue: 1, complete: true }],
+    9004: [{ progress: 7, completionValue: 1, complete: true }],
+    9005: [{ objectiveHash: 3077315735, progress: 17, completionValue: 1 }, { objectiveHash: 3947811849, progress: 1700000000, completionValue: 1 }, { objectiveHash: 1, progress: 250, completionValue: 1000 }],
+  } as never } } };
+  const w = decodeProfile(raw, man).weapons[0];
+  assert.equal(w.shader?.name, "Indigo Matrix");
+  assert.equal(w.ornament, undefined, "the default ornament is no ornament");
+  assert.deepEqual([w.kills, w.pvpKills], [1234, 7]);
+  assert.deepEqual(w.shaped, { level: 17, date: 1700000000, progress: 0.25 });
+});
+
 test("every verdict reason says whether it argues to keep or to shard", () => {
   const v = vault();
   const w = rateWeapons(v.weapons, { aegis: aegis(), wishlists: null, manifest: m }, SettingsSchema.parse({}));

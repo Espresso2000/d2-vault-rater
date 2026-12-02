@@ -1395,25 +1395,31 @@ aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 270px; }
 .psock.pv { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(242,193,78,.25); border-style: dashed; }
 .psock .ptxt { max-width: 92px; padding: 0 4px; font-size: 11px; line-height: 1.15; text-align: center; color: var(--ink); }
 .psock:has(.ptxt) { width: auto; min-width: 46px; height: auto; min-height: 34px; padding: 5px 8px; border-radius: 12px; }
-/* One row where there's room: frame and its rpm, the perk columns, the masterwork, the mod. Narrower, the frame heads
-   the block, the columns follow and the masterwork and mod sit under them. The key is one line underneath. */
+/* The frame heads its own column beside the perk columns where there's room (narrower, it heads the block), the key
+   runs underneath, and below that the socket tiles with this copy's history beside or under them. */
 .pk-wrap { container: pkw / inline-size; display: grid; gap: 12px; }
 .pk-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 0; }
 .pk-cell { display: grid; align-content: start; justify-items: center; gap: 8px; min-width: 0; }
 .pk-cell .pk-lab { text-align: center; }
-.pk-end { padding-top: 4px; }
 .pk-fr { flex: 1 0 100%; grid-auto-flow: column; justify-content: start; justify-items: start; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); cursor: help; border-radius: 8px; }
 .pk-fr .pk-lab { display: none; }
 .pk-fr img, .pk-fr .ph { width: 52px; height: 52px; flex: none; border-radius: 8px; background: rgba(0,0,0,.3); }
 .pk-fr .nm { display: block; font: 600 16px/1.2 var(--display); }
 .pk-fr .rpm { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
 .pk-row > .pk-cols { flex: 1 0 100%; min-width: 0; }
-.pk-end { flex: none; display: grid; gap: 14px; align-content: start; justify-items: start; }
-.pk-end .pk-cell { justify-items: start; }
-.pk-end .pk-lab { text-align: left; }
 .pk-mods { display: flex; flex-wrap: wrap; gap: 8px; }
-.pk-mwname { max-width: 100px; font-size: 12px; line-height: 1.25; color: var(--muted); overflow-wrap: anywhere; }
-@container pkw (min-width: 470px) {
+.pk-bottom { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.pk-socks { display: flex; flex-wrap: wrap; gap: 12px; }
+.pk-socks .pk-cell { width: 74px; }
+.pk-socks .msock.none { border-style: dashed; color: var(--faint); font-size: 16px; }
+.pk-name { font-size: 11.5px; line-height: 1.25; text-align: center; color: var(--muted); overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.pk-hist { flex: 1 1 170px; display: grid; gap: 5px; align-content: start; margin: 0; font-size: 12.5px; }
+.pk-hist div { display: flex; justify-content: space-between; gap: 10px; }
+.pk-hist dt { color: var(--faint); }
+.pk-hist dd { margin: 0; text-align: right; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
+.pk-hist div:first-child { align-items: baseline; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.pk-hist div:first-child dd { font: 600 19px/1.1 var(--display); }
+@container pkw (min-width: 400px) {
   .pk-row { flex-wrap: wrap; }
   .pk-fr { flex: none; display: grid; grid-auto-flow: row; justify-items: center; justify-content: center; align-content: start; gap: 8px; padding: 0 12px 0 0; border-bottom: 0; }
   .pk-fr .pk-lab { display: block; }
@@ -1421,7 +1427,6 @@ aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 270px; }
   .pk-fr .rpm { margin: 0; max-width: 84px; text-align: center; }
   .pk-row > .pk-cols { flex: 0 1 auto; border-left: 1px solid var(--line-hi); }
   .pk-row > .pk-cols .pk-col:first-child { padding-left: 12px; }
-  .pk-end { padding: 0 0 0 12px; border-left: 1px solid var(--line-hi); }
 }
 .msock { position: relative; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 6px; border: 1px solid var(--line-hi); background: rgba(5,8,22,.75); }
 .msock img { width: 36px; height: 36px; border-radius: 3px; display: block; }
@@ -3958,18 +3963,42 @@ function vrMain() {
       }).join("")}</div></div>`;
     }).join("");
   }
+  /** This copy's history beside the sockets: only what the vault read really gives. */
+  function history(w) {
+    const n = (v) => v.toLocaleString(), s = w.shp, copies = copiesOf(w);
+    const rows = [
+      ["Enemies defeated", w.kl === undefined ? "–" : n(w.kl)],
+      w.pvp !== undefined && ["Crucible defeats", n(w.pvp)],
+      s?.level !== undefined && ["Weapon level", `${s.level}${s.progress !== undefined ? ` · ${Math.floor(s.progress * 100)}% to next` : ""}`],
+      s?.date && ["Shaped on", new Date(s.date * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })],
+      w.mem && ["Memento", w.mem.replace(/ Memento$/, "")],
+      w.gt && ["Gear tier", `Tier ${w.gt}`],
+      ["Copies owned", n(copies)],
+      DIMS.loadouts && DIMS.loaded && ["DIM loadouts", w.lo?.length ? w.lo.join(", ") : "None"],
+      w.loc && ["Where", w.loc],
+    ].filter(Boolean);
+    return `<dl class="pk-hist">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+  }
   function perkGrid(w) {
     const en = new Set(w.en || []), st = w.st || {};
     const fr = w.fr || (w.f ? { n: w.f } : null);
     const head = [st["Rounds Per Minute"] && `${st["Rounds Per Minute"]} rpm`, st["Charge Time"] && `${st["Charge Time"]} ms charge`, st["Draw Time"] && `${st["Draw Time"]} ms draw`, st.Impact && `${st.Impact} impact`].filter(Boolean).slice(0, 2).join(" / ");
     const frHtml = fr ? `<div class="pk-cell pk-fr"${fr.d ? ' data-ptip="fr" tabindex="0"' : ""} title="${esc(fr.n)}"><span class="pk-lab">Frame</span>${fr.ic ? img(fr.ic) : '<span class="ph"></span>'}<div><span class="nm">${esc(fr.n)}</span>${head ? `<span class="rpm">${esc(head)}</span>` : ""}</div></div>` : "";
-    // The masterwork socket shows what it is, with its stat under it; the other mod sockets open the mod picker when there's a choice.
+    // Four socket tiles: masterwork, mod (a picker when there's a choice), shader and ornament; an empty one is dashed.
     const sock = (x, i) => { const pick = x.o?.length > 1; return `<button type="button" class="msock${x.k === "masterwork" ? " masterwork" : ""}${pick ? " pick" : ""}" data-ptip="md${i}"${pick ? ` data-modsock="${i}" aria-expanded="false"` : ""} aria-label="${esc(x.n)}${pick ? ", change mod" : ""}">${x.ic ? img(x.ic) : ""}</button>`; };
     const md = (w.md || []).map((x, i) => [x, i]), mw = md.find(([x]) => x.k === "masterwork"), mods = md.filter(([x]) => x.k !== "masterwork");
-    const mwHtml = mw ? `<div class="pk-cell pk-mw"><span class="pk-lab">Masterwork</span>${sock(...mw)}<span class="pk-mwname">${esc(w.mw || mw[0].n)}</span></div>` : "";
-    const modHtml = mods.length ? `<div class="pk-cell pk-mod"><span class="pk-lab">${mods.length > 1 ? "Mods" : "Mod"}</span><div class="pk-mods">${mods.map(([x, i]) => sock(x, i)).join("")}</div></div>` : "";
+    const none = '<span class="msock none" aria-hidden="true">–</span>';
+    const tile = (label, icon, name) => `<div class="pk-cell"><span class="pk-lab">${label}</span>${icon}<span class="pk-name" title="${esc(name)}">${esc(name)}</span></div>`;
+    const plugTile = (label, p, empty) => tile(label, p?.ic ? `<span class="msock" title="${esc(p.n)}">${img(p.ic)}</span>` : none, p?.n || empty);
+    const socks = [
+      tile("Masterwork", mw ? sock(...mw) : none, w.mw || mw?.[0].n || "None"),
+      ...(mods.length ? mods.map(([x, i]) => tile("Mod", sock(x, i), /^empty/i.test(x.n) ? "Empty" : x.n)) : [tile("Mod", none, "None")]),
+      // reports from before these were read have neither field, so only claim "Default" when the report has the tracker data
+      plugTile("Shader", w.sh, w.kl === undefined && !w.orn ? "–" : "Default"),
+      plugTile("Ornament", w.orn, w.kl === undefined && !w.sh ? "–" : "Default"),
+    ].join("");
     const legend = `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Aegis pick</span>${en.size ? '<span><i class="lenh"></i>Enhanced</span>' : ""}<span>Hover or tap a perk for details${window.VR_LOCAL ? ", then apply it" : ""}${(w.md || []).some((x) => x.o?.length > 1) ? `. Tap the mod to ${window.VR_LOCAL ? "swap it" : "see the ones that fit"}` : ""}</span></div>`;
-    return `<div class="pk-wrap"><div class="pk-row">${frHtml}<div class="pk-cols">${perkColumns(w)}</div>${mwHtml || modHtml ? `<div class="pk-end">${mwHtml}${modHtml}</div>` : ""}</div>${legend}</div><div class="pk-detail" aria-live="polite"></div>`;
+    return `<div class="pk-wrap"><div class="pk-row">${frHtml}<div class="pk-cols">${perkColumns(w)}</div></div>${legend}<div class="pk-bottom"><div class="pk-socks">${socks}</div>${history(w)}</div></div><div class="pk-detail" aria-live="polite"></div>`;
   }
   /** What a hover card or the detail card shows for one perk socket, mod, the frame or the Overall score. */
   function ptipData(w, key) {

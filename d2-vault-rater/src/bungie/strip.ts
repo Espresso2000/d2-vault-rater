@@ -4,8 +4,8 @@
  * app ships and stores them (see web/src/strip.ts).
  */
 
-/** Bumped when stripped tables gain fields, so caches made by an older format are rebuilt. 2: plug icons. 3: plug descriptions. 4: stat icons. 5: weapon base stats. 6: weapon mod plug sets. 7: weapon breaker type. 8: plug breaker type. */
-export const STRIP_FORMAT = 8;
+/** Bumped when stripped tables gain fields, so caches made by an older format are rebuilt. 2: plug icons. 3: plug descriptions. 4: stat icons. 5: weapon base stats. 6: weapon mod plug sets. 7: weapon breaker type. 8: plug breaker type. 9: weapon shaders, ornaments, mementos, trackers and shaped plugs (for the browser). */
+export const STRIP_FORMAT = 9;
 
 /** The hidden sandbox perks a weapon's frame (or exotic trait) carries to stun champions: 1 Barrier, 2 Overload, 3 Unstoppable. */
 const BREAKER_PERKS: Record<number, number> = { 3469621377: 1, 472686235: 2, 2917776374: 3 };
@@ -29,6 +29,9 @@ function modSocketSets(items: Raw, entries: Raw[] | undefined): Raw[] | undefine
   });
   return any ? out : undefined;
 }
+
+/** Cosmetic-looking plugs the details panel shows for a weapon: its shader, ornament, memento, kill tracker and shaping data. */
+const weaponExtra = (d: Raw) => /^shader$|^mementos$|trackers$|frame_identifiers$/.test(d.plug.plugCategoryIdentifier ?? "") || d.itemTypeDisplayName === "Weapon Ornament";
 
 /**
  * Weapons, armor and plugs, with only the fields the rater reads. `allPlugs` keeps every plug, cosmetic
@@ -68,7 +71,7 @@ export function stripItems(items: Raw, allPlugs = false): Raw {
         equippingBlock: d.equippingBlock && { equipableItemSetHash: d.equippingBlock.equipableItemSetHash },
         collectibleHash: d.collectibleHash,
       };
-    } else if (d.plug && (allPlugs || (dp.name && !COSMETIC.test(d.plug.plugCategoryIdentifier ?? "")))) {
+    } else if (d.plug && (allPlugs || weaponExtra(d) || (dp.name && !COSMETIC.test(d.plug.plugCategoryIdentifier ?? "")))) {
       out[d.hash] = {
         hash: d.hash,
         // The icon and description are for showing perks as symbols, with what they do, in the report.
