@@ -155,6 +155,8 @@ nav.tabs .count { font: 500 11px/1 var(--mono); padding: 4px 7px; border-radius:
 .gear[aria-pressed="true"] { color: var(--green); border-color: rgba(var(--c3),.45); background: rgba(var(--c3),.08); }
 /* Search: typing opens the full list filtered by the text. */
 .gsearch { position: relative; display: flex; align-items: center; }
+/* The Vault tab has its own search box, with the same Search everything button */
+body:has(#p-list:not([hidden])) .appbar .gsearch { display: none; }
 .gsearch svg { position: absolute; left: 12px; width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 2; pointer-events: none; }
 .gsearch input { width: clamp(150px, 22vw, 320px); height: 42px; font-size: 15px; padding: 0 70px 0 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--glass); transition: border-color .2s ease, background .2s ease, width .25s ease; }
 .gsearch input::placeholder { color: var(--faint); }
@@ -394,79 +396,147 @@ button.elcard:hover { border-color: color-mix(in srgb, currentColor 45%, transpa
 .exitem img, .exitem .ph { width: 48px; height: 48px; border-radius: 9px; }
 
 /* ---------- Full list: toolbar ---------- */
-/* One height (36px) and one flat look for every control in the toolbar */
+/* One flat look for every control in the bar */
 /* The toolbar stays pinned under the top bar while the list or vault scrolls (no backdrop-filter: it would trap the fixed facet pop-ups) */
-/* The cockpit: one pinned panel for everything that decides what the list or vault shows.
-   Command line (view, search, layout, Filters, settings) on top; Views, Filter and sort, and Role rows that fold away
-   under the Filters button; a status line at the bottom (count, what's on, the two switches, Reset) that never folds. */
 .toolbar { position: sticky; top: calc(var(--bar-h) + 14px); z-index: 6; --h: 34px; display: grid; gap: 8px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--cut); margin-bottom: 26px; background: var(--ticks), rgb(14,20,48); }
 /* Pinned, it also covers the strip up to the header's wave and the one down to the pinned vault headings */
 .toolbar.pinned::before, .toolbar.pinned::after { content: ""; position: absolute; left: -1px; right: -1px; bottom: 100%; height: 16px; background: rgba(5,8,22,.78); backdrop-filter: blur(18px) saturate(150%); pointer-events: none; }
 .toolbar.pinned::after { bottom: auto; top: 100%; height: 9px; }
 .toolbar.pinned { box-shadow: 0 14px 30px -14px rgba(0,0,0,.9); }
-.toolbar { gap: 0; padding-block: 8px; }
-.ck-row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; min-width: 0; padding-block: 8px; }
-.ck-row + .ck-row { border-top: 1px solid var(--line); }
-.toolbar.folded .ck-row:not(.ck-top) { display: none; }
-.ck-top .searchbox { flex: 1 1 300px; }
-.ck-lab { display: inline-flex; align-items: center; gap: 4px; min-width: 52px; padding: 0; border: 0; background: none; font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
-.chv { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease; }
-button.ck-lab { cursor: pointer; }
-button.ck-lab .chv { transform: rotate(180deg); }
-.ck-views.shut button.ck-lab .chv { transform: rotate(90deg); }
-.ck-views .views { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 94%, transparent); mask-image: linear-gradient(90deg, #000 94%, transparent); padding-right: 32px; }
-.ck-views .views::-webkit-scrollbar { display: none; }
-.ck-views.shut, .vopen { display: none; }
-.toolbar:has(.ck-views.shut) .vopen { display: inline-flex; margin-right: 6px; }
-.vopen .chv { transform: rotate(90deg); }
-.vcur { margin-left: 4px; font: 500 12px var(--body); letter-spacing: 0; text-transform: none; color: var(--muted); }
-.uv { display: inline-flex; flex: none; align-items: center; }
-.uv .view { border-style: dashed; padding-right: 26px; }
-.uvx { margin-left: -24px; width: 20px; height: 20px; border: 0; border-radius: 50%; background: none; color: var(--faint); font-size: 14px; line-height: 1; }
-.uvx:hover { color: var(--shard); background: var(--glass-hi); }
-/* Role shares the Filter line: its chips wrap inside it, right-aligned, instead of the whole group dropping a line */
-.ck-filt .rolebar { flex: 1 1 0; min-width: 260px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; align-items: center; }
-.ck-filt .rolebar .view { padding: 4px 7px; font-size: 12px; }
-.ck-filt { gap: 6px; }
-.ck-filt .ck-lab { min-width: 0; }
-.ck-filt details.ms summary { padding-inline: 9px; gap: 4px; font-size: 12.5px; }
-.ck-filt .morefac { padding-inline: 9px; }
-.ck-filt .tb-facets { gap: 5px; }
-.ck-filt .rolebar[hidden] { display: none; }
-.ck-filt .rolebar .ck-lab { min-width: 0; margin-right: 6px; }
-.rolebar .rsubs { display: contents; }
-.rolebar .rsubs .label { margin-left: 8px; }
-/* The search box's own buttons: Save view (once there is something to save) and Reset */
-/* In the cockpit the box is the label: input, then the count, Save view and Reset at its end */
-.toolbar .searchbox { align-items: center; gap: 8px; padding-right: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--glass); }
-.toolbar .searchbox:focus-within { border-color: var(--hover); background: var(--glass-hi); }
-.toolbar .searchbox input[type=search], .toolbar .searchbox input[type=search]:focus { flex: 1; min-width: 0; height: calc(var(--h) - 2px); border: 0; background: none; padding-right: 0; }
-.searchbox .sb-acts { flex: none; display: flex; gap: 4px; align-items: center; }
-.sb-acts .result { margin-right: 6px; font-size: 11px; white-space: nowrap; }
-.sbbtn { height: 26px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--glass-hi); color: var(--muted); font-size: 12.5px; font-weight: 500; cursor: pointer; }
-.sbbtn:hover { color: var(--ink); border-color: var(--hover); }
-#exreset:hover { color: var(--shard); }
-.sbbtn[hidden] { display: none; }
-/* Fold: a round button bottom right; folded, it sits at the end of the search line pointing down */
-.ckmini { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-hi); background: var(--glass-hi); color: var(--green); cursor: pointer; }
-.ckmini:hover { border-color: var(--hover); }
-.ckmini .chv { width: 16px; height: 16px; }
-.toolbar.folded .ckmini .chv { transform: rotate(180deg); }
-/* The page bar above the cockpit holds what doesn't need to stay pinned */
+/* The filter bar. Search, sort and Settings on top; a button for each group of filters, Roles and Shortcuts below;
+   then a chip for everything that is on. Drop-downs open over the list, so nothing moves under the pointer.
+   Compact puts it all on one line where there is room. */
+.fbar { --h: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 0; padding: 0; }
+.fbar .fbi { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fbar .chv { width: 14px; height: 14px; transition: transform .15s ease; }
+.fbar [aria-expanded="true"] .chv { transform: rotate(180deg); }
+.fb-search { display: flex; flex: 1 1 100%; min-width: 0; gap: 8px; align-items: center; padding: 10px 12px; }
+.fb-search .seg { height: 44px; }
+.fb-box { position: relative; display: flex; flex: 1 1 260px; min-width: 0; }
+.searchbox { position: relative; flex: 1 1 280px; min-width: 0; display: flex; }
+.searchbox svg.fbi { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.fb-box .searchbox { flex: 1 1 0; align-items: center; gap: 10px; height: 44px; padding-right: 12px; border: 1px solid var(--line-hi); border-right: 0; border-radius: 10px 0 0 10px; background: var(--void); }
+.fb-box .searchbox:focus-within { border-color: var(--hover); }
+.fbar .fb-box input[type=search], .fbar .fb-box input[type=search]:focus { flex: 1; min-width: 0; height: 100%; padding: 0 0 0 40px; border: 0; background: none; font-size: 15px; outline: none; }
+.fb-box .result { flex: none; white-space: nowrap; }
+.fb-go { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 0 10px 10px 0; background: var(--green); color: #04140d; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.fb-go:hover { filter: brightness(1.08); }
+.fb-box .gsdrop { left: 0; right: 0; width: auto; }
+.fb-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: var(--h); padding: 0 12px; border-radius: 9px; border: 1px solid var(--line-hi); background: var(--glass); color: var(--ink); font-weight: 500; font-size: 13.5px; white-space: nowrap; cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease; }
+.fb-btn:hover, .fb-btn[aria-expanded="true"] { border-color: var(--hover); background: var(--glass-hi); }
+.fb-btn.ghost { border-color: transparent; background: none; color: var(--muted); }
+.fb-btn.ghost:hover { color: var(--ink); background: var(--glass-hi); }
+.fb-btn.primary { border-color: var(--green); background: var(--green); color: #04140d; font-weight: 600; }
+.fb-btn:disabled { opacity: .4; cursor: default; pointer-events: none; }
+.fb-search > .fb-btn { height: 44px; }
+.fb-ib { width: 36px; padding: 0; }
+.fb-search > .fb-ib { width: 44px; }
+.fb-ib > svg:not(.fbi) { width: 19px; height: 19px; fill: currentColor; }
+.fb-cats { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: stretch; min-width: 0; border-top: 1px solid var(--line); }
+.fb-cat { display: inline-flex; align-items: center; gap: 7px; min-width: 0; height: 42px; padding: 0 18px; border: 0; border-right: 1px solid var(--line); background: none; color: var(--ink); font-weight: 500; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.fb-cat:hover, .fb-cat[aria-expanded="true"], .fb-cat.active { color: var(--green); }
+.fb-cat:hover, .fb-cat[aria-expanded="true"] { background: var(--glass-hi); }
+.fb-cat .chv { color: var(--faint); }
+.fb-vname { max-width: 240px; margin-left: -7px; overflow: hidden; text-overflow: ellipsis; }
+.fb-n { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--green); color: #04140d; font: 700 11px/18px var(--body); text-align: center; }
+.fb-n:empty { display: none; }
+.fb-end { display: flex; align-items: center; gap: 4px; margin-left: auto; padding: 0 6px; }
+.fb-inl { display: none; }
+.fb-applied { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); }
+.fb-applied[hidden] { display: none; }
+.fb-cap, .fb-h { font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.fb-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; height: 30px; padding-left: 10px; border: 1px solid rgba(var(--c3),.34); border-radius: 7px; background: rgba(var(--c3),.09); font-size: 13px; }
+.fb-chip .k { color: var(--muted); }
+.fb-chip .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.fb-chip button { display: grid; place-items: center; align-self: stretch; width: 28px; padding: 0; border: 0; border-left: 1px solid rgba(var(--c3),.22); background: none; color: var(--muted); cursor: pointer; }
+.fb-chip button:hover { color: var(--shard); }
+.fb-chip .fbi { width: 13px; height: 13px; }
+.fb-grow { flex: 1 1 auto; }
+/* The drop-downs: a filter group spans the bar; Sort and Settings hang under their own button */
+.fb-menu { position: absolute; z-index: 12; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line-hi); background: #0b1128; box-shadow: 0 26px 60px -18px rgba(0,0,0,.95); }
+.fb-menu[hidden], .fb-save[hidden] { display: none; }
+.fb-menu.wide { left: -1px; right: -1px; border-top-color: var(--green); border-radius: 0 0 12px 12px; }
+.fb-menu.pop { width: 340px; max-width: calc(100% - 16px); border-radius: 3px 14px; }
+.fb-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.fb-menu.pop .fb-body { display: grid; gap: 10px; align-content: start; padding: 12px; }
+.fb-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.fb-cols.short { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.fb-cols.roles { grid-template-columns: repeat(auto-fit, minmax(260px, 360px)); }
+.fb-col { min-width: 0; padding: 12px 10px 14px; border-right: 1px solid var(--line); }
+.fb-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 22px; padding: 0 8px; margin-bottom: 4px; }
+.fb-list { display: grid; gap: 1px; align-content: start; }
+.fb-list.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fb-col.wide .fb-list { display: block; columns: 210px; }
+.fb-opt { display: flex; align-items: center; gap: 9px; min-height: 30px; padding: 3px 8px; border-radius: 6px; font-size: 13.5px; cursor: pointer; break-inside: avoid; }
+.fb-opt:hover { background: var(--glass-hi); }
+.fb-opt input { appearance: none; -webkit-appearance: none; flex: none; display: grid; place-content: center; width: 15px; height: 15px; margin: 0; border: 1.5px solid var(--faint); border-radius: 4px; background: none; cursor: pointer; }
+.fb-opt input[type=radio] { border-radius: 50%; }
+.fb-opt input:checked { border-color: var(--green); background: var(--green); }
+.fb-opt input:checked::after { content: ""; width: 4px; height: 8px; border: solid #04140d; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.fb-opt input[type=radio]:checked::after { width: 5px; height: 5px; border: 0; border-radius: 50%; background: #04140d; transform: none; }
+.fb-opt:has(input:checked) { background: rgba(var(--c3),.09); color: #d8ffef; }
+.fb-opt:has(input:disabled) { opacity: .45; cursor: default; }
+.fb-opt input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.fb-opt .t { flex: 1; min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
+.fb-opt small { display: block; font-size: 12px; color: var(--faint); }
+.fb-opt .n, .fb-view .n { flex: none; font-size: 12px; font-weight: 400; color: var(--faint); }
+.fb-subs { padding-left: 22px; }
+.fb-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.fb-more, .fb-clear { border: 0; background: none; color: var(--green); cursor: pointer; }
+.fb-more { margin-top: 4px; padding: 4px 8px; font-size: 12.5px; }
+.fb-clear { padding: 2px 0; font: 500 12px var(--body); letter-spacing: 0; text-transform: none; }
+.fb-none, .fb-note { padding: 4px 8px; font-size: 12.5px; color: var(--faint); }
+.fb-note { max-width: 40ch; margin-top: 6px; }
+.fb-short { display: flex; align-items: center; gap: 2px; }
+.fb-view { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-width: 0; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: var(--ink); font-size: 13.5px; text-align: left; cursor: pointer; }
+.fb-view:hover { background: var(--glass-hi); }
+.fb-view[aria-pressed="true"] { background: rgba(var(--c3),.09); color: var(--green); font-weight: 600; }
+.fb-x { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--faint); cursor: pointer; }
+.fb-x:hover { background: var(--glass-hi); color: var(--shard); }
+.fb-foot { flex: none; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--panel-hi); }
+.fb-find { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1px solid var(--line-hi); border-radius: 8px; background: var(--void); color: var(--faint); }
+.fb-find:focus-within { border-color: var(--hover); }
+.fbar .fb-find input[type=search], .fbar .fb-find input[type=search]:focus { width: 180px; min-width: 0; height: 30px; padding: 0; border: 0; border-radius: 0; background: none; outline: none; }
+.fb-selects { display: flex; flex-wrap: wrap; gap: 8px; }
+.fb-adv { width: 100%; }
+.fb-set { justify-content: space-between; gap: 16px; padding: 4px; }
+.fb-set b { display: block; font-weight: 600; color: var(--ink); }
+.fb-set small { display: block; font-size: 12px; color: var(--faint); }
+.fb-set.off { opacity: .5; cursor: default; }
+.fb-save { position: absolute; z-index: 12; top: calc(100% + 6px); right: 8px; width: 360px; max-width: calc(100% - 16px); padding: 16px; border: 1px solid var(--line-hi); border-radius: 3px 14px; background: #0b1128; box-shadow: 0 26px 60px -18px rgba(0,0,0,.95); }
+.fb-save form, .fb-save label { display: grid; gap: 8px; }
+.fb-save .fb-note { margin: 0; padding: 0; }
+.fbar .fb-save input { height: 38px; padding: 0 10px; border: 1px solid var(--line-hi); border-radius: 8px; background: var(--void); color: var(--ink); }
+.fb-actions { display: flex; justify-content: flex-end; gap: 8px; }
+/* Compact: everything on one line on a wide screen, two slim ones otherwise; the chips become a count with Clear */
+.fbar.compact .fb-search { flex: 1 1 560px; padding: 6px 8px; }
+.fbar.compact :is(.fb-search .seg, .fb-box .searchbox, .fb-go, .fb-search > .fb-btn) { height: 36px; }
+.fbar.compact .fb-search > .fb-ib { width: 36px; }
+.fbar.compact .fb-go { padding: 0 12px; }
+.fbar.compact .fb-go span, .fbar.compact .fb-applied { display: none; }
+.fbar.compact .fb-cats { flex: 0 1 auto; margin-left: auto; border-top: 0; }
+.fbar.compact .fb-cat { height: 48px; padding: 0 10px; border-right: 0; }
+.fbar.compact .fb-vname { display: none; }
+.fbar.compact .fb-inl { display: block; }
+@media (max-width: 800px) { .fbar.compact .fb-box .result { display: none; } }
+@media (max-width: 1599px) {
+  .fbar.compact .fb-search { flex-basis: 100%; }
+  .fbar.compact .fb-cats { flex: 1 1 100%; margin: 0; border-top: 1px solid var(--line); }
+  .fbar.compact .fb-cat { height: 34px; padding: 0 14px; }
+}
+/* The page bar above holds what doesn't need to stay pinned */
+/* The list redraws as you filter: without this the browser "keeps your place" by jumping thousands of pixels */
+#p-list { overflow-anchor: none; }
+#p-list > .stack > div:not(.pagebar) { min-height: calc(100vh - var(--bar-h)); }
 .pagectl { display: contents; }
-.pagectl .ck-sw { order: 2; margin-left: auto; }
+.pagebar:has(.pagectl) { justify-content: flex-start; }
 .pagebar #vmnote { order: 1; font-size: 13px; }
-.pagebar .vrefresh { order: 3; }
-.tb-sort { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.tb-sort .sep { width: 1px; height: 22px; background: var(--line-hi); margin-inline: 4px; }
-.tb-facets:not(.all) .ms.extra:not(.active) { display: none; }
-.morefac { height: 32px; padding: 0 12px; border: 1px dashed var(--line-hi); border-radius: 9px; background: none; color: var(--muted); font-size: 13px; }
-.morefac:hover { color: var(--ink); border-color: var(--hover); }
+.pagebar .vrefresh { order: 3; margin-left: auto; }
 .dirbtn { gap: 7px; padding: 0 13px; color: var(--ink); font-size: 14px; font-weight: 500; cursor: pointer; }
+.fb-menu .dirbtn { justify-content: center; }
 .dirbtn svg { width: 15px; height: 15px; fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .label { font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
 .tb-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.tb-facets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .ctl { display: inline-flex; align-items: center; height: var(--h); border-radius: 10px; background: var(--glass); border: 1px solid var(--line); transition: border-color .15s ease; }
 .ctl:hover, .ctl:focus-within { border-color: var(--hover); }
 .ctl > span { padding: 0 2px 0 12px; font-size: 12.5px; color: var(--faint); white-space: nowrap; }
@@ -483,19 +553,11 @@ button.ck-lab .chv { transform: rotate(180deg); }
   .ctl select option:hover, .ctl select option:focus-visible { background: rgba(var(--c3),.14); color: var(--ink); outline: none; }
   .ctl select option:checked { color: var(--green); font-weight: 600; }
 }
-.ck-sw { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
-.ck-sw .vsplit { font-size: 13px; white-space: nowrap; }
 /* No box of its own, so the pinned toolbar stays pinned over the vault view below it too */
 #explorer { display: contents; }
 /* Vault mode uses the weapon filters and sort; kind, layout and grouping only apply to the full list */
 #explorer.vmode :is(#exset, .vm-hide, #exlist, #exmore), #expage.vmode #exlayout { display: none !important; }
-.searchbox { position: relative; flex: 1 1 280px; min-width: 0; display: flex; }
-/* The toolbar's settings button, with how many extra sort rules are on */
-.exgear { position: relative; flex: none; width: var(--h); justify-content: center; padding: 0; color: var(--muted); cursor: pointer; }
-.exgear:hover { color: var(--ink); }
-.exgear svg { width: 18px; height: 18px; fill: currentColor; }
-.exgear b { position: absolute; right: -6px; top: -6px; min-width: 18px; height: 16px; padding: 0 4px; border-radius: 999px; font: 700 10px/16px var(--body); color: #04140d; background: var(--green); }
-/* Search, sort and filter settings dialog */
+/* Dialogs: keyboard shortcuts, the perk pool, and the sort rules */
 .exdlg { --h: 40px; width: min(880px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 1px solid var(--line-hi); border-radius: 3px 18px; background: var(--ticks), var(--panel); color: var(--ink); box-shadow: var(--shadow); }
 .keysdlg { width: min(460px, calc(100vw - 32px)); }
 .keysdlg dl { display: grid; grid-template-columns: max-content 1fr; gap: 10px 18px; margin: 0 0 24px; align-items: center; font-size: 14px; }
@@ -521,25 +583,8 @@ kbd { display: inline-block; min-width: 24px; padding: 2px 7px; border-radius: 6
 .sortlv .ctl select { min-width: 190px; justify-content: space-between; }
 .lvx { background: none; border: 0; padding: 6px 8px; color: var(--faint); font-size: 15px; cursor: pointer; }
 .lvx:hover { color: var(--shard); }
-.dfac { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 12px; align-items: start; }
-.dfac fieldset { min-width: 0; margin: 0; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 3px 12px; background: var(--glass); }
-.dfac fieldset.on { border-color: rgba(var(--c3),.45); }
-.dfac legend { float: left; width: 100%; display: flex; gap: 8px; align-items: center; margin-bottom: 10px; padding: 0; font: 600 13px var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.dfac legend + * { clear: both; }
-.dfac legend .nsel { min-width: 18px; padding: 0 5px; border-radius: 999px; font: 700 11px/17px var(--body); text-align: center; color: #04140d; background: var(--green); }
-.dfac legend .linkbtn { margin-left: auto; font: 500 12.5px var(--body); letter-spacing: 0; text-transform: none; }
-.dfac .opts { display: flex; flex-wrap: wrap; gap: 6px; }
-.dfac label { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(5,9,25,.4); font-size: 13px; cursor: pointer; }
-.fmore { padding: 3px 10px; border-radius: 999px; border: 1px dashed var(--line-hi); background: none; color: var(--muted); font-size: 12.5px; cursor: pointer; }
-.fmore:hover { color: var(--ink); border-color: var(--hover); }
-.dfac label:hover { border-color: var(--hover); }
-.dfac label:has(input:checked) { border-color: var(--green); background: rgba(var(--c3),.16); }
-.dfac label:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
-.dfac input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.dfac .n { color: var(--faint); font-size: 12px; }
 .exdlg footer { position: sticky; bottom: 0; display: flex; align-items: center; gap: 14px; margin: 0 -24px; padding: 14px 24px; background: var(--panel); border-top: 1px solid var(--line); }
 .exdlg footer .btn.primary { margin-left: auto; }
-.searchbox svg { position: absolute; left: 13px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); fill: none; stroke: var(--muted); stroke-width: 2; pointer-events: none; }
 .toolbar input[type=search] { width: 100%; height: var(--h); background: var(--glass); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px 0 38px; }
 .toolbar input[type=search]:focus { border-color: var(--hover); outline: none; background: var(--glass-hi); }
 .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; flex: none; background: var(--glass-hi); }
@@ -553,10 +598,7 @@ kbd { display: inline-block; min-width: 24px; padding: 2px 7px; border-radius: 6
 .views { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .view { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 5px 12px; font-size: 13px; color: var(--muted); white-space: nowrap; flex: none; transition: color .15s ease, border-color .15s ease, background .15s ease; }
 .view:hover { color: var(--ink); border-color: var(--line-hi); }
-/* Weapon role chips above the list, role badges on cards, and the why popover */
-.rolebar .view.rsub { padding: 3px 10px; font-size: 12px; border-style: dashed; }
-.rolebar .seg { height: 30px; }
-.rolebar .seg button { padding: 0 10px; font-size: 12.5px; }
+/* Role badges on cards, and the why popover */
 .rbadges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
 .rbadge { display: inline-block; font: inherit; font-size: 11px; line-height: 1.5; padding: 0 7px; border-radius: 999px; background: rgba(var(--c3),.10); color: #c3f7e1; border: 1px solid rgba(var(--c3),.28); white-space: nowrap; cursor: help; }
 .rbadge b { font-weight: 600; margin-left: 3px; opacity: .85; }
@@ -582,20 +624,6 @@ kbd { display: inline-block; min-width: 24px; padding: 2px 7px; border-radius: 6
 .rpop h4 { margin: 0 0 4px; font: 600 14px var(--display); display: flex; justify-content: space-between; gap: 10px; }
 .rpop ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
 .rpop .small { color: var(--muted); font-size: 12px; }
-.view[aria-pressed="true"] { background: rgba(var(--c3),.10); color: #c3f7e1; border-color: rgba(var(--c3),.4); }
-details.ms { position: relative; }
-details.ms summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border: 1px solid transparent; border-radius: 9px; background: var(--glass-hi); font-size: 13.5px; color: var(--muted); cursor: pointer; white-space: nowrap; user-select: none; transition: color .15s ease, border-color .15s ease; }
-details.ms summary::-webkit-details-marker { display: none; }
-details.ms summary::after { content: ""; width: 5px; height: 5px; border-right: 1.5px solid var(--faint); border-bottom: 1.5px solid var(--faint); transform: translateY(-2px) rotate(45deg); margin-left: 2px; }
-details.ms summary:hover { color: var(--ink); }
-details.ms[open] summary, details.ms.active summary { border-color: rgba(var(--c3),.4); color: var(--ink); background: rgba(var(--c3),.08); }
-details.ms summary .n { background: var(--grad); color: #04102a; border-radius: 999px; font: 700 11px/1 var(--body); padding: 3px 6px; }
-.ms .pop { position: absolute; z-index: 8; top: calc(100% + 6px); left: 0; min-width: 230px; max-width: min(320px, 86vw); max-height: 320px; overflow: auto; padding: 6px; border-radius: 14px; background: rgba(14,20,48,.97); backdrop-filter: blur(16px); border: 1px solid var(--line-hi); box-shadow: var(--shadow); display: grid; gap: 1px; }
-.ms .pop label { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; font-size: 14px; cursor: pointer; }
-.ms .pop label:hover { background: var(--glass-hi); }
-.ms .pop label span:last-child { font-size: 12px; color: var(--faint); }
-.ms .pop input { accent-color: var(--green); }
-.ms .pop .clear { justify-self: end; background: none; border: 0; color: var(--cyan); font-size: 12px; padding: 4px 8px; }
 .result { font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
 .more { margin-top: 18px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 
@@ -699,16 +727,13 @@ details.vsec > summary .chev { width: 40px; height: 40px; }
 details.vsec > summary .chev::before { width: 11px; height: 11px; border-width: 2.5px; }
 details.vsec > summary h3 { font: 600 28px var(--display); }
 details.vsec > summary .small { margin-left: auto; text-align: right; }
-/* On/off settings (Split the vault by type, Split by character, the cockpit's Shard last and Dim filtered) as switches */
+/* On/off settings (Split the vault by type, Split by character, Shard last and Dim filtered under Settings) as switches */
 .vsplit input { appearance: none; position: relative; flex: none; width: 40px; height: 22px; margin: 0; border-radius: 999px; background: var(--glass-hi); border: 1px solid var(--line-hi); cursor: pointer; transition: background .15s ease, border-color .15s ease; }
 .vsplit input::before { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .15s ease, background .15s ease; }
 .vsplit input:checked { background: rgba(var(--c3),.3); border-color: var(--green); }
 .vsplit input:checked::before { transform: translateX(18px); background: var(--green); }
 .vsplit input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .vsplit:has(input:checked) { color: var(--ink); }
-.ck-sw .vsplit input { width: 34px; height: 20px; }
-.ck-sw .vsplit input::before { width: 14px; height: 14px; }
-.ck-sw .vsplit input:checked::before { transform: translateX(14px); }
 #shardlast:checked { background: color-mix(in srgb, var(--shard) 30%, transparent); border-color: var(--shard); }
 #shardlast:checked::before { background: var(--shard); }
 details.vchar { margin-bottom: 14px; }
@@ -1626,8 +1651,6 @@ body.vr-booting > .topbar, body.vr-booting > main, body.vr-booting > footer { di
   nav.tabs button { height: 76px; }
 }
 @media (max-width: 960px) {
-  /* The cockpit's search gets its own line before it gets cramped */
-  .ck-top .searchbox { order: -1; flex-basis: 100%; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .armor-best { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .row .perkline { display: none; }
@@ -1648,14 +1671,33 @@ body.vr-booting > .topbar, body.vr-booting > main, body.vr-booting > footer { di
   .gsearch kbd { display: none; }
   nav.tabs { margin-inline: calc(-1 * var(--pad)); padding-inline: clamp(8px, 3vw, 40px); }
   nav.tabs button { height: 50px; padding-inline: 12px; font-size: 15px; }
-  /* Phone cockpit: not pinned (it would cover too much), search on its own full line */
-  .toolbar { position: relative; top: auto; padding-inline: 12px; }
-  .ck-top .searchbox { order: -1; flex-basis: 100%; }
-  .ck-top .exgear { margin-left: auto; }
-  .ck-filt .rolebar { flex-basis: 100%; justify-content: flex-start; }
-  .sb-acts .result { margin-right: 2px; }
-  .ck-top .ctl > span { display: none; }
+  /* Phone: the bar is not pinned (it would cover too much), the search takes its own line, and the filter buttons wrap */
+  .toolbar { position: relative; top: auto; }
+  .fb-search, .fbar.compact .fb-search { flex-wrap: wrap; padding: 8px; }
+  .fb-box { order: -1; flex-basis: 100%; }
+  .fb-go span, .fb-box .result { display: none; }
+  .fb-go { padding: 0 14px; }
+  .fb-search > .fb-sortbtn { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+  .fb-sortbtn .fbi:first-child { display: none; }
+  #fbsortlab { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .fb-search .seg button { padding-inline: 9px; }
+  .fb-cat, .fbar.compact .fb-cat { flex: 1 0 auto; justify-content: center; height: 40px; padding: 0 8px; border-bottom: 1px solid var(--line); }
+  .fb-end { padding-block: 2px; }
+  .fb-vname { max-width: 96px; }
+  .fb-cols, .fb-cols.roles, .fb-cols.short { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fb-cols.roles, .fb-cols.short { grid-template-columns: minmax(0, 1fr); }
+  .fb-col.wide { grid-column: 1 / -1; }
+  .fb-foot { gap: 6px; padding: 8px; }
+  .fb-foot .result, .fb-foot .fb-grow, .fb-foot [data-close] span { display: none; }
+  .fb-find { flex: 1 1 100%; }
+  .fbar .fb-find input[type=search] { width: 100%; }
+  .fb-foot .fb-btn { flex: 1 0 auto; padding: 0 9px; }
+  .fb-foot [data-close] { flex: 0 0 var(--h); }
   .seg.icons button span { display: none; }
+}
+@media (max-width: 380px) {
+  .fb-search .seg button { padding-inline: 6px; font-size: 13px; }
+  .fb-sortbtn .chv { display: none; }
 }
 @media (max-width: 560px) {
   .cards-big .tc-art { aspect-ratio: 16 / 7; }
@@ -2633,11 +2675,10 @@ function vrMain() {
     setListMode("list");
     show("list", true);
   }
-  // Views saved from the cockpit's search box ("u0", "u1", ...), per kind, in this browser.
+  // Shortcuts saved from the filter bar ("u0", "u1", ...), per kind, in this browser.
   const myViews = (set) => { try { return JSON.parse(store.get(`vr-myviews-${set}`) || "[]"); } catch { return []; } };
   const viewName = (set, id) => (id.startsWith("u") ? myViews(set)[id.slice(1)]?.n : SETS[set].views[id]?.[0]) || "";
-  let viewsOpen = store.get("vr-viewsopen") !== "off", tbMini = store.get("vr-tbmini") === "on";
-  const CHEV_SVG = '<svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+  let tbMini = store.get("vr-tbmini") === "on"; // the compact bar
   function applyView(set, id, draw = true) {
     const v = id.startsWith("u") ? myViews(set)[id.slice(1)]?.st : SETS[set].views[id]?.[1]; if (!v) return;
     Object.assign(ex[set], blank(), JSON.parse(JSON.stringify(v)), { view: id });
@@ -2911,14 +2952,17 @@ function vrMain() {
      the details panel; the rest open in the Builds tab. */
   const GS_MAX = 8;
   const gsMark = (t, q) => { const s = String(t), i = s.toLowerCase().indexOf(q); return i < 0 ? esc(s) : esc(s.slice(0, i)) + "<mark>" + esc(s.slice(i, i + q.length)) + "</mark>" + esc(s.slice(i + q.length)); };
-  function gsToggle(on = $("#gsdrop").hidden) {
-    $("#gsdrop").hidden = !on;
-    $("#gsbtn").setAttribute("aria-expanded", String(on));
-    if (on) { $("#gq").focus(); gsRun(); }
+  // On the Vault tab that is the filter bar's box, everywhere else the one in the app bar.
+  const gsEls = () => (shownTab === "list" && $("#exq") ? { q: $("#exq"), btn: $("#exgsbtn"), drop: $("#exgsdrop") } : { q: $("#gq"), btn: $("#gsbtn"), drop: $("#gsdrop") });
+  function gsToggle(on = gsEls().drop.hidden) {
+    const { q, btn, drop } = gsEls();
+    drop.hidden = !on;
+    btn.setAttribute("aria-expanded", String(on));
+    if (on) { q.focus(); gsRun(); }
   }
   let gsSeq = 0;
   async function gsRun() {
-    const q = $("#gq").value.trim().toLowerCase(), drop = $("#gsdrop"), seq = ++gsSeq;
+    const { q: box, drop } = gsEls(), q = box.value.trim().toLowerCase(), seq = ++gsSeq;
     if (!q) { drop.innerHTML = '<div class="gsnone">Type a name or some text, like “scorch”, to search weapons, armor, perks, abilities, aspects, fragments and mods.</div>'; return; }
     const groups = [];
     const has = (txt) => String(txt ?? "").toLowerCase().includes(q);
@@ -2945,21 +2989,26 @@ function vrMain() {
       const shown = g.all.slice(0, g.cap || GS_MAX);
       return `<h3>${g.title} <span>${g.all.length}</span></h3>` + shown.map((x) => `<button type="button" class="gsrow" role="option" ${x.attr}>${x.ico}<span style="min-width:0"><b>${gsMark(x.name, q)}</b><small>${gsMark(x.snip, q)}</small></span></button>`).join("")
         + (g.more && g.all.length > shown.length ? `<button type="button" class="gsrow" data-more="${g.more}"><span class="small muted" style="padding-left:46px">Show all ${g.all.length} in the Vault tab</span></button>` : "");
-    }).join("") : `<div class="gsnone">Nothing matches “${esc($("#gq").value.trim())}”.</div>`;
+    }).join("") : `<div class="gsnone">Nothing matches “${esc(box.value.trim())}”.</div>`;
   }
   $("#gsbtn").onclick = () => gsToggle();
-  $("#gsdrop").onclick = (e) => {
+  function gsPick(e) {
     const t = e.target.closest("[data-w], [data-a], [data-plug], [data-more]");
     if (!t) return;
+    const text = gsEls().q.value;
     gsToggle(false);
-    if (t.dataset.more) { ex.set = t.dataset.more; Object.assign(ex[ex.set], blank(), { q: $("#gq").value }); if (rendered.list) drawExplorer(true); setListMode("list"); show("list", false); return; }
+    if (t.dataset.more) { ex.set = t.dataset.more; Object.assign(ex[ex.set], blank(), { q: text }); if (rendered.list) drawExplorer(true); setListMode("list"); show("list", false); return; }
     if (t.dataset.plug) { show("builds"); window.VR_BUILDS.focus(Number(t.dataset.plug)); return; }
     t.dataset.w ? openWeapon(t.dataset.w) : openArmor(t.dataset.a);
-  };
-  document.addEventListener("pointerdown", (e) => { if (!$("#gsdrop").hidden && !e.target.closest(".gsearch")) gsToggle(false); });
+  }
+  $("#gsdrop").onclick = gsPick;
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".gsearch, [data-gs]")) return;
+    for (const [drop, btn] of [["#gsdrop", "#gsbtn"], ["#exgsdrop", "#exgsbtn"]]) if ($(drop) && !$(drop).hidden) { $(drop).hidden = true; $(btn).setAttribute("aria-expanded", "false"); }
+  });
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-    if (e.key === "/") { e.preventDefault(); $("#gq").focus(); }
+    if (e.key === "/") { e.preventDefault(); gsEls().q.focus(); }
     if (e.key === "?") { e.preventDefault(); keysDlg(); }
   });
   /** "?" lists the keyboard shortcuts. */
@@ -3015,13 +3064,6 @@ function vrMain() {
     // Picking a role orders by it; clearing the last one goes back to the vault score.
     if (st.roles.length && st.sort === "score") st.sort = "role"; else if (!st.roles.length && st.sort === "role") st.sort = "score";
   }
-  function drawRoles() {
-    const el = $("#exroles"); if (!el) return;
-    const st = ex.w; el.hidden = ex.set !== "w"; if (el.hidden) return;
-    const picked = pickedTops(st), chip = (id, label, cls = "") => `<button class="view${cls}" data-r="${id}" aria-pressed="${st.roles.includes(id)}">${esc(label)}</button>`;
-    el.innerHTML = `<span class="ck-lab">Role</span>${ROLE_TOP.map((t) => chip(t.id, t.label)).join("")}${picked.length > 1 ? `<div class="seg" role="group" aria-label="Match">${[["any", "Any"], ["all", "All"]].map(([k, l]) => `<button type="button" data-rm="${k}" aria-pressed="${st.rmatch === k}" title="${k === "any" ? "Weapons with at least one picked role" : "Weapons with every picked role"}">${l}</button>`).join("")}</div>` : ""}
-      ${picked.filter((t) => t.subs).map((t) => `<span class="rsubs"><span class="label">${esc(t.label)}</span>${t.subs.map(([id, l]) => chip(id, l, " rsub")).join("")}</span>`).join("")}`;
-  }
   /** Every role a weapon holds, best first, with its score and what earned it (the details panel). */
   const roleList = (w) => {
     const held = Object.entries(w.ro || {}).filter(([, v]) => v >= RTH).sort((a, b) => b[1] - a[1]);
@@ -3051,121 +3093,279 @@ function vrMain() {
   }, true);
   addEventListener("scroll", closeRolePop, { passive: true });
 
-  // Pinned under the header, the cockpit covers the gaps above and below it so the vault doesn't show through.
+  // Pinned under the header, the bar covers the gaps above and below it so the vault doesn't show through.
   const pinBar = () => { const t = $("#extoolbar"); if (t) t.classList.toggle("pinned", scrollY > 0 && getComputedStyle(t).position === "sticky" && t.getBoundingClientRect().top <= parseFloat(getComputedStyle(t).top) + 0.5); };
   addEventListener("scroll", pinBar, { passive: true });
   const tbObserver = new ResizeObserver(([e]) => document.documentElement.style.setProperty("--tbh", `${Math.round(e.target.offsetHeight)}px`));
+
+  /* ---------- The filter bar: search on top, then one drop-down per group of filters, Roles and Shortcuts ---------- */
+  // Which filters sit under which button, per kind. A filter not named here joins the last group, so none can go missing.
+  const FB_MENUS = {
+    w: [["weapon", "Weapon", ["t", "e", "am", "s", "f", "r"]], ["rating", "Rating", ["v", "tier", "c"]], ["perks", "Perks", ["pk"]], ["roles", "Roles"], ["mine", "My stuff", ["et", "dt", "dl", "loc", "x"]]],
+    a: [["armor", "Armor", ["cls", "s", "r", "gt", "arch", "p"]], ["sets", "Sets & rating", ["set", "stier", "v"]], ["mine", "My stuff", ["et", "dt", "dl", "loc", "x"]]],
+  };
+  const fbMenus = (set) => {
+    const have = SETS[set].facets.map((f) => f[0]), named = new Set(FB_MENUS[set].flatMap((m) => m[2] || []));
+    const menus = FB_MENUS[set].map(([id, label, keys]) => ({ id, label, keys: keys?.filter((k) => have.includes(k)) }));
+    menus.at(-1).keys.push(...have.filter((k) => !named.has(k)));
+    return menus;
+  };
+  // The Settings drop-down, one row each. To add a setting: add a row here and handle its id in the "change" listener below.
+  const FB_SETTINGS = [
+    { id: "shardlast", label: "Shard last", hint: "Sort what the verdict says to shard to the end of each group, on red", on: () => shardLast },
+    { id: "vdim", label: "Dim filtered", hint: "Keep filtered-out weapons in place, dimmed, instead of hiding them", on: () => vdim, vaultOnly: true },
+  ];
+  // Shortcuts that are about clearing out; the other built-in ones are about finding things.
+  const FB_CLEANUP = new Set(["delete", "worst", "dupes", "locked-shard", "dim-conflict", "dim-junk"]);
+  const fbSvg = (d, cls = "") => `<svg class="fbi${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const FB_ICON = {
+    search: "M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M20 20l-4-4",
+    down: "M6 9l6 6 6-6",
+    x: "M6 6l12 12M18 6L6 18",
+    sort: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5a2 2 0 1 0 0 4a2 2 0 0 0 0-4M10 15a2 2 0 1 0 0 4a2 2 0 0 0 0-4",
+    star: "M12 3l2.7 5.6 6.1.8-4.5 4.2 1.2 6L12 16.7 6.5 19.6l1.2-6-4.5-4.2 6.1-.8z",
+    fold: "M7 11l5-5 5 5M7 18l5-5 5 5",
+    unfold: "M7 6l5 5 5-5M7 13l5 5 5-5",
+    plus: "M12 5v14M5 12h14",
+  };
+  // Which drop-down is open ("" for none). A click pins it; one opened by hovering closes when the pointer leaves the bar.
+  let fbOpen = "", fbPinned = false, fbFind = "", fbHoverT = 0, fbLeaveT = 0;
+  const fbOrder = { e: ELEMENT_ORDER, am: ["Primary", "Special", "Heavy"], r: RARITY_ORDER, v: ["Keep", "Review", "Shard"] };
+  const fbSlotOrder = { w: ["Kinetic", "Energy", "Power"], a: ["Helmet", "Arms", "Chest", "Legs", "Class Item"] };
+  /** The dot in front of an element, verdict, rarity or tier. */
+  const fbDot = (k, v) => {
+    const c = k === "e" ? `--${v}` : k === "v" ? `--${v.toLowerCase()}` : k === "r" ? { Exotic: "--exotic", Legendary: "--A", Rare: "--B" }[v] : k === "tier" || k === "stier" ? `--${/^[SABCD]/.test(v) ? v[0] : "U"}` : null;
+    return c ? `<i class="fb-dot" style="background:var(${esc(c)})"></i>` : "";
+  };
+  /** One filter's values that still match something (or are picked), with how many items each would show. */
+  function facetVals(k) {
+    const cfg = SETS[ex.set], st = ex[ex.set];
+    const f = cfg.facets.find((x) => x[0] === k)[2];
+    const counts = new Map();
+    for (const x of cfg.items) if (ex.pass(x, k)) for (const v of [].concat(f(x) ?? [])) if (v !== null && v !== "") counts.set(String(v), (counts.get(String(v)) || 0) + 1);
+    const sel = new Set(st.f[k] || []);
+    const order = k === "tier" ? [...TIERS.map(tierLabel), "Not on sheet"] : k === "s" ? fbSlotOrder[ex.set] : fbOrder[k];
+    const vals = uniqSorted(cfg.items, f).map(String);
+    if (order) vals.sort((a, b) => ordOf(order, a) - ordOf(order, b));
+    else if (["pk", "f", "set", "arch"].includes(k)) vals.sort((a, b) => (counts.get(b) || 0) - (counts.get(a) || 0) || a.localeCompare(b));
+    return { vals: vals.filter((v) => sel.has(v) || counts.get(v)), counts, sel };
+  }
+  // Filters with many values (frames, perks, loadouts) show the first few, plus anything picked, until "more" is pressed.
+  const facMore = new Set();
+  const fbCheck = (attr, value, on, label, n, dot = "") => `<label class="fb-opt"><input type="checkbox" ${attr} value="${esc(value)}"${on ? " checked" : ""}>${dot}<span class="t">${esc(label)}</span><span class="n num">${n}</span></label>`;
+  const fbColumn = (title, body, clear = "", cls = "") => `<div class="fb-col${cls}"><div class="fb-h"><span>${esc(title)}</span>${clear}</div>${body}</div>`;
+  function fbFacetCol(k) {
+    const label = SETS[ex.set].facets.find((f) => f[0] === k)[1], { vals, counts, sel } = facetVals(k), q = fbFind.trim().toLowerCase();
+    const limit = { pk: 60, f: 10, dl: 10, set: 12 }[k] ?? 30, matches = q && !label.toLowerCase().includes(q) ? vals.filter((v) => v.toLowerCase().includes(q)) : vals;
+    const all = facMore.has(k) || matches.length <= limit + 2;
+    const shown = all ? matches : matches.filter((v, i) => i < limit || sel.has(v));
+    if (q && !matches.length) return "";
+    const rows = shown.map((v) => fbCheck(`data-fk="${esc(k)}"`, v, sel.has(v), v, counts.get(v) || 0, fbDot(k, v))).join("") || '<p class="fb-none">Nothing left with these filters</p>';
+    const more = matches.length > limit + 2 ? `<button type="button" class="fb-more" data-fmore="${esc(k)}">${all ? "Show fewer" : `+ ${matches.length - shown.length} more`}</button>` : "";
+    return fbColumn(label, `<div class="fb-list">${rows}</div>${more}`, sel.size ? `<button type="button" class="fb-clear" data-fclear="${esc(k)}">Clear</button>` : "", k === "pk" ? " wide" : "");
+  }
+  function fbRoleCols() {
+    const st = ex.w, q = fbFind.trim().toLowerCase();
+    const pool = DATA.weapons.filter((w) => ex.pass(w, "roles"));
+    const picked = pickedTops(st);
+    const rows = ROLE_TOP.filter((t) => !q || t.label.toLowerCase().includes(q)).map((t) => {
+      const test = topTest(t, st.roles.filter((r) => r !== t.id));
+      const subs = st.roles.includes(t.id) && t.subs ? `<div class="fb-subs">${t.subs.map(([id, l]) => fbCheck(`data-role="${esc(id)}"`, id, st.roles.includes(id), l, pool.filter((w) => (id.startsWith("ch:") ? [].concat(w.ch || []).includes(id.slice(3)) : holds(w, id))).length)).join("")}</div>` : "";
+      return fbCheck(`data-role="${esc(t.id)}"`, t.id, st.roles.includes(t.id), t.label, pool.filter(test).length) + subs;
+    }).join("") || '<p class="fb-none">No role matches</p>';
+    const match = [["any", "Any picked role", "Weapons with at least one of them"], ["all", "Every picked role", "Weapons with all of them"]].map(([k, l, h]) => `<label class="fb-opt two"><input type="radio" name="fbmatch" data-rm="${k}" value="${k}"${st.rmatch === k ? " checked" : ""}${picked.length > 1 ? "" : " disabled"}><span class="t">${l}<small>${h}</small></span></label>`).join("");
+    return fbColumn("Role", `<div class="fb-list">${rows}</div><p class="fb-note">A role counts when a weapon scores ${RTH} or more for it. Picking one sorts by that score.</p>`, st.roles.length ? '<button type="button" class="fb-clear" data-rclear>Clear</button>' : "")
+      + fbColumn("Show weapons with", `<div class="fb-list">${match}</div>${picked.length > 1 ? "" : '<p class="fb-note">Pick two roles to choose.</p>'}`);
+  }
+  /** How many items a saved or built-in shortcut would show. */
+  function viewCount(set, v) {
+    const cfg = SETS[set], st = { ...blank(), ...JSON.parse(JSON.stringify(v)) };
+    const facetFn = Object.fromEntries(cfg.facets.map(([k, , f]) => [k, f]));
+    const qf = st.q.trim() ? compileQuery(st.q, set) : null, rolePass = set === "w" ? roleFilter(st) : null;
+    const list = cfg.items.filter((x) => (!qf || qf(x)) && (!rolePass || rolePass(x)) && Object.entries(st.f).every(([k, vals]) => !vals.length || !facetFn[k] || [].concat(facetFn[k](x) ?? []).some((y) => vals.includes(String(y)))));
+    if (!st.top || !st.group) return st.top ? Math.min(Number(st.top), list.length) : list.length;
+    const keys = [st.group, st.group2].filter((g, i, a) => g && a.indexOf(g) === i).map((g) => cfg.grouper(g));
+    return [...groupBy(list, (x) => keys.map((f) => String(f(x))).join("\u0000")).values()].reduce((n, g) => n + Math.min(Number(st.top), g.length), 0);
+  }
+  function fbShortcutCols() {
+    const cfg = SETS[ex.set], st = ex[ex.set], q = fbFind.trim().toLowerCase();
+    const item = (id, name, state, del = "") => (q && !name.toLowerCase().includes(q) ? "" : `<div class="fb-short"><button type="button" class="fb-view" data-v="${esc(id)}" aria-pressed="${st.view === id}"><span class="t">${esc(name)}</span><span class="n num">${viewCount(ex.set, state)}</span></button>${del}</div>`);
+    const mine = myViews(ex.set).map((v, i) => item("u" + i, v.n, v.st, `<button type="button" class="fb-x" data-del="${i}" aria-label="Delete the shortcut ${esc(v.n)}" title="Delete this shortcut">${fbSvg(FB_ICON.x)}</button>`)).join("");
+    const built = (cleanup) => Object.entries(cfg.views).filter(([k]) => FB_CLEANUP.has(k) === cleanup).map(([k, [l, v]]) => item(k, l, v)).join("") || '<p class="fb-none">Nothing matches</p>';
+    return fbColumn("Yours", `<div class="fb-list">${mine || (q ? '<p class="fb-none">Nothing matches</p>' : '<p class="fb-note">Pick some filters, then press Save as shortcut.</p>')}</div>`)
+      + fbColumn("Find", `<div class="fb-list">${built(false)}</div>`) + fbColumn("Clean up", `<div class="fb-list">${built(true)}</div>`);
+  }
+  const fbIsWide = (id) => id !== "sort" && id !== "settings";
+  function fbSortBody() {
+    const cfg = SETS[ex.set], st = ex[ex.set], full = !(listMode === "vault" && ex.set === "w");
+    const opt = (o, sel) => Object.entries(o).map(([k, l]) => `<option value="${esc(k)}"${k === sel ? " selected" : ""}>${esc(Array.isArray(l) ? l[0] : l)}</option>`).join("");
+    const radios = Object.entries(cfg.sorts).filter(([k]) => k !== "role" || st.roles.length).map(([k, [l]]) => `<label class="fb-opt"><input type="radio" name="fbsort" value="${esc(k)}"${st.sort === k ? " checked" : ""}><span class="t">${esc(l)}</span></label>`).join("");
+    const pick = (id, label, o, sel) => `<label class="ctl"><span>${label}</span><select id="${id}">${opt(o, sel)}</select></label>`;
+    return `<div class="fb-h"><span>Sort by</span></div><div class="fb-list two">${radios}</div>
+      <button class="ctl dirbtn" id="exdir" type="button" title="Flip the order">${dirHtml(st.dir)}</button>
+      ${full ? `<div class="fb-h"><span>Group and show</span></div><div class="fb-selects">${pick("exgroup", "Group", cfg.groups, st.group)}${st.group ? pick("exgroup2", "then", cfg.groups, st.group2) : ""}${pick("extop", "Show", { "": "All", 1: "Best 1", 3: "Best 3", 5: "Best 5" }, st.top)}</div>` : ""}
+      <button type="button" class="fb-btn fb-adv" data-adv>${fbSvg(FB_ICON.sort)}Advanced sort${st.then.length ? `<span class="fb-n">+${st.then.length}</span>` : ""}</button>`;
+  }
+  function fbSettingsBody() {
+    const vault = listMode === "vault" && ex.set === "w";
+    return `<div class="fb-h"><span>Settings</span></div>${FB_SETTINGS.map((s) => {
+      const off = s.vaultOnly && !vault;
+      return `<label class="vsplit fb-set${off ? " off" : ""}"><span><b>${esc(s.label)}</b><small>${esc(s.hint)}${off ? " (Vault view only)" : ""}</small></span><input type="checkbox" role="switch" id="${s.id}"${s.on() ? " checked" : ""}${off ? " disabled" : ""}></label>`;
+    }).join("")}`;
+  }
+  /** Fills the open drop-down again after a change, keeping its scroll position, height and focus. */
+  function fbDraw() {
+    const menu = $("#fbmenu"); if (!menu || !fbOpen) return;
+    const f = document.activeElement, fsel = f && menu.contains(f) && f.id !== "fbq" ? [...f.attributes].filter((a) => a.name === "id" || a.name === "value" || a.name.startsWith("data-")).map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join("") : "";
+    const body = $(".fb-body", menu), top = body.scrollTop;
+    // A list that gets shorter must not pull the drop-down out from under the pointer.
+    body.style.minHeight = body.children.length ? `${body.offsetHeight}px` : "";
+    if (fbOpen === "sort") body.innerHTML = fbSortBody();
+    else if (fbOpen === "settings") body.innerHTML = fbSettingsBody();
+    else {
+      const m = fbMenus(ex.set).find((x) => x.id === fbOpen);
+      body.innerHTML = `<div class="fb-cols${fbOpen === "shortcuts" ? " short" : fbOpen === "roles" ? " roles" : ""}">${(fbOpen === "shortcuts" ? fbShortcutCols() : fbOpen === "roles" ? fbRoleCols() : m.keys.map(fbFacetCol).join("")) || '<p class="fb-none">Nothing matches that.</p>'}</div>`;
+      $("#fbcount", menu).textContent = $("#excount").textContent;
+      const save = $("[data-save]", menu); if (save) save.disabled = !fbCanSave();
+    }
+    body.scrollTop = top;
+    if (fsel) $(fsel, menu)?.focus({ preventScroll: true });
+  }
+  const fbCanSave = () => { const st = ex[ex.set]; return !st.view && !!(st.q.trim() || Object.keys(st.f).length || (ex.set === "w" && st.roles.length)); };
+  /** Opens a drop-down under its button. */
+  function fbShow(id) {
+    const menu = $("#fbmenu"), bar = $("#extoolbar"), btn = $(`#extoolbar [data-menu="${id}"]`); if (!menu || !btn) return;
+    fbSaveClose();
+    if (fbOpen !== id) {
+      fbOpen = id; fbFind = "";
+      const wide = fbIsWide(id), label = btn.dataset.label;
+      menu.className = `fb-menu ${wide ? "wide" : "pop"}`;
+      menu.setAttribute("aria-label", label);
+      menu.innerHTML = `<div class="fb-body"></div>${wide ? `<div class="fb-foot">
+        <label class="fb-find">${fbSvg(FB_ICON.search)}<input type="search" id="fbq" placeholder="Find in ${esc(label.toLowerCase())}" aria-label="Find in ${esc(label.toLowerCase())}"></label>
+        <span class="result num" id="fbcount"></span><span class="fb-grow"></span>
+        <button type="button" class="fb-btn ghost" data-adv>${fbSvg(FB_ICON.sort)}Advanced sort</button>
+        <button type="button" class="fb-btn" data-save>${fbSvg(FB_ICON.plus)}Save as shortcut</button>
+        <button type="button" class="fb-btn ghost" data-close aria-label="Close">${fbSvg(FB_ICON.x)}<span>Close</span></button></div>` : ""}`;
+      menu.hidden = false;
+      $$("#extoolbar [data-menu]").forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.menu === id)));
+      fbDraw();
+    }
+    fbPlace(bar, btn, menu);
+  }
+  function fbPlace(bar, btn, menu) {
+    const b = bar.getBoundingClientRect(), r = btn.getBoundingClientRect(), wide = fbIsWide(fbOpen);
+    const top = r.bottom - b.top + (wide ? 0 : 6);
+    menu.style.top = `${top}px`;
+    menu.style.right = wide ? "" : `${Math.max(0, Math.min(b.right - r.right, b.width - menu.offsetWidth))}px`;
+    menu.style.maxHeight = `${Math.max(260, innerHeight - (b.top + top) - 12)}px`;
+  }
+  function fbClose(focus) {
+    clearTimeout(fbHoverT); clearTimeout(fbLeaveT);
+    fbSaveClose();
+    if (!fbOpen) return;
+    const btn = $(`#extoolbar [data-menu="${fbOpen}"]`);
+    fbOpen = ""; fbPinned = false;
+    const menu = $("#fbmenu"); if (menu) { menu.hidden = true; menu.innerHTML = ""; }
+    $$("#extoolbar [data-menu]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+    if (focus) btn?.focus();
+  }
+  // Save as shortcut: a small form under the bar, with what it will remember listed, instead of a browser prompt.
+  function fbSaveOpen() {
+    const st = ex[ex.set], box = $("#fbsave");
+    fbClose();
+    const names = fbChips().map((c) => c.value);
+    box.innerHTML = `<form id="fbsaveform"><label><span class="fb-cap">Name this shortcut</span><input id="fbname" maxlength="60" autocomplete="off" value="${esc(names.join(", ").slice(0, 60) || "My shortcut")}"></label>
+      <p class="fb-note">Saves the search, filters, roles, sort and grouping you have now. It is kept in this browser, under Shortcuts.</p>
+      <div class="fb-actions"><button type="button" class="fb-btn ghost" data-cancel>Cancel</button><button class="fb-btn primary">Save shortcut</button></div></form>`;
+    box.hidden = false;
+    $("#fbname").select();
+    $("[data-cancel]", box).onclick = () => fbSaveClose();
+    $("#fbsaveform").onsubmit = (e) => {
+      e.preventDefault();
+      const n = $("#fbname").value.trim(); if (!n) return $("#fbname").focus();
+      const list = myViews(ex.set), keep = ["q", "f", "sort", "dir", "then", "group", "group2", "top", "roles", "rmatch"];
+      list.push({ n, st: JSON.parse(JSON.stringify(Object.fromEntries(keep.map((k) => [k, st[k]])))) });
+      store.set(`vr-myviews-${ex.set}`, JSON.stringify(list));
+      st.view = `u${list.length - 1}`; drawExplorer(true);
+    };
+  }
+  function fbSaveClose() { const box = $("#fbsave"); if (box && !box.hidden) { box.hidden = true; box.innerHTML = ""; } }
+  /** Everything narrowing the list right now, one chip each, with what removes it. */
+  function fbChips() {
+    const cfg = SETS[ex.set], st = ex[ex.set], out = [];
+    if (st.q.trim()) out.push({ key: "Search", value: st.q.trim(), drop: () => { st.q = ""; $("#exq").value = ""; } });
+    for (const [k, vals] of Object.entries(st.f)) for (const v of vals) out.push({ key: cfg.facets.find((f) => f[0] === k)?.[1] || k, value: v, drop: () => { const left = (st.f[k] || []).filter((x) => x !== v); if (left.length) st.f[k] = left; else delete st.f[k]; } });
+    if (ex.set === "w") for (const id of st.roles) out.push({ key: "Role", value: ROLE_TOP.flatMap((t) => [[t.id, t.label], ...(t.subs || [])]).find((r) => r[0] === id)?.[1] || id, drop: () => toggleRole(st, id) });
+    if (!(listMode === "vault" && ex.set === "w")) {
+      if (st.group) out.push({ key: "Grouped by", value: [st.group, st.group2].filter(Boolean).map((g) => cfg.groups[g] || g).join(", then "), drop: () => { st.group = st.group2 = ""; } });
+      if (st.top) out.push({ key: "Show", value: `Best ${st.top}`, drop: () => { st.top = ""; } });
+    }
+    return out;
+  }
+  /** The parts of the bar that follow the list: the sort button, the counts on the buttons, the chips and the open drop-down. */
+  function fbSync() {
+    const bar = $("#extoolbar"); if (!bar) return;
+    const cfg = SETS[ex.set], st = ex[ex.set], chips = fbChips();
+    $("#fbsortlab").textContent = (cfg.sorts[st.sort] || cfg.sorts.score)[0];
+    $("#fbdir").textContent = st.dir === "desc" ? "↓" : "↑";
+    $("#fbrules").textContent = st.then.length ? `+${st.then.length}` : "";
+    for (const m of fbMenus(ex.set)) $(`[data-menu="${m.id}"] .fb-n`, bar).textContent = (m.id === "roles" ? st.roles.length : m.keys.reduce((n, k) => n + (st.f[k]?.length || 0), 0)) || "";
+    const name = viewName(ex.set, st.view);
+    $("#fbview").textContent = name ? `: ${name}` : "";
+    $(`[data-menu="shortcuts"]`, bar).classList.toggle("active", !!name);
+    const applied = $("#fbapplied");
+    applied.hidden = !chips.length;
+    applied.innerHTML = chips.length ? `<span class="fb-cap">Filters</span>${chips.map((c, i) => `<span class="fb-chip"><span class="k">${esc(c.key)}</span><span class="v">${esc(c.value)}</span><button type="button" data-chip="${i}" aria-label="Remove ${esc(c.key)}: ${esc(c.value)}" title="Remove">${fbSvg(FB_ICON.x)}</button></span>`).join("")}<span class="fb-grow"></span><button type="button" class="fb-btn ghost" id="exreset" title="Clear search, filters, roles, sort and grouping">Clear all</button>${fbCanSave() ? `<button type="button" class="fb-btn" id="exsave">${fbSvg(FB_ICON.plus)}Save as shortcut</button>` : ""}` : "";
+    $("#fbinl").innerHTML = chips.length ? `<button type="button" class="fb-btn ghost" id="fbinlclear" title="${esc(chips.map((c) => `${c.key}: ${c.value}`).join("\n"))}">${chips.length} on · Clear</button>` : "";
+    fbDraw();
+  }
+
   function drawExplorer(full) {
     const cfg = SETS[ex.set], st = ex[ex.set];
     if (full) {
-      const opt = (o, sel) => Object.entries(o).map(([k, l]) => `<option value="${esc(k)}"${k === sel ? " selected" : ""}>${esc(Array.isArray(l) ? l[0] : l)}</option>`).join("");
-      // The cockpit: search (with Save view and Reset), sort and settings on top; then Views (folds), Filter and Role,
-      // and the count, Vault / Full list and the switches. The bottom-right button folds it all to the top line.
-      const MAIN_FACETS = 6;
-      const extra = cfg.facets.length - MAIN_FACETS;
-      const mine = myViews(ex.set);
-      // Above the cockpit, scrolling with the page: Vault / Full list, layout, and the two switches.
+      // Above the bar, scrolling with the page: Vault / Full list and the layout.
       $("#expage").innerHTML = `
         <div class="seg" role="group" aria-label="View" id="listmode">${[["vault", "Vault"], ["list", "Full list"]].map(([k, l]) => `<button data-m="${k}" aria-pressed="${k === listMode}">${l}</button>`).join("")}</div>
         <div class="seg icons" role="group" aria-label="Layout" id="exlayout">
           <button data-l="rows" aria-pressed="${layout === "rows"}" title="Rows: one wide line per item, with perks" aria-label="Rows"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/></svg><span>Rows</span></button>
           <button data-l="tiles" aria-pressed="${layout === "tiles"}" title="Tiles: a compact grid of icons, like an inventory" aria-label="Tiles"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="8" rx="1.2"/><rect x="9.5" y="3" width="5" height="8" rx="1.2"/><rect x="16" y="3" width="5" height="8" rx="1.2"/><rect x="3" y="13" width="5" height="8" rx="1.2"/><rect x="9.5" y="13" width="5" height="8" rx="1.2"/><rect x="16" y="13" width="5" height="8" rx="1.2"/></svg><span>Tiles</span></button>
-        </div>
-        <div class="ck-sw"><label class="vsplit" title="Sort what the verdict says to shard to the end of each group, on a red background"><input type="checkbox" role="switch" id="shardlast"${shardLast ? " checked" : ""}> Shard last</label><label class="vsplit vm-only" title="Keep filtered-out weapons in place, dimmed, instead of hiding them"><input type="checkbox" role="switch" id="vdim"${vdim ? " checked" : ""}> Dim filtered</label></div>`;
+        </div>`;
+      fbClose();
+      const cat = (id, label, inner) => `<button type="button" class="fb-cat" data-menu="${id}" data-label="${esc(label)}" aria-expanded="false" aria-controls="fbmenu">${inner}${fbSvg(FB_ICON.down, "chv")}</button>`;
       $("#explorer").innerHTML = `
-        <div class="toolbar${tbMini ? " folded" : ""}" id="extoolbar">
-          <div class="ck-row ck-top">
+        <div class="toolbar fbar${tbMini ? " compact" : ""}" id="extoolbar">
+          <div class="fb-search">
             <div class="seg" role="group" aria-label="Item kind" id="exset">${Object.entries(SETS).map(([k, c]) => `<button data-s="${k}" aria-pressed="${k === ex.set}">${c.label}</button>`).join("")}</div>
-            <label class="searchbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="exq" placeholder="${ex.set === "w" ? "Search name, type, perk or masterwork, or is:exotic perk:..." : "Search name, set or archetype"}" aria-label="Search" value="${esc(st.q)}"><span class="sb-acts"><span class="result num" id="excount" aria-live="polite"></span><button type="button" class="sbbtn" id="exsave" hidden title="Save this search, filters and sort as a view">Save view</button><button type="button" class="sbbtn" id="exreset" title="Clear search, filters, roles, sort and grouping">Reset</button></span></label>
-            <div class="tb-sort">
-              <label class="ctl"><span>Sort</span><select id="exsort">${opt(cfg.sorts, st.sort)}</select></label>
-              <button class="ctl dirbtn" id="exdir" type="button" title="Flip the order">${dirHtml(st.dir)}</button>
-              <label class="ctl vm-hide"><span>Group</span><select id="exgroup">${opt(cfg.groups, st.group)}</select></label>
-              <label class="ctl vm-hide"${st.group ? "" : " hidden"}><span>then</span><select id="exgroup2">${opt(cfg.groups, st.group2)}</select></label>
-              <label class="ctl vm-hide"><span>Show</span><select id="extop">${opt({ "": "All", 1: "Best 1", 3: "Best 3", 5: "Best 5" }, st.top)}</select></label>
+            <div class="fb-box" data-gs>
+              <label class="searchbox">${fbSvg(FB_ICON.search)}<input type="search" id="exq" autocomplete="off" placeholder="${ex.set === "w" ? "Search name, type, perk or masterwork, or is:exotic perk:..." : "Search name, set or archetype"}" aria-label="Search your ${ex.set === "w" ? "weapons" : "armor"}" value="${esc(st.q)}"><span class="result num" id="excount" aria-live="polite"></span></label>
+              <button type="button" class="fb-go" id="exgsbtn" title="Search everything: weapons, armor, abilities, aspects, fragments and mods" aria-label="Search everything" aria-expanded="false" aria-controls="exgsdrop">${fbSvg(FB_ICON.search)}<span>Search all</span></button>
+              <div class="gsdrop" id="exgsdrop" role="listbox" aria-label="Search results" hidden></div>
             </div>
-            <button class="ctl exgear" id="exgear" type="button" title="All search, sort and filter settings" aria-label="All search, sort and filter settings" aria-haspopup="dialog">${GEAR_SVG}${st.then.length ? `<b>+${st.then.length}</b>` : ""}</button>
-            <button class="ckmini" type="button" id="exmini" title="Fold the panel to the search line, or open it again" aria-label="Show views, filters and roles" aria-expanded="${!tbMini}">${CHEV_SVG}</button>
+            <button type="button" class="fb-btn fb-sortbtn" data-menu="sort" data-label="Sort" aria-expanded="false" aria-controls="fbmenu" title="Sort, group and show">${fbSvg(FB_ICON.sort)}<span id="fbsortlab"></span><span id="fbdir" aria-hidden="true"></span><span class="fb-n" id="fbrules"></span>${fbSvg(FB_ICON.down, "chv")}</button>
+            <button type="button" class="fb-btn fb-ib" data-menu="settings" data-label="Settings" aria-expanded="false" aria-controls="fbmenu" aria-label="Settings" title="Settings">${GEAR_SVG}</button>
           </div>
-          <div class="ck-row ck-views${viewsOpen ? "" : " shut"}">
-            <button type="button" class="ck-lab" id="exvtog" data-vtog aria-expanded="${viewsOpen}" title="Show or hide the views">Views${CHEV_SVG}</button>
-            <div class="views">${Object.entries(cfg.views).map(([k, [l]]) => `<button class="view" data-v="${k}" aria-pressed="${st.view === k}">${esc(l)}</button>`).join("")}${mine.map((v, i) => `<span class="uv"><button class="view" data-v="u${i}" aria-pressed="${st.view === "u" + i}" title="Your view: ${esc(v.st.q || v.n)}">${esc(v.n)}</button><button type="button" class="uvx" data-del="${i}" aria-label="Delete the view ${esc(v.n)}" title="Delete this view">×</button></span>`).join("")}</div>
+          <div class="fb-cats" role="group" aria-label="Filters">
+            ${fbMenus(ex.set).map((m) => cat(m.id, m.label, `${m.label}<span class="fb-n"></span>`)).join("")}
+            ${cat("shortcuts", "Shortcuts", `${fbSvg(FB_ICON.star)}Shortcuts<span class="fb-vname" id="fbview"></span>`)}
+            <span class="fb-end"><span class="fb-inl" id="fbinl"></span><button type="button" class="fb-btn ghost fb-ib" id="exmini" aria-pressed="${tbMini}" aria-label="Compact bar" title="${tbMini ? "Expand the bar" : "Make the bar compact"}">${fbSvg(tbMini ? FB_ICON.unfold : FB_ICON.fold)}</button></span>
           </div>
-          <div class="ck-row ck-filt">
-            <button type="button" class="ck-lab vopen" data-vtog title="Show the views">Views${CHEV_SVG}<span class="vcur" id="exvcur"></span></button>
-            <span class="ck-lab">Filter</span>
-            <div class="tb-facets" id="exfacets">${cfg.facets.map(([k, l], i) => `<details class="ms${i >= MAIN_FACETS ? " extra" : ""}" data-k="${k}"><summary>${esc(l)}</summary><div class="pop"></div></details>`).join("")}${extra > 0 ? `<button class="morefac" id="exmorefac" type="button" aria-expanded="false" title="${extra} more filters">+${extra}</button>` : ""}</div>
-            <div class="rolebar" id="exroles" role="group" aria-label="Weapon roles"></div>
-          </div>
+          <div class="fb-applied" id="fbapplied" hidden></div>
+          <div class="fb-menu" id="fbmenu" role="region" hidden></div>
+          <div class="fb-save" id="fbsave" role="dialog" aria-label="Save as shortcut" hidden></div>
         </div>
         <div id="exlist"></div><div class="more" id="exmore"></div>`;
-      drawRoles();
-      $("#exroles").onclick = (e) => {
-        const b = e.target.closest("[data-r]"), s = e.target.closest("[data-rm]");
-        if (s) st.rmatch = s.dataset.rm;
-        else if (b) { toggleRole(st, b.dataset.r); $("#exsort").value = st.sort; }
-        else return;
-        drawRoles(); touch();
-      };
       $("#listmode").onclick = (e) => { const b = e.target.closest("button"); if (b) setListMode(b.dataset.m); };
       tbObserver.disconnect(); tbObserver.observe($("#extoolbar")); pinBar();
-      $("#exgear").onclick = openExDlg;
       $("#exlayout").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; layout = b.dataset.l; store.set("vr-layout", layout); $$("#exlayout button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); drawExplorer(false); };
-      const touch = () => { st.view = ""; st.limit = 150; $$("#explorer .views .view").forEach((b) => b.setAttribute("aria-pressed", "false")); drawExplorer(false); };
-      $("#exset").onclick = (e) => { const b = e.target.closest("button"); if (b) { ex.set = b.dataset.s; drawExplorer(true); } };
-      $("#explorer .views").onclick = (e) => {
-        const b = e.target.closest("button"); if (!b) return;
-        if (!b.dataset.del) return applyView(ex.set, b.dataset.v);
-        const list = myViews(ex.set), i = Number(b.dataset.del);
-        if (!confirm(`Delete the view "${list[i].n}"?`)) return;
-        list.splice(i, 1); store.set(`vr-myviews-${ex.set}`, JSON.stringify(list));
-        if (st.view.startsWith("u")) st.view = "";
-        drawExplorer(true);
-      };
-      // Save view: the search (colon queries and all), filters, roles and sort, under a name, as one of the Views.
-      $("#exsave").onclick = (e) => {
-        e.preventDefault();
-        const n = prompt("Name this view", st.q.trim() || "My view")?.trim(); if (!n) return;
-        const list = myViews(ex.set), keep = ["q", "f", "sort", "dir", "then", "group", "group2", "top", "roles", "rmatch"];
-        list.push({ n, st: JSON.parse(JSON.stringify(Object.fromEntries(keep.map((k) => [k, st[k]])))) });
-        store.set(`vr-myviews-${ex.set}`, JSON.stringify(list));
-        if (!viewsOpen) { viewsOpen = true; store.set("vr-viewsopen", "on"); }
-        st.view = `u${list.length - 1}`; drawExplorer(true);
-      };
-      // Folded, the Views row goes and its button waits at the start of the Filter row, naming the view that's on.
-      for (const b of $$("#explorer [data-vtog]")) b.onclick = () => { viewsOpen = !viewsOpen; store.set("vr-viewsopen", viewsOpen ? "on" : "off"); $(".ck-views").classList.toggle("shut", !viewsOpen); $("#exvtog").setAttribute("aria-expanded", String(viewsOpen)); };
-      $("#exmini").onclick = () => { tbMini = !tbMini; store.set("vr-tbmini", tbMini ? "on" : "off"); $("#extoolbar").classList.toggle("folded", tbMini); $("#exmini").setAttribute("aria-expanded", String(!tbMini)); };
-      $("#exq").oninput = (e) => { st.q = e.target.value; typing(touch); };
-      $("#exsort").onchange = (e) => { st.sort = e.target.value; touch(); };
-      $("#exgroup").onchange = (e) => {
-        st.group = e.target.value;
-        // "then" only means something once there is a first grouping.
-        if (!st.group) { st.group2 = ""; $("#exgroup2").value = ""; }
-        $("#exgroup2").closest("label").hidden = !st.group;
-        touch();
-      };
-      $("#exgroup2").onchange = (e) => { st.group2 = e.target.value; touch(); };
-      $("#extop").onchange = (e) => { st.top = e.target.value; touch(); };
-      $("#exdir").onclick = () => { st.dir = st.dir === "desc" ? "asc" : "desc"; $("#exdir").innerHTML = dirHtml(st.dir); touch(); };
-      const mf = $("#exmorefac");
-      if (mf) mf.onclick = () => { const all = $("#exfacets").classList.toggle("all"); mf.setAttribute("aria-expanded", String(all)); mf.textContent = all ? "Fewer" : `+${extra}`; };
-      $("#exreset").onclick = (e) => { e.preventDefault(); Object.assign(st, blank()); drawExplorer(true); };
-      for (const d of $$("#explorer details.ms[data-k]")) {
-        d.addEventListener("toggle", () => { if (d.open) { $$("#explorer details.ms[open]").forEach((o) => o !== d && (o.open = false)); fillFacet(d); placePop(d); } });
-        d.querySelector(".pop").addEventListener("change", () => {
-          const vals = $$("input:checked", d).map((i) => i.value);
-          if (vals.length) st.f[d.dataset.k] = vals; else delete st.f[d.dataset.k];
-          touch(); fillFacet(d);
-        });
-        d.querySelector(".pop").addEventListener("click", (e) => { if (e.target.closest(".clear")) { delete st.f[d.dataset.k]; touch(); fillFacet(d); } });
-      }
+      fbWire($("#extoolbar"));
     }
     // Filter
     const facetFn = Object.fromEntries(cfg.facets.map(([k, , f]) => [k, f]));
     const q = st.q.trim().toLowerCase();
     const qf = q ? compileQuery(st.q, ex.set) : null;
     const rolePass = ex.set === "w" ? roleFilter(st) : null;
-    ex.pass = (x, skip) => (!qf || qf(x)) && (!rolePass || rolePass(x)) &&
+    ex.pass = (x, skip) => (!qf || qf(x)) && (skip === "roles" || !rolePass || rolePass(x)) &&
       Object.entries(st.f).every(([k, vals]) => k === skip || !vals.length || [].concat(facetFn[k](x) ?? []).some((v) => vals.includes(String(v))));
     const list = cfg.items.filter((x) => ex.pass(x));
     saveSort();
@@ -3176,18 +3376,9 @@ function vrMain() {
     const shardOrd = (x) => (shardLast && x.v === "shard" ? 1 : 0);
     const cmp = (a, b) => { const sd = shardOrd(a) - shardOrd(b); if (sd) return sd; for (const [key, m] of rules) { const x = key(a), y = key(b), c = x > y ? 1 : x < y ? -1 : 0; if (c) return c * m; } return (a.sc - b.sc) * dir; };
     list.sort(cmp); ex.cmp = cmp;
-    // Facet buttons and active chips
-    for (const d of $$("#explorer details.ms[data-k]")) {
-      const n = (st.f[d.dataset.k] || []).length;
-      d.querySelector("summary").innerHTML = `${esc(cfg.facets.find((f) => f[0] === d.dataset.k)[1])}${n ? ` <span class="n">${n}</span>` : ""}`;
-      d.classList.toggle("active", n > 0);
-    }
-    // Folded, the Views row still names the view that's on; Save view shows once there is something to save.
-    $("#exvcur").textContent = viewName(ex.set, st.view);
-    $("#exsave").hidden = !!st.view || !(st.q.trim() || Object.keys(st.f).length || (ex.set === "w" && st.roles.length));
     ex.shown = list;
     // Vault mode draws the grid from ex.shown; the list markup below is only for the full list.
-    if (listMode === "vault" && ex.set === "w") { $("#excount").textContent = `${plural(list.length, cfg.noun)} match`; drawVault(); return; }
+    if (listMode === "vault" && ex.set === "w") { $("#excount").textContent = `${plural(list.length, cfg.noun)} match`; fbSync(); drawVault(); return; }
     // Render, with up to two grouping levels; groups are ordered by their first (best or worst) item
     const top = st.top ? Number(st.top) : Infinity;
     const groupList = (items, gk) => {
@@ -3198,7 +3389,7 @@ function vrMain() {
     const head = (k, shown, all) => `<summary class="ghead"><span class="chev" aria-hidden="true"></span><h3>${esc(k)}</h3><span class="small num">${all.length}${shown < all.length ? `, showing ${shown}` : ""} · best ${Math.max(...all.map((x) => x.sc))}</span></summary>`;
     const items = (xs) => { const k = layout === "tiles" ? "tilegrid" : "rows"; return `<div class="list ${k}">${withShard(xs, layout === "tiles" ? cfg.tile : cfg.row, k)}</div>`; };
     let html, shown = 0;
-    if (!list.length) html = `<div class="empty">Nothing matches these filters. Remove one above or press Reset.</div>`;
+    if (!list.length) html = `<div class="empty">Nothing matches these filters. Remove one above or press Clear all.</div>`;
     else if (!st.group) { const part = list.slice(0, Math.min(st.limit, top)); shown = part.length; html = items(part); }
     else {
       html = groupList(list, st.group).map(([k, xs]) => {
@@ -3215,87 +3406,130 @@ function vrMain() {
     $("#exlist").innerHTML = html; roundShard();
     $("#exmore").innerHTML = !st.group && list.length > shown && shown < top ? `<button class="btn" id="exmorebtn">Show ${Math.min(300, list.length - shown)} more</button>` : "";
     const mb = $("#exmorebtn"); if (mb) mb.onclick = () => { st.limit += 300; drawExplorer(false); };
+    fbSync();
   }
-  // A facet's pop-up opens under its button, nudged left where it would run off the screen (a phone).
-  function placePop(d) {
-    const pop = $(".pop", d); pop.style.left = "";
-    const over = pop.getBoundingClientRect().right - (innerWidth - 8);
-    if (over > 0) pop.style.left = `${-over}px`;
+  /** The bar's events. Its buttons are redrawn as the list changes, so clicks are handled on the bar itself. */
+  function fbWire(bar) {
+    const menu = $("#fbmenu");
+    // Filtering while scrolled down goes back to the first results. The pinned bar stays where it is on screen.
+    const touch = () => {
+      const st = ex[ex.set]; st.view = ""; st.limit = 150; drawExplorer(false);
+      if (bar.classList.contains("pinned")) scrollTo({ top: $("#explorer").parentElement.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(bar).top), behavior: "instant" });
+    };
+    $("#exset").onclick = (e) => { const b = e.target.closest("button"); if (b) { ex.set = b.dataset.s; drawExplorer(true); } };
+    $("#exq").oninput = (e) => { ex[ex.set].q = e.target.value; typing(() => { touch(); if (!$("#exgsdrop").hidden) gsRun(); }); };
+    $("#exq").onkeydown = (e) => { if (e.key === "Escape" && !$("#exgsdrop").hidden) { e.preventDefault(); gsToggle(false); } };
+    $("#exgsbtn").onclick = () => { fbClose(); gsToggle(); };
+    $("#exgsdrop").onclick = gsPick;
+    $("#exmini").onclick = () => { tbMini = !tbMini; store.set("vr-tbmini", tbMini ? "on" : "off"); drawExplorer(true); $("#exmini").focus(); };
+    bar.onclick = (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const st = ex[ex.set], d = b.dataset;
+      if (d.menu) {
+        clearTimeout(fbHoverT);
+        // A click pins a drop-down that hovering opened; the next click closes it.
+        if (fbOpen === d.menu && fbPinned) return fbClose();
+        fbShow(d.menu); fbPinned = true;
+        if (e.detail === 0) $(".fb-body :is(input, select, button):not(:disabled)", menu)?.focus();
+      }
+      else if (d.chip !== undefined) { fbChips()[d.chip]?.drop(); touch(); }
+      else if (b.id === "exreset" || b.id === "fbinlclear") { Object.assign(st, blank()); drawExplorer(true); }
+      else if (b.id === "exsave" || d.save !== undefined) { e.stopPropagation(); fbSaveOpen(); }
+      else if (d.adv !== undefined) { fbClose(); openExDlg(); }
+      else if (d.close !== undefined) fbClose(true);
+      else if (d.fmore) { if (!facMore.delete(d.fmore)) facMore.add(d.fmore); fbDraw(); }
+      else if (d.fclear) { delete st.f[d.fclear]; touch(); }
+      else if (d.rclear !== undefined) { st.roles = []; if (st.sort === "role") st.sort = "score"; touch(); }
+      else if (d.v) applyView(ex.set, d.v);
+      else if (d.del) {
+        const list = myViews(ex.set), i = Number(d.del);
+        if (!confirm(`Delete the shortcut "${list[i].n}"?`)) return;
+        list.splice(i, 1); store.set(`vr-myviews-${ex.set}`, JSON.stringify(list));
+        if (st.view.startsWith("u")) st.view = "";
+        fbSync();
+      }
+      else if (b.id === "exdir") { st.dir = st.dir === "desc" ? "asc" : "desc"; touch(); }
+    };
+    menu.onchange = (e) => {
+      const t = e.target, st = ex[ex.set];
+      if (t.dataset.fk) {
+        const k = t.dataset.fk, rest = (st.f[k] || []).filter((v) => v !== t.value), vals = t.checked ? [...rest, t.value] : rest;
+        if (vals.length) st.f[k] = vals; else delete st.f[k];
+      }
+      else if (t.dataset.role) toggleRole(st, t.dataset.role);
+      else if (t.dataset.rm) st.rmatch = t.dataset.rm;
+      else if (t.name === "fbsort") st.sort = t.value;
+      else if (t.id === "exgroup") { st.group = t.value; if (!st.group) st.group2 = ""; } // "then" only means something once there is a first grouping
+      else if (t.id === "exgroup2") st.group2 = t.value;
+      else if (t.id === "extop") st.top = t.value;
+      else return; // the Settings switches are handled with the other switches
+      touch();
+    };
+    menu.oninput = (e) => { if (e.target.id === "fbq") { fbFind = e.target.value; fbDraw(); } };
+    // Hover to open: a short wait, so a pointer on its way past does not set it off, and a longer one before closing.
+    for (const b of $$("[data-menu]", bar)) {
+      b.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse") return;
+        clearTimeout(fbHoverT);
+        fbHoverT = setTimeout(() => { if (fbOpen !== b.dataset.menu && b.isConnected) { fbPinned = false; fbShow(b.dataset.menu); } }, fbOpen ? 90 : 220);
+      });
+      b.addEventListener("pointerleave", () => clearTimeout(fbHoverT));
+      b.addEventListener("keydown", (e) => { if (e.key !== "ArrowDown") return; e.preventDefault(); fbShow(b.dataset.menu); fbPinned = true; $(".fb-body :is(input, select, button):not(:disabled)", menu)?.focus(); });
+    }
+    bar.addEventListener("pointerenter", () => clearTimeout(fbLeaveT));
+    bar.addEventListener("pointerleave", (e) => {
+      if (e.pointerType !== "mouse") return;
+      clearTimeout(fbHoverT); clearTimeout(fbLeaveT);
+      if (!fbOpen || fbPinned) return;
+      // Not while typing in it, or with one of its select lists open.
+      fbLeaveT = setTimeout(() => { if (!(menu.contains(document.activeElement) && document.activeElement.matches("select, input[type=search]"))) fbClose(); }, 380);
+    });
+    bar.addEventListener("focusout", (e) => { if (e.relatedTarget && !bar.contains(e.relatedTarget)) fbClose(); });
   }
-  /** One filter's values that still match something (or are picked), with how many items each would show. */
-  function facetVals(k) {
-    const cfg = SETS[ex.set], st = ex[ex.set];
-    const f = cfg.facets.find((x) => x[0] === k)[2];
-    const counts = new Map();
-    for (const x of cfg.items) if (ex.pass(x, k)) for (const v of [].concat(f(x) ?? [])) if (v !== null && v !== "") counts.set(String(v), (counts.get(String(v)) || 0) + 1);
-    const sel = new Set(st.f[k] || []);
-    const order = k === "tier" ? [...TIERS.map(tierLabel), "Not on sheet"] : null;
-    const vals = uniqSorted(cfg.items, f).map(String);
-    if (order) vals.sort((a, b) => order.indexOf(a) - order.indexOf(b));
-    else if (k === "pk") vals.sort((a, b) => (counts.get(b) || 0) - (counts.get(a) || 0) || a.localeCompare(b));
-    return { vals: vals.filter((v) => sel.has(v) || counts.get(v)), counts, sel };
-  }
-  function fillFacet(d) {
-    const { vals, counts, sel } = facetVals(d.dataset.k);
-    d.querySelector(".pop").innerHTML = (sel.size ? `<button class="clear">Clear</button>` : "") + (vals.map((v) =>
-      `<label><input type="checkbox" value="${esc(v)}"${sel.has(v) ? " checked" : ""}><span>${esc(v)}</span><span>${counts.get(v) || 0}</span></label>`).join("") || `<span class="small muted" style="padding:6px 8px">No options with these filters.</span>`);
-  }
-  /* The toolbar's settings button: every search, sort and filter setting in one dialog. Changes apply as you make them. */
-  document.body.insertAdjacentHTML("beforeend", '<dialog class="exdlg" id="exdlg" aria-labelledby="exdlg-h"></dialog>');
+  // A click outside the bar, or Escape, closes whatever is open (a click on something just redrawn is still inside).
+  document.addEventListener("click", (e) => { if (e.target.isConnected && !e.target.closest("#extoolbar, dialog")) fbClose(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || (!fbOpen && $("#fbsave")?.hidden !== false)) return;
+    e.stopPropagation(); e.preventDefault(); fbClose(true);
+  }, true);
+  addEventListener("resize", () => { if (fbOpen) fbPlace($("#extoolbar"), $(`#extoolbar [data-menu="${fbOpen}"]`), $("#fbmenu")); });
+  /* Advanced sort: the sort rules, in a dialog. Changes apply as you make them. */
+  document.body.insertAdjacentHTML("beforeend", '<dialog class="exdlg sortdlg" id="exdlg" aria-labelledby="exdlg-h"></dialog>');
   const dlg = $("#exdlg");
   const sortDirText = (kind, d) => (kind === "az" ? (d === "desc" ? "A to Z" : "Z to A") : kind === "ord" ? (d === "desc" ? "In order" : "Reversed") : d === "desc" ? "Highest first" : "Lowest first");
-  // Filters with many values (frames, perks, loadouts) show the first 8, plus anything picked, until "more" is pressed.
-  const FAC_SHOW = 8, facMore = new Set();
-  const dlgFacets = () => SETS[ex.set].facets.map(([k, l]) => {
-    const { vals, counts, sel } = facetVals(k), all = facMore.has(k) || vals.length <= FAC_SHOW + 2;
-    const shown = all ? vals : vals.filter((v, i) => i < FAC_SHOW || sel.has(v));
-    return `<fieldset${sel.size ? ' class="on"' : ""}><legend><span>${esc(l)}</span>${sel.size ? `<span class="nsel">${sel.size}</span><button type="button" class="linkbtn" data-fclear="${esc(k)}">Clear</button>` : ""}</legend><div class="opts">${shown.map((v) => `<label><input type="checkbox" data-fk="${esc(k)}" value="${esc(v)}"${sel.has(v) ? " checked" : ""}>${esc(v)}<span class="n">${counts.get(v) || 0}</span></label>`).join("") || '<span class="small muted">Nothing left with these filters</span>'}${vals.length > FAC_SHOW + 2 ? `<button type="button" class="fmore" data-fmore="${esc(k)}">${all ? "Fewer" : `+ ${vals.length - shown.length} more`}</button>` : ""}</div></fieldset>`;
-  }).join("");
   function drawExDlg() {
-    const cfg = SETS[ex.set], st = ex[ex.set], vmode = listMode === "vault" && ex.set === "w";
+    const cfg = SETS[ex.set], st = ex[ex.set];
     const opt = (o, sel) => Object.entries(o).map(([k, l]) => `<option value="${esc(k)}"${k === sel ? " selected" : ""}>${esc(Array.isArray(l) ? l[0] : l)}</option>`).join("");
     const rules = [{ k: st.sort, dir: st.dir }, ...st.then];
-    const segs = (id, cur, items) => `<div class="seg" role="group" id="${id}">${items.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${cur === k}">${l}</button>`).join("")}</div>`;
     // Redrawing would drop focus and scroll: put both back.
     const f = document.activeElement, fsel = f && dlg.contains(f) ? [...f.attributes].filter((a) => a.name === "id" || a.name.startsWith("data-") || a.name === "value").map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join("") : "";
     const top = dlg.scrollTop;
     dlg.innerHTML = `<form method="dialog" class="exdlg-in">
-      <header><h2 id="exdlg-h">${cfg.label}: search, sort and filter</h2><button class="d-close" value="close" aria-label="Close">✕</button></header>
-      <label class="searchbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="dq" placeholder="Search" aria-label="Search" value="${esc(st.q)}"></label>
-      <section><h3>Sort</h3><p class="small muted">The first rule orders the list. Where items tie, the next rule decides, and so on. Drag a rule by its handle to move it up or down.</p>
+      <header><h2 id="exdlg-h">${cfg.label}: advanced sort</h2><button class="d-close" value="close" aria-label="Close">✕</button></header>
+      <section><h3>Sort rules</h3><p class="small muted">The first rule orders the list. Where items tie, the next rule decides, and so on. Drag a rule by its handle to move it up or down.</p>
         <ol class="sortlv">${rules.map((r, i) => `<li draggable="true" data-ri="${i}"><span class="lvgrip" title="Drag to reorder" aria-hidden="true"></span><span class="lvn">${i ? "Then by" : "Sort by"}</span><label class="ctl"><select data-sk="${i}" aria-label="${i ? "Then by" : "Sort by"}">${opt(cfg.sorts, r.k)}</select></label><button type="button" class="ctl dirbtn" data-sd="${i}">${sortDirText((cfg.sorts[r.k] || [])[2], r.dir)}</button>${i ? `<button type="button" class="lvx" data-sx="${i}" aria-label="Remove this rule" title="Remove this rule">✕</button>` : ""}</li>`).join("")}</ol>
         ${rules.length < 6 ? '<button type="button" class="btn ghost" id="dadd">+ Add a sort rule</button>' : ""}</section>
-      ${vmode ? "" : `<section><h3>Group and show</h3><div class="tb-row"><label class="ctl"><span>Group by</span><select id="dgroup">${opt(cfg.groups, st.group)}</select></label>${st.group ? `<label class="ctl"><span>then</span><select id="dgroup2">${opt(cfg.groups, st.group2)}</select></label>` : ""}<label class="ctl"><span>Show</span><select id="dtop">${opt({ "": "All", 1: "Best 1", 3: "Best 3", 5: "Best 5" }, st.top)}</select></label></div></section>`}
-      <section><h3>Filters</h3><div class="dfac">${dlgFacets()}</div></section>
-      ${vmode ? "" : `<section><h3>Display</h3><div class="tb-row">${segs("dlayout", layout, [["rows", "Rows"], ["tiles", "Tiles"]])}</div></section>`}
-      <footer><button type="button" class="btn" id="dreset">Reset all</button><span class="small muted" id="dcount">${$("#excount")?.textContent || ""}</span><button class="btn primary" value="done">Done</button></footer></form>`;
+      <footer><button type="button" class="btn" id="dreset">Reset sort</button><span class="small muted" id="dcount">${$("#excount")?.textContent || ""}</span><button class="btn primary" value="done">Done</button></footer></form>`;
     dlg.scrollTop = top;
     if (fsel) $(fsel, dlg)?.focus();
   }
   function openExDlg() { drawExDlg(); dlg.showModal(); }
-  /** After a change in the dialog: the list and toolbar follow, then the dialog redraws (counts and options change too). */
-  const dlgApply = () => { const st = ex[ex.set]; st.view = ""; st.limit = 150; drawExplorer(true); drawExDlg(); };
+  /** After a change in the dialog: the list and bar follow, then the dialog redraws. */
+  const dlgApply = () => { const st = ex[ex.set]; st.view = ""; st.limit = 150; drawExplorer(false); drawExDlg(); };
   dlg.addEventListener("click", (e) => {
     if (e.target === dlg) return dlg.close();
     const st = ex[ex.set], cfg = SETS[ex.set], b = e.target.closest("button"); if (!b) return;
     if (b.dataset.sd) { const i = Number(b.dataset.sd), r = i ? st.then[i - 1] : st; r.dir = r.dir === "desc" ? "asc" : "desc"; }
     else if (b.dataset.sx) st.then.splice(Number(b.dataset.sx) - 1, 1);
     else if (b.id === "dadd") { const used = new Set([st.sort, ...st.then.map((t) => t.k)]); st.then.push({ k: Object.keys(cfg.sorts).find((k) => !used.has(k)) || "name", dir: "desc" }); }
-    else if (b.dataset.fclear) delete st.f[b.dataset.fclear];
-    else if (b.dataset.fmore) { const k = b.dataset.fmore; if (!facMore.delete(k)) facMore.add(k); return drawExDlg(); }
-    else if (b.id === "dreset") Object.assign(st, blank());
-    else if (b.closest("#dlayout")) { layout = b.dataset.v; store.set("vr-layout", layout); }
+    else if (b.id === "dreset") Object.assign(st, { sort: "score", dir: "desc", then: [] });
     else return;
     dlgApply();
   });
   dlg.addEventListener("change", (e) => {
     const st = ex[ex.set], t = e.target;
-    if (t.dataset.sk) { const i = Number(t.dataset.sk); if (i) st.then[i - 1].k = t.value; else st.sort = t.value; }
-    else if (t.dataset.fk) { const k = t.dataset.fk, vals = $$(`input[data-fk="${CSS.escape(k)}"]:checked`, dlg).map((i) => i.value); if (vals.length) st.f[k] = vals; else delete st.f[k]; }
-    else if (t.id === "dgroup") { st.group = t.value; if (!st.group) st.group2 = ""; }
-    else if (t.id === "dgroup2") st.group2 = t.value;
-    else if (t.id === "dtop") st.top = t.value;
-    else return;
+    if (!t.dataset.sk) return;
+    const i = Number(t.dataset.sk); if (i) st.then[i - 1].k = t.value; else st.sort = t.value;
     dlgApply();
   });
   // Reordering sort rules: drag one onto another and it takes that place (the rest shift along).
@@ -3312,14 +3546,6 @@ function vrMain() {
     ruleFrom = null; st.sort = rules[0].k; st.dir = rules[0].dir; st.then = rules.slice(1);
     dlgApply();
   });
-  // Typing searches as you go, like the toolbar's box; only the filters and count redraw, so the box keeps its place.
-  dlg.addEventListener("input", (e) => {
-    if (e.target.id !== "dq") return;
-    ex[ex.set].q = e.target.value;
-    typing(() => { const st = ex[ex.set]; st.view = ""; st.limit = 150; drawExplorer(true); $(".dfac", dlg).innerHTML = dlgFacets(); $("#dcount", dlg).textContent = $("#excount")?.textContent || ""; });
-  });
-  // A click outside closes any open pop-up (a click on something a pop-up just redrew, like a role chip, is still inside).
-  document.addEventListener("click", (e) => { if (e.target.isConnected && !e.target.closest("details.ms")) $$("details.ms[open]").forEach((d) => (d.open = false)); });
 
   /* ---------- Shard ---------- */
   const CAT = {
