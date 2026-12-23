@@ -839,6 +839,19 @@ details.vsec > summary .vsplit { margin-left: 8px; white-space: nowrap; }
 .newb { display: inline-flex; align-items: center; font: 700 10px/1.5 var(--body); letter-spacing: .04em; text-transform: uppercase; padding: 0 6px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; color: #04140d; background: var(--green); box-shadow: 0 0 10px -2px var(--green); }
 .vitem .newb, .itile .art .newb { position: absolute; z-index: 1; margin: 0; font-size: 8.5px; padding: 0 4px; }
 .vitem .newb { right: 2px; top: 2px; }
+/* Weapon tiles: quieter badges so the gun art reads, with a soft shade behind the score */
+.vitem.welem::before { background: linear-gradient(to top, rgba(5,8,22,.78), rgba(5,8,22,0) 46%); }
+.vitem.welem > .tier { left: 1px; top: 1px; min-width: 14px; height: 14px; font-size: 9.5px; border-radius: 6px 4px 4px 4px; }
+.vitem.welem > .tier.tU { display: none; }
+.vitem.welem > .etag { width: 14px; height: 14px; box-shadow: none; background: rgba(5,8,22,.72); }
+.vitem.welem > .etag svg { width: 9px; height: 9px; }
+.vitem.welem > .tdia { gap: 2.5px; } .vitem.welem > .tdia i { width: 4px; height: 4px; }
+.vinv .vitem.welem > .tier { min-width: 12px; height: 12px; padding: 0 2px; font-size: 8px; }
+.vinv .vitem.welem > .etag { width: 12px; height: 12px; } .vinv .vitem.welem > .etag svg { width: 8px; height: 8px; }
+.vinv .vitem.welem > .tdia i { width: 3.5px; height: 3.5px; }
+.vitem.big.welem > .tier { min-width: 17px; height: 17px; font-size: 11px; }
+.vitem.big.welem > .etag { width: 17px; height: 17px; } .vitem.big.welem > .etag svg { width: 11px; height: 11px; }
+.vitem.big.welem > .tdia { gap: 3.5px; } .vitem.big.welem > .tdia i { width: 5px; height: 5px; }
 .itile .art .newb { right: 26px; top: 7px; font-size: 10px; padding: 0 6px; }
 .vrefresh { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; }
 .vempty { display: grid; place-items: center; width: 76px; height: 76px; border: 1px dashed var(--line-hi); border-radius: 8px; color: var(--faint); font-size: 11px; }
