@@ -1,8 +1,8 @@
 /**
- * The Builds tab: saved builds and an editor for one. Subclass sockets change from popovers that open on
- * hover, focus or tap; weapons, armor and mods for every slot are picked together in one list and applied
- * at once. A summary column keeps the rating, stats, set bonuses and the equip and DIM actions in view.
- * Rendered into the report's #p-builds panel.
+ * The Builds tab: saved builds and an editor for one, in two layouts. "Library" lists the builds down the left
+ * and splits the open one into tabs; "Loadout" shows it on one screen like the game does. Subclass sockets
+ * change from popovers that open on hover, focus or tap; weapons, armor and mods are picked inside the page.
+ * Edits are a draft until Save. Rendered into the report's #p-builds panel.
  */
 import "./builds.css";
 import type { ArmorRecord, Vault, WeaponRecord } from "../../../src/vault/types.js";
@@ -133,7 +133,7 @@ async function searchPlugs(q: string): Promise<{ title: string; hits: PlugHit[] 
     if (!inName && !t) return null;
     const src = t ?? p.d;
     const from = Math.max(0, src.toLowerCase().indexOf(low) - 40);
-    const snip = (from ? "…" : "") + src.slice(from, from + 130).replace(/s+/g, " ") + (src.length > from + 130 ? "…" : "");
+    const snip = (from ? "…" : "") + src.slice(from, from + 130).replace(/\s+/g, " ") + (src.length > from + 130 ? "…" : "");
     return { h: p.h, name: p.n, icon: p.i ? bungieUrl(p.i) : undefined, sub: p.t ?? "", snip };
   };
   const seen = new Set<number>();
@@ -307,48 +307,73 @@ addEventListener("beforeunload", (e) => {
   if (unsaved()) e.preventDefault();
 });
 
-/* ---------- Layout ---------- */
+/* ---------- Layouts ---------- */
+
+// Two ways to show the same builds: "library" (your builds listed down the left, the open one in tabs) and
+// "loadout" (one screen like the game's: weapons left, subclass in the middle, armor right). Gear and mods are
+// picked inside the page in both, straight into the draft. The choice is remembered in this browser.
+type Layout = "library" | "loadout";
+type GearTab = "weapons" | "armor" | "mods";
+type Tab = "subclass" | GearTab | "notes";
+const LAYOUT_KEY = "vr-bd-layout";
+let layout: Layout = (() => {
+  try {
+    return localStorage.getItem(LAYOUT_KEY) === "loadout" ? "loadout" : "library";
+  } catch {
+    return "library";
+  }
+})();
+/** The library layout's open tab. */
+let tab: Tab = "subclass";
+/** The loadout layout's panel over the middle of the screen (null: the subclass shows). */
+let dock: GearTab | "notes" | null = null;
+/** The loadout layout's build list. */
+let switcher = false;
+
+const LIST_PAGE = 60;
+/** What the gear picker shows: the slot being filled, and how its list is filtered and sorted. */
+let pick = { weapon: "Kinetic" as (typeof WEAPON_SLOTS)[number], armor: "Helmet" as GearSlot, filter: "all", sort: "score", q: "", shown: LIST_PAGE, note: "" };
+const resetPick = () => (pick = { ...pick, filter: "all", q: "", shown: LIST_PAGE, note: "" });
+
+let listQuery = "";
+/** The class whose builds are shown; set on the first draw. */
+let listCls: number | null = null;
+let elFilter: string | null = null;
+let tagFilter: string | null = null;
+
+const TRASH = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h1.5v-8H10zm3.5 0v8H15v-8h-1.5z"/></svg>`;
 
 function draw() {
   if (!panel || !defs) return;
   listCls ??= cur?.cls ?? classChoices()[0];
   const c = ctx();
+  const b = cur && cur.cls === listCls ? cur : null;
+  // A redraw replaces the page: keep the scroll positions and the focused control where they were.
   const y = scrollY;
+  const kept = [...panel.querySelectorAll<HTMLElement>("[data-keep]")].map((el) => [el.dataset.keep!, el.scrollTop] as const);
+  const active = document.activeElement as HTMLElement | null;
+  const focusKey = active && panel.contains(active) ? (active.id ? `#${active.id}` : active.dataset.fk ? `[data-fk="${active.dataset.fk}"]` : "") : "";
+  const count = builds.length;
   panel.innerHTML = `<div class="bd">
-    <div class="sec-head"><h2>Builds</h2><span class="badge">${builds.length} saved</span>
-      <button class="btn bd-sm" data-act="importall" title="Add every DIM loadout you haven't imported yet as a build">Import all DIM loadouts</button><span class="small muted" id="bd-impall" aria-live="polite">${esc(importMsg)}</span>
-      <p>Hover or tap a subclass slot to change it, pick gear and mods for every slot from one list, then equip the build or send it to DIM. Builds are saved in this browser.</p></div>
-    <div class="bd-layout">${listPane()}${cur && cur.cls === listCls ? editor(cur, c) : emptyEditor()}</div></div>`;
+    <div class="bd-bar"><h2>Builds</h2><span class="badge">${count} saved</span><span class="bd-bar-line" aria-hidden="true"></span>
+      <span class="small muted">Layout</span>
+      <span class="seg" role="group" aria-label="Page layout">${(["library", "loadout"] as const)
+        .map((l) => `<button data-act="layout" data-l="${l}" data-fk="layout-${l}" aria-pressed="${layout === l}">${l === "library" ? "Library" : "Loadout"}</button>`)
+        .join("")}</span></div>
+    ${layout === "library" ? libraryLayout(b, c) : loadoutLayout(b, c)}</div>`;
+  for (const [key, top] of kept) {
+    const el = panel.querySelector<HTMLElement>(`[data-keep="${key}"]`);
+    if (el) el.scrollTop = top;
+  }
+  if (focusKey) panel.querySelector<HTMLElement>(focusKey)?.focus({ preventScroll: true });
   scrollTo({ top: y });
   if (pop) refreshPop();
 }
 
-let listQuery = "";
-/** The class whose builds are shown; set on the first draw. */
-let listCls: number | null = null;
-/** The saved build waiting for a delete confirmation. */
-let delAsk: string | null = null;
-const listText = (b: Build) => `${b.name} ${b.tags.join(" ")} ${CLASS_NAME(b.cls)}`.toLowerCase();
-const TRASH = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h1.5v-8H10zm3.5 0v8H15v-8h-1.5z"/></svg>`;
+/* ---------- The list of builds ---------- */
 
-/** The saved builds of one class, each card showing enough to tell builds apart without opening them. */
-function listPane() {
-  const c = ctx();
-  const cls = listCls!;
-  const mine = builds.filter((b) => b.cls === cls).sort((a, b) => lastUsed(b).localeCompare(lastUsed(a)));
-  const q = listQuery.toLowerCase();
-  const game = gameLoadouts(cls, c);
-  return `<section class="bd-saved glass" aria-label="Saved builds">
-    <div class="bd-saved-head">
-      <span class="cap">Saved builds</span>
-      <div class="seg bd-clsseg" role="tablist" aria-label="Class">${classChoices()
-        .map((k) => `<button role="tab" data-act="lcls" data-cls="${k}" aria-selected="${k === cls}">${CLASS_NAME(k)}<span class="count">${builds.filter((b) => b.cls === k).length}</span></button>`)
-        .join("")}</div>
-      ${mine.length > 4 ? `<input class="bd-input bd-q" id="bd-q" type="search" placeholder="Search ${esc(CLASS_NAME(cls))} builds" value="${esc(listQuery)}" aria-label="Search builds">` : ""}
-    </div>
-    <div class="bd-cards">${loadoutCard(game)}${newCard(cls)}${mine.map((b) => buildCard(b, c, !!q && !listText(b).includes(q), game.find((l) => l.match?.id === b.id))).join("")}</div>
-  </section>`;
-}
+const listText = (b: Build, c: Ctx) =>
+  [b.name, ...b.tags, b.subclass ? defs!.subclasses[b.subclass]?.n : "", ...[...WEAPON_SLOTS, ...ARMOR_SLOTS].map((s) => itemOf(c, b.items[s]?.id)?.name ?? "")].join(" ").toLowerCase();
 
 /** This class's in-game loadouts as builds, in slot order, each with the saved build that matches it exactly. */
 function gameLoadouts(cls: number, c: Ctx) {
@@ -375,22 +400,66 @@ const loadGlyph = (l: { icon?: string; color?: string }, sub?: string | null) =>
     ? `<span class="bd-lglyph"${l.color ? ` style="background-image:url('${esc(bungieUrl(l.color))}')"` : ""}>${img(l.icon)}</span>`
     : `<span class="bd-bico">${img(sub)}</span>`;
 
-/** A compact card first in the grid: a few slot chips, the count, and a button for the full list. */
-function loadoutCard(list: ReturnType<typeof gameLoadouts>) {
-  if (!list.length) return profileBusy ? `<div class="bd-bcard bd-loadcard">${loadingBlock("Reading in-game loadouts…")}</div>` : "";
-  const chips = list
-    .map((l) => {
-      const sc = l.b.subclass ? defs!.subclasses[l.b.subclass] : null;
-      return `<span class="bd-lchip" title="${esc(l.name)}" style="--el:var(--${sc?.el ?? "Unknown"})">${loadGlyph(l, sc?.i)}<b>${l.i + 1}</b>${l.match ? `<i class="bd-lmatch" title="Matches your EVR build “${esc(l.match.name)}”">✓</i>` : ""}</span>`;
-    })
-    .join("");
-  return `<button class="bd-bcard bd-loadcard" data-act="loadlist" aria-label="Show all ${list.length} in-game loadouts">
-    <span class="cap">In-game loadouts</span>
-    <span class="bd-lchips">${chips}</span>
-    <span class="bd-lfoot"><b>${list.length} loadouts</b><span class="btn bd-sm">View all</span></span></button>`;
+/** Search, filters, the class's saved builds and in-game loadouts, and the ways to add one. */
+function library(c: Ctx) {
+  const cls = listCls!;
+  const ofCls = builds.filter((b) => b.cls === cls);
+  const elOf = (b: Build) => (b.subclass ? defs!.subclasses[b.subclass]?.el ?? "" : "");
+  const els = EL_ORDER.filter((el) => ofCls.some((b) => elOf(b) === el));
+  const tags = [...new Set(ofCls.flatMap((b) => b.tags))].sort((a, b) => a.localeCompare(b));
+  // A filter whose last build is gone switches itself off.
+  if (elFilter && !els.includes(elFilter)) elFilter = null;
+  if (tagFilter && !tags.includes(tagFilter)) tagFilter = null;
+  const mine = ofCls.filter((b) => (!elFilter || elOf(b) === elFilter) && (!tagFilter || b.tags.includes(tagFilter))).sort((a, b) => lastUsed(b).localeCompare(lastUsed(a)));
+  const game = gameLoadouts(cls, c);
+  const q = listQuery.toLowerCase();
+  const elIcon = (el: string) => Object.values(defs!.subclasses).find((s) => s.cls === cls && s.el === el)?.i;
+  return `<div class="bd-libhead">
+      <input class="bd-input" id="bd-q" type="search" placeholder="Search ${esc(CLASS_NAME(cls))} builds" value="${esc(listQuery)}" aria-label="Search builds by name, tag, subclass or gear">
+      <div class="seg bd-clsseg" role="group" aria-label="Class">${classChoices()
+        .map((k) => `<button data-act="lcls" data-cls="${k}" data-fk="cls-${k}" aria-pressed="${k === cls}">${CLASS_NAME(k)}<span class="count">${builds.filter((b) => b.cls === k).length}</span></button>`)
+        .join("")}</div>
+      ${els.length > 1 || tags.length ? `<div class="bd-filters">${
+        els.length > 1 ? els.map((el) => `<button class="bd-fel" data-act="elfilter" data-el="${el}" data-fk="el-${el}" aria-pressed="${elFilter === el}" title="Only ${el} builds" aria-label="Only ${el} builds">${img(elIcon(el))}</button>`).join("") : ""
+      }${tags.map((t) => `<button class="subchip" data-act="tagfilter" data-tag="${esc(t)}" data-fk="tag-${esc(t)}" aria-pressed="${tagFilter === t}">${esc(t)}</button>`).join("")}</div>` : ""}
+    </div>
+    <div class="bd-libscroll" data-keep="library">
+      <div class="cap">Saved · ${mine.length}</div>
+      <div class="bd-brows">${mine.map((b) => buildRow(b, c, !!q && !listText(b, c).includes(q), game.find((l) => l.match?.id === b.id))).join("") || `<p class="small muted">${ofCls.length ? "No build matches these filters." : `No ${esc(CLASS_NAME(cls))} builds saved yet.`}</p>`}</div>
+      ${game.length
+        ? `<div class="cap">In your game now · ${game.length}<button class="linkbtn" data-act="loadlist" data-fk="loadlist">View gear</button></div>
+      <div class="bd-lgrid">${game
+        .map((l) => {
+          const sc = l.b.subclass ? defs!.subclasses[l.b.subclass] : null;
+          return `<button class="bd-lbtn" data-act="loadgame" data-i="${l.i}" data-fk="game-${l.i}" title="${esc(l.name)}${l.match ? ` (saved as ${esc(l.match.name)})` : ""}" aria-label="${esc(`Open in-game loadout ${l.i + 1}, ${l.name}`)}">${loadGlyph(l, sc?.i)}<b>${l.i + 1}</b>${l.match ? `<i class="bd-lmatch">✓</i>` : ""}</button>`;
+        })
+        .join("")}</div>`
+        : profileBusy ? loadingBlock("Reading in-game loadouts…") : ""}
+    </div>
+    <div class="bd-libfoot">
+      <button class="btn primary bd-sm" data-act="new" data-cls="${cls}" data-fk="new">+ New build</button>
+      <button class="btn bd-sm" data-act="import" data-fk="import">Import</button>
+      <button class="linkbtn" data-act="importall" data-fk="importall" title="Add every DIM loadout you haven't imported yet as a build">Import all DIM loadouts</button>
+      <span class="small muted" id="bd-impall" aria-live="polite">${esc(importMsg)}</span>
+    </div>`;
 }
 
-/** The modal with every loadout in game order: click one to load it, Save keeps it as an EVR build. */
+function buildRow(b: Build, c: Ctx, hidden: boolean, game?: ReturnType<typeof gameLoadouts>[number]) {
+  const sc = b.subclass ? defs!.subclasses[b.subclass] : null;
+  const s = buildScore(b, c).total;
+  const exotics = [...WEAPON_SLOTS, ...ARMOR_SLOTS].map((slot) => itemOf(c, b.items[slot]?.id)).filter((x) => x?.rarity === "Exotic").map((x) => x!.name);
+  const sub = [b.tags.join(", "), exotics.join(" · ") || (sc ? sc.n : "No subclass")].filter(Boolean).join(" · ");
+  const id = esc(b.id);
+  return `<div class="bd-brow${b.id === cur?.id ? " on" : ""}" style="--el:var(--${sc?.el ?? "Unknown"})" data-id="${id}"${hidden ? " hidden" : ""}>
+    <button class="bd-bopen" data-act="open" data-id="${id}" data-fk="open-${id}" aria-current="${b.id === cur?.id}">
+      <span class="bd-bico">${img(sc?.i)}</span><span class="bd-bmeta"><b>${esc(b.name)}</b><span>${esc(sub)}</span></span>
+      ${game ? `<span class="bd-bgame" title="Matches in-game loadout ${game.i + 1} (${esc(game.name)})">${loadGlyph(game)}</span>` : ""}${s !== null ? `<span class="bd-bscore t${scoreTier(s)}" title="Build rating">${s}</span>` : ""}
+    </button>
+    <button class="bd-bdel" data-act="askdel" data-id="${id}" data-fk="del-${id}" aria-label="${esc(`Delete ${b.name}`)}" title="Delete from Vault Rater">${TRASH}</button>
+  </div>`;
+}
+
+/** The modal with every loadout in game order and its gear: click one to load it, Save keeps it as an EVR build. */
 function openLoadoutList() {
   const c = ctx();
   const list = gameLoadouts(listCls!, c);
@@ -443,56 +512,6 @@ function askName(title: string, initial: string, done: (name: string) => void) {
   input.select();
 }
 
-/** The first card in the row: start a build for this class, or import one (with a preview to confirm). */
-function newCard(cls: number) {
-  return `<div class="bd-bcard bd-newcard">
-    <button class="bd-newbtn" data-act="new" data-cls="${cls}"><span class="bd-bigplus" aria-hidden="true">+</span><b>New ${esc(CLASS_NAME(cls))} build</b></button>
-    <button class="btn bd-sm" data-act="import">Import from DIM</button>
-  </div>`;
-}
-
-function buildCard(b: Build, c: Ctx, hidden: boolean, game?: ReturnType<typeof gameLoadouts>[number]) {
-  const sc = b.subclass ? defs!.subclasses[b.subclass] : null;
-  const s = buildScore(b, c).total;
-  const weapons = WEAPON_SLOTS.map((slot) => weaponOf(c, b.items[slot]?.id));
-  const armor = ARMOR_SLOTS.map((slot) => armorOf(c, b.items[slot]?.id));
-  const exotics = [...weapons, ...armor].filter((x): x is WeaponRecord | ArmorRecord => x?.rarity === "Exotic");
-  const aspects = sc ? socketsOf(sc, "aspects").map((i) => defs!.plugs[b.plugs[i]]).filter((p): p is PlugDef => !isEmptyPlug(p)) : [];
-  const frags = sc ? socketsOf(sc, "fragments").filter((i) => !isEmptyPlug(defs!.plugs[b.plugs[i]])).length : 0;
-  const top = statLines(b, c).filter((l) => l.total > 0).sort((x, y) => y.total - x.total).slice(0, 3);
-  const gearIco = (x: WeaponRecord | ArmorRecord | undefined) =>
-    x ? `<span class="bd-gico${x.rarity === "Exotic" ? " exotic" : ""}" title="${esc(x.name)}">${img(x.icon)}</span>` : `<span class="bd-gico none"></span>`;
-  const id = esc(b.id);
-  const ask = delAsk === b.id;
-  return `<article class="bd-bcard${b.id === cur?.id ? " on" : ""}${ask ? " asking" : ""}" style="--el:var(--${sc?.el ?? "Unknown"})"${hidden ? " hidden" : ""} data-id="${id}">
-    <button class="bd-bopen" data-act="open" data-id="${id}" aria-current="${b.id === cur?.id}" aria-label="${esc(`Open ${b.name}`)}">
-      <span class="bd-btop"><span class="bd-bico">${img(sc?.i)}</span>
-        <span class="bd-bmeta"><b>${esc(b.name)}</b><span>${sc ? esc(sc.n) : "No subclass"}${b.tags.length ? " · " + b.tags.map(esc).join(", ") : ""}</span></span>
-        ${game ? `<span class="bd-bgame" title="Matches in-game loadout ${game.i + 1} (${esc(game.name)})">${loadGlyph(game)}</span>` : ""}${s !== null ? `<span class="bd-bscore t${scoreTier(s)}" title="Build rating">${s}</span>` : ""}</span>
-      <span class="bd-bgear">${weapons.map(gearIco).join("")}<i></i>${armor.map(gearIco).join("")}</span>
-      <span class="bd-bline"><span class="cap">Exotics</span><span>${exotics.length ? exotics.map((x) => esc(x.name)).join(" · ") : "None"}</span></span>
-      <span class="bd-bline"><span class="cap">Aspects</span><span>${aspects.length ? aspects.map((p) => esc(p.n)).join(" · ") : "None"}${frags ? ` · ${frags} fragment${frags === 1 ? "" : "s"}` : ""}</span></span>
-      ${top.length ? `<span class="bd-bstats">${top.map((l) => `<span><i>${esc(l.name)}</i><b class="num">${l.total}</b></span>`).join("")}</span>` : ""}
-    </button>
-    <button class="bd-bdel" data-act="askdel" data-id="${id}" aria-label="${esc(`Delete ${b.name}`)}" title="Delete from Vault Rater">${TRASH}</button>
-    ${
-      ask
-        ? `<div class="bd-bconfirm" role="alertdialog" aria-label="Delete build" aria-describedby="bd-del-${id}">
-      <p id="bd-del-${id}">Delete <b>${esc(b.name)}</b> from Vault Rater? ${b.dimId ? "Its DIM loadout stays in DIM. " : ""}Nothing changes in DIM or the game. This can't be undone.</p>
-      <div><button class="btn bd-sm bd-danger" data-act="delyes" data-id="${id}">Delete</button><button class="btn ghost bd-sm" data-act="delno">Cancel</button></div></div>`
-        : ""
-    }
-  </article>`;
-}
-
-function emptyEditor() {
-  const k = listCls ?? classChoices()[0];
-  return `<section class="bd-editor"><div class="bd-empty glass">
-    <div class="eyebrow">Start a ${esc(CLASS_NAME(k))} build</div><h2>What are you <span class="grad-text">playing</span>?</h2>
-    <p class="muted">Start from scratch, or bring in what your ${esc(CLASS_NAME(k))} is wearing right now or a DIM loadout.</p>
-    <div class="bd-pills"><button class="btn primary" data-act="new" data-cls="${k}">+ New ${esc(CLASS_NAME(k))} build</button><button class="btn" data-act="import">Import from a character or DIM</button></div></div></section>`;
-}
-
 /** Classes you have, most recently played first (Wrapped's play dates, else the vault's character order). */
 const classChoices = () => {
   const played = (cls: string) => input!.data.wrapped?.characters?.find((x) => x.className === cls)?.lastPlayed ?? "";
@@ -501,40 +520,37 @@ const classChoices = () => {
   return have.length ? have : [0, 1, 2];
 };
 
-function editor(b: Build, c: Ctx) {
-  const sc = b.subclass ? defs!.subclasses[b.subclass] : null;
-  return `<section class="bd-editor">
-    <header class="bd-hero" style="--el:var(--${sc?.el ?? "Unknown"})">
-      <div class="bd-hero-ico">${img(sc?.i)}</div>
-      <div class="bd-hero-text">
-        <div class="eyebrow">${esc(CLASS_NAME(b.cls))}${sc ? ` · ${esc(sc.n)}` : ""}${(() => {
-          const g = gameLoadouts(b.cls, c).find((l) => l.match?.id === b.id);
-          return g ? ` <span class="bd-bgame" title="Matches in-game loadout ${g.i + 1} “${esc(g.name)}”">${loadGlyph(g)}<span class="bd-gname">In-game loadout ${g.i + 1}: ${esc(g.name)}</span></span>` : "";
-        })()}</div>
-        <input class="bd-name" id="bd-name" value="${esc(b.name)}" aria-label="Build name" maxlength="80">
-        <div class="bd-hero-row">
-          <div class="bd-tags">${b.tags.map((t, i) => `<span class="chip">${esc(t)}<button class="bd-x" data-act="untag" data-i="${i}" aria-label="Remove tag ${esc(t)}">✕</button></span>`).join("")}
-            <input class="bd-input bd-taginput" id="bd-tag" placeholder="+ tag" maxlength="24" aria-label="Add a tag"></div>
-        </div>
-      </div>
-      <div class="bd-savebar">
-        <span class="small${unsaved() ? " dirty" : ""}" id="bd-saved" aria-live="polite">${unsaved() ? "Unsaved changes" : "Saved"}</span>
-        <button class="btn ghost bd-sm" data-act="revert"${unsaved() ? "" : " disabled"}>Discard changes</button>
-        <button class="btn primary" data-act="save"${unsaved() ? "" : " disabled"}>Save</button>
-      </div>
-    </header>
-    <div class="bd-main">
-      ${summary(b, c)}
-      <div class="bd-col">
-        ${subclassCard(b, sc, c)}
-        ${abilitiesCard(b, sc, c)}
-        ${weaponsCard(b, c)}
-        ${armorCard(b, c)}
-        <section class="bd-card glass bd-notes"><div class="bd-card-head"><h3>Notes</h3></div>
-          <textarea id="bd-notes" rows="3" placeholder="How to play it, what it's for, which artifact perks it wants…">${esc(b.notes)}</textarea></section>
-      </div>
-    </div>
-  </section>`;
+/* ---------- Pieces both layouts share ---------- */
+
+function emptyBuild() {
+  const k = listCls ?? classChoices()[0];
+  return `<div class="bd-empty glass">
+    <div class="eyebrow">Start a ${esc(CLASS_NAME(k))} build</div><h2>What are you <span class="grad-text">playing</span>?</h2>
+    <p class="muted">Start from scratch, or bring in what your ${esc(CLASS_NAME(k))} is wearing right now or a DIM loadout.</p>
+    <div class="bd-pills"><button class="btn primary" data-act="new" data-cls="${k}">+ New ${esc(CLASS_NAME(k))} build</button><button class="btn" data-act="import">Import from a character or DIM</button></div></div>`;
+}
+
+const tagsHtml = (b: Build) =>
+  `<div class="bd-tags">${b.tags.map((t, i) => `<span class="chip">${esc(t)}<button class="bd-x" data-act="untag" data-i="${i}" aria-label="Remove tag ${esc(t)}">✕</button></span>`).join("")}
+    <input class="bd-input bd-taginput" id="bd-tag" placeholder="+ tag" maxlength="24" aria-label="Add a tag"></div>`;
+
+function gameBadge(b: Build, c: Ctx) {
+  const g = gameLoadouts(b.cls, c).find((l) => l.match?.id === b.id);
+  return g ? ` <span class="bd-bgame" title="Matches in-game loadout ${g.i + 1} “${esc(g.name)}”">${loadGlyph(g)}<span class="bd-gname">In-game loadout ${g.i + 1}: ${esc(g.name)}</span></span>` : "";
+}
+
+/** Save state, Save, Equip, DIM, and Duplicate or Delete behind "⋯". */
+function actions(b: Build) {
+  const char = charFor(profile, b.cls);
+  return `<div class="bd-savebar">
+    <span class="small${unsaved() ? " dirty" : ""}" id="bd-saved" aria-live="polite">${unsaved() ? "Unsaved changes" : "Saved"}</span>
+    <button class="btn ghost bd-sm" data-act="revert" data-fk="revert"${unsaved() ? "" : " disabled"}>Discard</button>
+    <button class="btn" data-act="save" data-fk="save"${unsaved() ? "" : " disabled"}>Save</button>
+    <button class="btn primary" data-act="equip" data-fk="equip"${char || !profile ? "" : " disabled"}>Equip${char ? ` on ${CLASS_NAME(b.cls)}` : ""}…</button>
+    <button class="btn" data-act="dim" data-fk="dim">Export to DIM</button>
+    <details class="bd-menu"><summary class="btn" data-fk="menu" aria-label="Duplicate or delete">⋯</summary>
+      <div><button data-act="dup">Duplicate</button><button data-act="del" class="bd-menu-danger">Delete…</button></div></details>
+  </div>`;
 }
 
 function ring(total: number | null) {
@@ -542,24 +558,10 @@ function ring(total: number | null) {
   return `<div class="bd-ring" style="--v:${v}" title="Build rating out of 100"><div><b class="num">${total ?? "—"}</b><span>${total === null ? "Unrated" : `${scoreTier(v)} tier`}</span></div></div>`;
 }
 
-/* ---------- Summary column ---------- */
-
-function summary(b: Build, c: Ctx) {
-  const score = buildScore(b, c);
-  const char = charFor(profile, b.cls);
-  return `<aside class="bd-summary glass" aria-label="Build summary">
-    <div class="bd-sumtop">${ring(score.total)}<div class="bd-parts">${score.parts
-      .map((p) => `<div class="bd-part" title="${esc(p.note)}"><span>${p.label}</span><span class="bd-pbar"><i style="width:${p.points ?? 0}%"></i></span><b class="num">${p.points === null ? "—" : Math.round(p.points)}</b></div>`)
-      .join("")}</div></div>
-    ${statsBlock(b, c)}
-    ${setsBlock(b, c)}
-    <div class="bd-acts">
-      <button class="btn primary" data-act="equip"${char || !profile ? "" : " disabled"}>Equip${char ? ` on ${CLASS_NAME(b.cls)}` : ""}…</button>
-      <button class="btn" data-act="dim">Export to DIM</button>
-      <div class="bd-minor"><button class="linkbtn" data-act="dup">Duplicate</button><button class="linkbtn" data-act="del">Delete</button></div>
-    </div>
-  </aside>`;
-}
+const partsHtml = (score: ReturnType<typeof buildScore>) =>
+  `<div class="bd-parts">${score.parts
+    .map((p) => `<div class="bd-part" title="${esc(p.note)}"><span>${p.label}</span><span class="bd-pbar"><i style="width:${p.points ?? 0}%"></i></span><b class="num">${p.points === null ? "—" : Math.round(p.points)}</b></div>`)
+    .join("")}</div>`;
 
 /** Bar pieces for a stat line: armor, mods, Fonts, fragments (positive parts only), cut off at the total. */
 function segments(l: { armor: number; mods: number; fonts: number; fragments: number; total: number }): [string, number][] {
@@ -575,7 +577,7 @@ function statsBlock(b: Build, c: Ctx) {
   const lines = statLines(b, c);
   const pct = (n: number) => `${(Math.max(0, n) / STAT_MAX) * 100}%`;
   const sum = lines.reduce((n, l) => n + l.total, 0);
-  return `<section class="bd-sumsec"><div class="cap">Stats <span class="bd-capnote">${sum} total · 100 is full benefit, up to 200 enhanced</span></div>
+  return `<section class="bd-sumsec bd-statsec"><div class="cap">Stats <span class="bd-capnote">${sum} total · 100 is full benefit, up to 200 enhanced</span></div>
     <div class="bd-slines">${lines
       .map((l) => {
         const met = l.target > 0 && l.total >= l.target;
@@ -585,7 +587,7 @@ function statsBlock(b: Build, c: Ctx) {
           <span class="bd-sname">${esc(l.name)}</span>
           <span class="bd-sbarwrap"><span class="bd-sbar">${segments(l).map(([k, v]) => `<i class="${k}" style="width:${pct(v)}"></i>`).join("")}
             <s style="left:50%"></s></span>
-            <input class="bd-aim${l.target ? " set" : ""}" type="range" min="0" max="${STAT_MAX}" step="10" value="${l.target}" data-target="${l.hash}" aria-label="${esc(l.name)} aim" aria-valuetext="${l.target ? `Aim ${l.target}` : "No aim"}" title="Drag to set an aim for ${esc(l.name)}; drag to 0 to clear"></span>
+            <input class="bd-aim${l.target ? " set" : ""}" type="range" min="0" max="${STAT_MAX}" step="10" value="${l.target}" data-target="${l.hash}" data-fk="aim-${l.hash}" aria-label="${esc(l.name)} aim" aria-valuetext="${l.target ? `Aim ${l.target}` : "No aim"}" title="Drag to set an aim for ${esc(l.name)}; drag to 0 to clear"></span>
           <b class="num bd-stot${met ? " met" : l.target ? " short" : ""}${l.total < 0 ? " neg" : ""}">${l.total}</b>
           <span class="bd-aimv num">${l.target ? `/ ${l.target}` : ""}</span>
         </div>`;
@@ -616,23 +618,383 @@ function setsBlock(b: Build, c: Ctx) {
     .join("")}${singles.length ? `<p class="small muted">One piece each: ${singles.map(esc).join(", ")}</p>` : ""}</div></section>`;
 }
 
+const notesBox = (b: Build) =>
+  `<textarea id="bd-notes" rows="12" aria-label="Notes" placeholder="How to play it, what it's for, which artifact perks it wants…">${esc(b.notes)}</textarea>`;
+
+/* ---------- Library layout ---------- */
+
+function libraryLayout(b: Build | null, c: Ctx) {
+  const rail = `<aside class="bd-rail glass" aria-label="Your builds">${library(c)}</aside>`;
+  if (!b) return `<div class="bd-lib">${rail}<div class="bd-empty-col">${emptyBuild()}</div></div>`;
+  const sc = b.subclass ? defs!.subclasses[b.subclass] : null;
+  const score = buildScore(b, c);
+  return `<div class="bd-lib">${rail}
+    <section class="bd-main" aria-label="${esc(b.name)}">
+      <header class="bd-head glass" style="--el:var(--${sc?.el ?? "Unknown"})">
+        <div class="bd-head-ico">${img(sc?.i)}</div>
+        <div class="bd-head-text">
+          <div class="eyebrow">${esc(sc?.n ?? CLASS_NAME(b.cls))}${gameBadge(b, c)}</div>
+          <input class="bd-name" id="bd-name" value="${esc(b.name)}" aria-label="Build name" maxlength="80">
+          ${tagsHtml(b)}
+        </div>
+        ${actions(b)}
+      </header>
+      ${tabStrip(b, c)}
+      <div class="bd-tabpane" id="bd-tabpane" role="tabpanel">${tabBody(b, c)}</div>
+    </section>
+    <aside class="bd-stats glass" aria-label="Rating and stats" data-keep="stats">
+      <div class="bd-sumtop">${ring(score.total)}${partsHtml(score)}</div>
+      ${statsBlock(b, c)}
+      ${setsBlock(b, c)}
+    </aside></div>`;
+}
+
+function tabStrip(b: Build, c: Ctx) {
+  const sc = b.subclass ? defs!.subclasses[b.subclass] : null;
+  const filled = (slots: readonly BuildSlot[]) => slots.filter((s) => itemOf(c, b.items[s]?.id)).length;
+  const frags = sc ? socketsOf(sc, "fragments").filter((i) => !isEmptyPlug(defs!.plugs[b.plugs[i]])).length : 0;
+  const mods = ARMOR_SLOTS.reduce((n, s) => n + (b.mods[s] ?? []).filter(Boolean).length, 0);
+  const tabs: [Tab, string, string][] = [
+    ["subclass", "Subclass", sc ? `${sc.el} · ${frags} fragment${frags === 1 ? "" : "s"}` : "Not picked"],
+    ["weapons", "Weapons", `${filled(WEAPON_SLOTS)} of ${WEAPON_SLOTS.length} filled`],
+    ["armor", "Armor", `${filled(ARMOR_SLOTS)} of ${ARMOR_SLOTS.length} filled`],
+    ["mods", "Mods", `${mods} of ${ARMOR_SLOTS.length * MOD_SOCKETS} slots`],
+    ["notes", "Notes", b.notes.trim() ? "Written" : "Empty"],
+  ];
+  return `<div class="bd-tabstrip glass" role="tablist" aria-label="Parts of the build">${tabs
+    .map(([k, label, sub]) => `<button role="tab" data-act="tab" data-tab="${k}" data-fk="tab-${k}" aria-selected="${tab === k}" aria-controls="bd-tabpane"><b>${label}</b><span>${esc(sub)}</span></button>`)
+    .join("")}</div>`;
+}
+
+function tabBody(b: Build, c: Ctx) {
+  const sc = b.subclass ? defs!.subclasses[b.subclass] : null;
+  if (tab === "subclass") return subclassCard(b, sc, c) + abilitiesCard(b, sc, c);
+  if (tab === "notes") return `<section class="bd-card glass bd-notes">${notesBox(b)}</section>`;
+  return `<section class="bd-card glass">${gearPane(b, c, tab)}</section>`;
+}
+
+/* ---------- Loadout layout ---------- */
+
+function loadoutLayout(b: Build | null, c: Ctx) {
+  const mine = builds.filter((x) => x.cls === listCls);
+  const at = b ? [...mine].sort((x, y) => lastUsed(y).localeCompare(lastUsed(x))).findIndex((x) => x.id === b.id) : -1;
+  const sc = b?.subclass ? defs!.subclasses[b.subclass] : null;
+  const head = `<header class="bd-screen-head glass" style="--el:var(--${sc?.el ?? "Unknown"})">
+    <div class="bd-switch">
+      <button class="bd-switchbtn" data-act="switcher" data-fk="switcher" aria-expanded="${switcher}" aria-haspopup="dialog">
+        <span class="bd-bico">${img(sc?.i)}</span><span class="bd-bmeta"><b>${b ? esc(CLASS_NAME(b.cls)) : esc(CLASS_NAME(listCls!))} builds</b><span>${at >= 0 ? `${at + 1} of ${mine.length}` : b ? "Not saved yet" : "Choose one"}</span></span><span class="bd-caret" aria-hidden="true"></span></button>
+      ${switcher ? `<div class="bd-switchpop" role="dialog" aria-label="Your builds">${library(c)}</div>` : ""}
+    </div>
+    ${b
+      ? `<div class="bd-head-text"><input class="bd-name" id="bd-name" value="${esc(b.name)}" aria-label="Build name" maxlength="80"><div class="bd-head-sub">${tagsHtml(b)}<span class="small muted">${sc ? esc(sc.n) : ""}${gameBadge(b, c)}</span></div></div>${actions(b)}`
+      : ""}
+  </header>`;
+  if (!b) return `<div class="bd-screen">${head}${emptyBuild()}</div>`;
+  const score = buildScore(b, c);
+  return `<div class="bd-screen">${head}
+    <div class="bd-columns">
+      <div class="bd-side bd-side-weapons"><div class="cap">Weapons</div>${WEAPON_SLOTS.map((s) => weaponCard(b, c, s)).join("")}${setsBlock(b, c)}</div>
+      <div class="bd-center">${stage(b, sc, c)}${dock ? dockPanel(b, c) : ""}</div>
+      <div class="bd-side bd-side-armor"><div class="cap">Armor and mods</div>${ARMOR_SLOTS.map((s) => armorCard(b, c, s)).join("")}</div>
+    </div>
+    <section class="bd-statbar glass" aria-label="Rating and stats">
+      <div class="bd-statbar-rate">${ring(score.total)}
+        <details class="bd-menu bd-rating"><summary class="linkbtn" data-fk="rating">Rating details</summary><div>${partsHtml(score)}</div></details>
+        <button class="linkbtn" data-act="gear" data-gt="notes" data-fk="notes">Notes${b.notes.trim() ? " ✓" : ""}</button></div>
+      ${statsBlock(b, c)}
+    </section></div>`;
+}
+
+/** The middle of the loadout layout: the subclass, its super in the centre with everything else around it. */
+function stage(b: Build, sc: SubclassDef | null, c: Ctx) {
+  const all = subclassButtons(b, c);
+  if (!sc) return `<section class="bd-stage glass" style="--el:var(--Unknown)">${all}<p class="muted">Pick a subclass to choose its super, abilities, aspects and fragments.</p></section>`;
+  const r = subclassRating(c.ratings, sc);
+  const slots = fragmentSlots(b, defs!);
+  const orb = (i: number) => socketChip(b, sc, i, c, slots, "orb");
+  const g = (k: SocketGroup) => socketsOf(sc, k);
+  const frags = g("fragments");
+  const fragsIn = frags.filter((i, k) => k < slots && !isEmptyPlug(defs!.plugs[b.plugs[i]])).length;
+  const why = r ? ROLES.map(([k, label]) => `${label} ${r.scores[k] ?? "—"}`).join(" · ") + (r.usage ? `. “${r.usage}”` : "") : "";
+  return `<section class="bd-stage glass" style="--el:var(--${sc.el})" data-keep="stage">
+    ${all}
+    <div class="bd-stage-tools">${r ? `<span class="small muted" tabindex="0" data-tip="" data-tiptext="${esc(why)}">Aegis ${tierChip(r.tier)} ${r.total !== null ? `${r.total}/40` : ""}</span>` : "<span></span>"}${popSwitch()}</div>
+    <div class="bd-ring-of">
+      <div>${[...g("melee"), ...g("class")].map(orb).join("")}</div>
+      <div class="bd-super">${g("super").map(orb).join("")}</div>
+      <div>${[...g("grenade"), ...g("movement")].map(orb).join("")}</div>
+    </div>
+    <div class="bd-orbsplit">
+      <div><div class="cap">Aspects <span class="bd-capnote">open ${slots} fragment slot${slots === 1 ? "" : "s"}</span></div>
+        <div class="bd-orbrow">${g("aspects").map(orb).join("")}</div></div>
+      ${g("other").length ? `<div><div class="cap">${sc.el === "Prismatic" ? "Prismatic" : "Also"}</div><div class="bd-orbrow">${g("other").map(orb).join("")}</div></div>` : ""}
+    </div>
+    <div class="cap">Fragments <span class="bd-capnote">${fragsIn} of ${slots} slots used</span></div>
+    <div class="bd-orbrow bd-orbfrags">${frags.map(orb).join("")}</div>
+  </section>`;
+}
+
+function weaponCard(b: Build, c: Ctx, slot: (typeof WEAPON_SLOTS)[number]) {
+  const w = weaponOf(c, b.items[slot]?.id);
+  const score = w ? c.scores.get(w.instanceId) : undefined;
+  const on = dock === "weapons" && pick.weapon === slot;
+  const perks = (w?.columns ?? []).filter((k) => k.active && k.kind !== "other");
+  return `<button class="bd-slotcard${on ? " on" : ""}${w?.rarity === "Exotic" ? " exotic" : ""}" data-act="gear" data-slot="${slot}" data-fk="card-${slot}" aria-label="${esc(`${slot}: ${w ? w.name : "empty"}. Change`)}">
+    <span class="bd-iico">${w ? img(w.icon) : `<span class="bd-plus">+</span>`}${tierChip(weaponTier(w?.instanceId))}</span>
+    <span class="bd-imeta"><span class="cap">${slot}</span><b>${w ? esc(w.name) : b.items[slot] ? "Missing item" : "Choose a weapon"}</b>${w ? `<span class="sm">${esc(w.type)} · <span class="el" style="color:var(--${esc(w.element)})"><i></i><span>${esc(w.element)}</span></span></span>` : ""}
+      ${perks.length ? `<span class="bd-miniperks">${perks.map((k) => `<span title="${esc(`${PERK_KIND[k.kind] ?? "Perk"}: ${k.active}`)}">${img(k.icons?.[k.active!], k.active!)}</span>`).join("")}</span>` : ""}</span>
+    ${score !== undefined ? `<span class="bd-iscore" title="Vault score">${score}</span>` : ""}</button>`;
+}
+
+function armorCard(b: Build, c: Ctx, slot: GearSlot) {
+  const a = armorOf(c, b.items[slot]?.id);
+  const score = a ? c.scores.get(a.instanceId) : undefined;
+  const mods = b.mods[slot] ?? Array(MOD_SOCKETS).fill(0);
+  const used = modEnergy(mods, defs!);
+  const on = (dock === "armor" || dock === "mods") && pick.armor === slot;
+  return `<div class="bd-slotcard bd-armorslot${on ? " on" : ""}${a?.rarity === "Exotic" ? " exotic" : ""}">
+    <button class="bd-rowbtn" data-act="gear" data-slot="${slot}" data-fk="card-${slot}" aria-label="${esc(`${slot}: ${a ? a.name : "empty"}. Change`)}">
+      <span class="bd-iico">${a ? img(a.icon) : `<span class="bd-plus">+</span>`}${a?.gearTier ? `<span class="tier tU">T${a.gearTier}</span>` : ""}</span>
+      <span class="bd-imeta"><span class="cap">${slot}</span><b>${a ? esc(a.name) : b.items[slot] ? "Missing item" : `Choose ${slot === "Arms" ? "arms" : slot.toLowerCase()}`}</b>${a ? `<span class="sm">${esc([a.archetype ?? "Legacy", a.setName ?? "", `${a.statTotal} total`].filter(Boolean).join(" · "))}</span>` : ""}</span>
+      ${score !== undefined ? `<span class="bd-iscore" title="Vault score">${score}</span>` : ""}</button>
+    <div class="bd-modline">${mods
+      .map((h, k) => {
+        const p = h ? defs!.plugs[h] : undefined;
+        const kind = k === 0 ? "General" : slot;
+        return `<button class="bd-mod${p ? "" : " is-empty"}" data-act="gear" data-gt="mods" data-slot="${slot}" data-fk="mod-${slot}-${k}"${p ? ` data-tip="" data-tipplug="${p.h}"` : ""} aria-label="${esc(p ? `${kind} mod: ${p.n}, ${p.cost ?? 0} energy. Change` : `Add a ${kind.toLowerCase()} mod`)}">${p ? img(p.i) : `<span class="bd-plus">${k === 0 ? "G" : "+"}</span>`}</button>`;
+      })
+      .join("")}<span class="bd-energy${used > ARMOR_ENERGY ? " over" : ""}" title="Mod energy used"><span style="width:${Math.min(100, (used / ARMOR_ENERGY) * 100)}%"></span><b class="num">${used}/${ARMOR_ENERGY}</b></span></div>
+  </div>`;
+}
+
+/** The picker (or notes) over the middle of the loadout layout, so weapons and armor stay in view. */
+function dockPanel(b: Build, c: Ctx) {
+  const title = dock === "notes" ? "Notes" : dock === "weapons" ? `${pick.weapon} weapon` : dock === "armor" ? pick.armor : `${pick.armor} mods`;
+  return `<section class="bd-dock" role="region" aria-label="${esc(title)}" data-keep="dock">
+    <div class="bd-dock-head"><h3>${esc(title)}</h3><button class="btn ghost bd-sm" data-act="dockclose" data-fk="dockclose">Close</button></div>
+    ${dock === "notes" ? notesBox(b) : gearPane(b, c, dock!, false)}
+  </section>`;
+}
+
+/* ---------- Picking gear and mods ---------- */
+
+/**
+ * The gear picker for one tab. The library layout shows the slot switcher and the equipped item's full details
+ * above the list; the loadout layout already has both on screen, so it shows the list alone.
+ */
+function gearPane(b: Build, c: Ctx, kind: GearTab, full = true) {
+  if (kind === "mods") return `${modSockets(b, full ? ARMOR_SLOTS : [pick.armor])}${picker(b, c, kind)}`;
+  const slot: BuildSlot = kind === "weapons" ? pick.weapon : pick.armor;
+  const has = !!itemOf(c, b.items[slot]?.id);
+  const remove = b.items[slot] ? `<button class="linkbtn bd-clear" data-act="gclear" data-slot="${slot}" data-fk="clear">Remove from this build</button>` : "";
+  if (!full) return `${remove}${picker(b, c, kind)}`;
+  const slots = kind === "weapons" ? WEAPON_SLOTS : ARMOR_SLOTS;
+  return `<div class="bd-slots" style="--n:${slots.length}">${slots
+    .map((s) => {
+      const x = itemOf(c, b.items[s]?.id);
+      const score = x ? c.scores.get(x.instanceId) : undefined;
+      return `<button class="bd-slotbtn${x?.rarity === "Exotic" ? " exotic" : ""}" data-act="slot" data-slot="${s}" data-fk="slot-${s}" aria-pressed="${s === slot}" title="${esc(x?.name ?? `Choose ${s}`)}">
+        <span class="bd-iico">${x ? img(x.icon) : `<span class="bd-plus">+</span>`}${kind === "weapons" ? tierChip(weaponTier(x?.instanceId)) : ""}</span>
+        <span class="cap">${s}</span><b>${x ? esc(x.name) : "Empty"}</b>${score !== undefined ? `<span class="bd-iscore">${score}</span>` : ""}</button>`;
+    })
+    .join("")}</div>
+    ${has ? `<div class="${kind === "armor" ? "bd-armorcard" : "bd-wlist"}">${kind === "weapons" ? weaponRow(b, c, pick.weapon) : armorRow(b, c, pick.armor)}</div>` : ""}
+    ${remove}${picker(b, c, kind)}`;
+}
+
+function modSockets(b: Build, slots: readonly GearSlot[]) {
+  return `<div class="bd-tmodlist">${slots.map((s) => {
+    const mods = b.mods[s] ?? Array(MOD_SOCKETS).fill(0);
+    const used = modEnergy(mods, defs!);
+    return `<div class="bd-tmods${pick.armor === s ? " on" : ""}"><button class="bd-tmlabel" data-act="slot" data-slot="${s}" data-fk="modslot-${s}" aria-pressed="${pick.armor === s}">${s}</button>${Array.from({ length: MOD_SOCKETS }, (_, k) => {
+      const p = mods[k] ? defs!.plugs[mods[k]] : undefined;
+      return p
+        ? `<button class="bd-mod" data-act="gunmod" data-slot="${s}" data-k="${k}" data-fk="sock-${s}-${k}" title="${esc(`${p.n}: click to remove`)}" aria-label="Remove ${esc(p.n)}">${img(p.i)}${p.cost ? `<i>${p.cost}</i>` : ""}</button>`
+        : `<button class="bd-mod is-empty" data-act="slot" data-slot="${s}" data-fk="sock-${s}-${k}" aria-label="Add a mod to ${s}"><span class="bd-plus">${k === 0 ? "G" : "+"}</span></button>`;
+    }).join("")}<span class="bd-energy${used > ARMOR_ENERGY ? " over" : ""}" title="Mod energy used"><span style="width:${Math.min(100, (used / ARMOR_ENERGY) * 100)}%"></span><b class="num">${used}/${ARMOR_ENERGY}</b></span></div>`;
+  }).join("")}</div>`;
+}
+
+const pickSorts = (kind: GearTab, c: Ctx): [string, string][] =>
+  kind === "weapons" ? [["score", "Vault score"], ["tier", "Aegis tier"], ["name", "Name"]]
+  : kind === "armor" ? [["score", "Vault score"], ["total", "Stat total"], ...STAT_HASHES.map((h): [string, string] => [`s${h}`, `${c.statNames[h]} stat`]), ["name", "Name"]]
+  : [["name", "Name"], ["cost", "Energy cost"]];
+
+const pickFilters = (kind: GearTab): [string, string][] =>
+  kind === "weapons" ? [["all", "All"], ["exotic", "Exotic"], ...["Kinetic", "Arc", "Solar", "Void", "Stasis", "Strand"].map((e): [string, string] => [e, e])]
+  : kind === "armor" ? [["all", "All"], ["exotic", "Exotic"], ["legendary", "Legendary"], ["t5", "Tier 5"]]
+  : [["all", "All"], ["stat", "Stat mods"], ["general", "General"], ["slot", `${pick.armor} only`]];
+
+function picker(b: Build, c: Ctx, kind: GearTab) {
+  const sorts = pickSorts(kind, c);
+  if (!sorts.some(([k]) => k === pick.sort)) pick.sort = sorts[0][0];
+  const filters = pickFilters(kind);
+  if (!filters.some(([k]) => k === pick.filter)) pick.filter = "all";
+  const what = kind === "weapons" ? `for the ${pick.weapon} slot` : kind === "armor" ? `for ${pick.armor}` : `mods for ${pick.armor}`;
+  return `<div class="bd-picker">
+    <div class="bd-picker-head"><span class="cap">Choose ${esc(what)}</span>
+      <input class="bd-input" id="bd-pq" type="search" placeholder="Search" aria-label="Search" value="${esc(pick.q)}">
+      <select id="bd-psort" aria-label="Sort by">${sorts.map(([k, l]) => `<option value="${k}"${k === pick.sort ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
+    <div class="subchips">${filters.map(([k, l]) => `<button class="subchip" data-act="gfilter" data-f="${esc(k)}" data-fk="f-${esc(k)}" aria-pressed="${k === pick.filter}">${esc(l)}</button>`).join("")}</div>
+    <p class="small bd-gnote" aria-live="polite">${esc(pick.note)}</p>
+    <div class="bd-glist" id="bd-plist" data-kind="${kind}" data-keep="list-${kind}-${kind === "weapons" ? pick.weapon : pick.armor}" role="listbox" aria-multiselectable="${kind === "mods"}" aria-label="Choices">${pickRows(b, c, kind)}</div>
+    ${kind === "mods" ? `<div class="bd-gdetail" id="bd-gdetail"><p class="small muted">Point at a mod to see what it does.</p></div>` : ""}
+  </div>`;
+}
+
+function pickItems(c: Ctx, kind: "weapons" | "armor"): (WeaponRecord | ArmorRecord)[] {
+  const slot = kind === "weapons" ? pick.weapon : pick.armor;
+  const cls = CLASS_NAME(cur!.cls);
+  const q = pick.q.trim().toLowerCase();
+  const list: (WeaponRecord | ArmorRecord)[] = kind === "weapons" ? c.vault.weapons : c.vault.armor.filter((a) => a.classType === cls || a.classType === "Any");
+  const pass = (x: WeaponRecord | ArmorRecord) => {
+    if (x.slot !== slot) return false;
+    if (pick.filter === "exotic" && x.rarity !== "Exotic") return false;
+    if (pick.filter === "legendary" && x.rarity === "Exotic") return false;
+    if (pick.filter === "t5" && (x.kind !== "armor" || x.gearTier !== 5)) return false;
+    if (x.kind === "weapon" && !["all", "exotic"].includes(pick.filter) && x.element !== pick.filter) return false;
+    if (!q) return true;
+    const text = x.kind === "weapon" ? `${x.name} ${x.type} ${x.element} ${x.frame}` : `${x.name} ${x.archetype} ${x.setName}`;
+    return `${text} ${x.rarity}`.toLowerCase().includes(q);
+  };
+  const score = (x: WeaponRecord | ArmorRecord) => c.scores.get(x.instanceId) ?? -1;
+  const key: Record<string, (x: WeaponRecord | ArmorRecord) => number> = {
+    score,
+    tier: (x) => TIER_POINTS[weaponTier(x.instanceId) ?? ""] ?? -1,
+    total: (x) => (x.kind === "armor" ? x.statTotal : 0),
+  };
+  const by = pick.sort.startsWith("s") && pick.sort !== "score" ? (x: WeaponRecord | ArmorRecord) => (x.kind === "armor" ? x.stats[c.statNames[Number(pick.sort.slice(1))]] ?? 0 : 0) : key[pick.sort];
+  const out = list.filter(pass);
+  return pick.sort === "name" ? out.sort((x, y) => x.name.localeCompare(y.name)) : out.sort((x, y) => by(y) - by(x) || score(y) - score(x));
+}
+
+function pickMods(): PlugDef[] {
+  const q = pick.q.trim().toLowerCase();
+  const pcis = pick.filter === "general" ? [GENERAL_PCI] : pick.filter === "slot" ? [MOD_PCI[pick.armor]] : [MOD_PCI[pick.armor], GENERAL_PCI];
+  const out = pcis
+    .flatMap((pci) => defs!.mods[pci] ?? [])
+    .map((h) => defs!.plugs[h])
+    .filter((p): p is PlugDef => !!p && !isEmptyPlug(p) && (pick.filter !== "stat" || !!p.st?.length) && (!q || `${p.n} ${p.d}`.toLowerCase().includes(q)));
+  return pick.sort === "cost" ? out.sort((x, y) => (y.cost ?? 0) - (x.cost ?? 0) || x.n.localeCompare(y.n)) : out.sort((x, y) => x.n.localeCompare(y.n));
+}
+
+function pickRows(b: Build, c: Ctx, kind: GearTab) {
+  if (kind === "mods") {
+    const mods = b.mods[pick.armor] ?? [];
+    const free = ARMOR_ENERGY - modEnergy(mods, defs!);
+    return (
+      pickMods()
+        .map((p) => {
+          const n = mods.filter((h) => h === p.h).length;
+          const cant = (p.cost ?? 0) > free;
+          return `<button class="bd-grow bd-gmod${n ? " on" : ""}${cant ? " dim" : ""}" role="option" aria-selected="${n > 0}" data-act="gmod" data-h="${p.h}" data-fk="pmod-${p.h}" title="${esc(cant ? `Needs ${p.cost} energy, ${free} free on ${pick.armor}` : p.n)}">
+            <span class="bd-iico">${img(p.i)}${p.cost ? `<span class="bd-cost">${p.cost}</span>` : ""}</span>
+            <span class="bd-gmeta"><b>${esc(p.n)}</b><span>${p.c === GENERAL_PCI ? "General" : esc(pick.armor)}${p.st ? " · " + p.st.map(([h, v]) => `+${v} ${esc(c.statNames[h])}`).join(", ") : ""}${clarity[p.h] ? " · Clarity" : ""}</span></span>
+            ${n ? `<span class="bd-count num">×${n}</span>` : ""}</button>`;
+        })
+        .join("") || `<p class="small muted">Nothing matches.</p>`
+    );
+  }
+  const all = pickItems(c, kind);
+  const picked = new Set(Object.values(b.items).map((x) => x?.id));
+  return (
+    all
+      .slice(0, pick.shown)
+      .map((x) => {
+        const score = c.scores.get(x.instanceId);
+        const on = picked.has(x.instanceId);
+        const sub =
+          x.kind === "weapon"
+            ? `${x.type} · <span class="el" style="color:var(--${esc(x.element)})"><i></i><span>${esc(x.element)}</span></span>`
+            : `${esc(x.archetype ?? "Legacy")}${x.setName ? ` · ${esc(x.setName)}` : ""}`;
+        const stats =
+          x.kind === "armor"
+            ? `<span class="bd-gstats">${STAT_HASHES.map((h) => {
+                const v = x.stats[c.statNames[h]] ?? 0;
+                return `<span class="${v >= 25 ? "hi" : v <= 0 ? "lo" : ""}" title="${esc(c.statNames[h])}"><i>${esc((c.statNames[h] ?? "").slice(0, 3))}</i>${v}</span>`;
+              }).join("")}<span class="tot" title="Stat total"><i>Tot</i>${x.statTotal}</span></span>`
+            : `<span></span>`;
+        return `<button class="bd-grow${on ? " on" : ""}${x.rarity === "Exotic" ? " exotic" : ""}" role="option" aria-selected="${on}" data-act="gpick" data-id="${esc(x.instanceId)}" data-fk="pick-${esc(x.instanceId)}">
+          <span class="bd-iico">${img(x.icon)}${x.kind === "weapon" ? tierChip(weaponTier(x.instanceId)) : x.gearTier ? `<span class="tier tU">T${x.gearTier}</span>` : ""}</span>
+          <span class="bd-gmeta"><b>${esc(x.name)}</b><span>${sub} · ${esc(where(x.location))}</span></span>
+          ${stats}${score !== undefined ? `<span class="bd-iscore" title="Vault score">${score}</span>` : `<span></span>`}<span class="bd-check" aria-hidden="true"></span></button>`;
+      })
+      .join("") + (all.length > pick.shown ? `<button class="btn ghost bd-more" data-act="gmore" data-fk="more">Show all ${all.length}</button>` : "") || `<p class="small muted">Nothing matches.</p>`
+  );
+}
+
+/** Redraws only the picker's list, so typing in its search box keeps the focus and the caret. */
+function redrawRows() {
+  const box = panel?.querySelector<HTMLElement>("#bd-plist");
+  if (box && cur) box.innerHTML = pickRows(cur, ctx(), box.dataset.kind as GearTab);
+}
+
+/** Opens the picker for a slot: its tab in the library layout, the panel in the loadout layout. */
+function openSlot(slot: BuildSlot | undefined, kind?: GearTab | "notes") {
+  kind ??= slot && isArmorSlot(slot) ? "armor" : "weapons";
+  if (slot && isWeaponSlot(slot)) pick.weapon = slot as (typeof WEAPON_SLOTS)[number];
+  if (slot && isArmorSlot(slot)) pick.armor = slot;
+  resetPick();
+  closePop();
+  if (layout === "library") tab = kind;
+  else dock = kind;
+  draw();
+  if (layout === "loadout") panel?.querySelector<HTMLElement>(".bd-dock")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+/** A click on an item in the list: put it in the build, or take it out if it's already there. */
+function pickItem(id: string) {
+  const c = ctx();
+  const x = itemOf(c, id);
+  if (!cur || !x || x.slot === "Unknown") return;
+  const s = x.slot as BuildSlot;
+  pick.note = "";
+  if (cur.items[s]?.id === x.instanceId) {
+    delete cur.items[s];
+    pick.note = `${s} cleared.`;
+  } else {
+    const clash = exoticClash(cur, c, s, x);
+    if (clash) (delete cur.items[clash]), (pick.note = `Only one exotic ${x.kind}: took it out of ${clash}.`);
+    cur.items[s] = { id: x.instanceId, hash: x.itemHash };
+  }
+  touch();
+}
+
+function pickMod(hash: number) {
+  if (!cur) return;
+  const p = defs!.plugs[hash];
+  const mods = [...(cur.mods[pick.armor] ?? Array(MOD_SOCKETS).fill(0))];
+  const k = p.c === GENERAL_PCI ? (mods[0] ? -1 : 0) : mods.findIndex((h, j) => j > 0 && !h);
+  const free = ARMOR_ENERGY - modEnergy(mods, defs!);
+  pick.note = k < 0 ? `No free ${p.c === GENERAL_PCI ? "general" : pick.armor} socket: click the mod above to remove it.` : (p.cost ?? 0) > free ? `${p.n} needs ${p.cost} energy; ${pick.armor} has ${free} free.` : "";
+  if (pick.note) return draw();
+  mods[k] = p.h;
+  cur.mods[pick.armor] = mods;
+  touch();
+}
+
 /* ---------- Subclass ---------- */
 
-/** Subclass choice and Aegis's view of it. The slots themselves are in the Abilities card below. */
-function subclassCard(b: Build, sc: SubclassDef | null, c: Ctx) {
+/** The subclass choice: one button per element, with Aegis's tier. */
+function subclassButtons(b: Build, c: Ctx) {
   const all = Object.values(defs!.subclasses)
     .filter((s) => s.cls === b.cls)
     .sort((x, y) => EL_ORDER.indexOf(x.el) - EL_ORDER.indexOf(y.el));
   const char = charFor(profile, b.cls);
   const owned = (s: SubclassDef) => !char || char.subclasses.some((x) => x.hash === s.h);
-  const picker = `<div class="bd-els" role="radiogroup" aria-label="Subclass">${all
+  return `<div class="bd-els" role="radiogroup" aria-label="Subclass">${all
     .map((s) => {
       const r = subclassRating(c.ratings, s);
-      return `<button class="bd-el${s.h === b.subclass ? " on" : ""}" role="radio" aria-checked="${s.h === b.subclass}" data-act="subclass" data-h="${s.h}" style="--el:var(--${s.el})"
+      return `<button class="bd-el${s.h === b.subclass ? " on" : ""}" role="radio" aria-checked="${s.h === b.subclass}" data-act="subclass" data-h="${s.h}" data-fk="sub-${s.h}" aria-label="${esc(`${s.el}${r ? `, Aegis tier ${r.tier}` : ""}`)}" style="--el:var(--${s.el})"
         ${owned(s) ? `data-tip="${s.h}" aria-describedby="bd-tip"` : `title="Not unlocked on this character" disabled`}>
         ${img(s.i)}<span>${esc(s.el)}</span>${tierChip(r?.tier)}</button>`;
     })
     .join("")}</div>`;
+}
+
+/** Subclass choice and Aegis's view of it. The slots themselves are in the Abilities card below. */
+function subclassCard(b: Build, sc: SubclassDef | null, c: Ctx) {
+  const picker = subclassButtons(b, c);
   if (!sc) return `<section class="bd-card glass bd-subclass"><div class="bd-card-head"><h3>Subclass</h3></div>${picker}<p class="small muted">Pick a subclass to choose its super, abilities, aspects and fragments.</p></section>`;
   const r = subclassRating(c.ratings, sc);
   return `<section class="bd-card glass bd-subclass" style="--el:var(--${sc.el})">
@@ -643,7 +1005,11 @@ function subclassCard(b: Build, sc: SubclassDef | null, c: Ctx) {
   </section>`;
 }
 
-/** The subclass's slots, laid out like the game: super and aspects, then grenade, melee and class ability, then the small slots, then fragments. */
+const popSwitch = () =>
+  `<span class="bd-popmode"><span class="small muted">${popMode === "hover" ? "Rest on a slot, or click it, to change it" : "Click a slot to change it"}</span>
+    <span class="seg" role="group" aria-label="Open slot pickers on">${(["hover", "click"] as const).map((m) => `<button data-act="popmode" data-m="${m}" data-fk="pm-${m}" aria-pressed="${popMode === m}">${m === "hover" ? "Hover" : "Click"}</button>`).join("")}</span></span>`;
+
+/** The subclass's slots: super and abilities, then aspects, then fragments. */
 function abilitiesCard(b: Build, sc: SubclassDef | null, c: Ctx) {
   if (!sc) return "";
   const slots = fragmentSlots(b, defs!);
@@ -651,33 +1017,20 @@ function abilitiesCard(b: Build, sc: SubclassDef | null, c: Ctx) {
   const chip = (i: number, kind: ChipKind) => socketChip(b, sc, i, c, slots, kind);
   const frags = group("fragments");
   const fragsIn = frags.filter((i, k) => k < slots && !isEmptyPlug(defs!.plugs[b.plugs[i]])).length;
-  const extras = group("other");
   return `<section class="bd-card glass bd-abilities" style="--el:var(--${sc.el})">
-    <div class="bd-card-head"><h3>Abilities</h3>
-      <span class="bd-popmode"><span class="small muted">${popMode === "hover" ? "Rest the pointer on a slot, or tap it, to change it" : "Click or tap a slot to change it"}</span>
-        <span class="seg" role="group" aria-label="Open slot pickers on">${(["hover", "click"] as const).map((m) => `<button data-act="popmode" data-m="${m}" aria-pressed="${popMode === m}">${m === "hover" ? "Hover" : "Click"}</button>`).join("")}</span></span></div>
-    <div class="bd-sclayout">
-      <div class="bd-sc-left">
-        ${group("super").map((i) => chip(i, "super")).join("")}
-        <div class="bd-sc-aspects"><div class="cap">Aspects <span class="bd-capnote">open ${slots} fragment slot${slots === 1 ? "" : "s"}</span></div>${group("aspects").map((i) => chip(i, "wide")).join("")}</div>
-        <div class="bd-fragsec">
-          <div class="cap">Fragments <span class="bd-capnote">${fragsIn} of ${slots} slots used</span></div>
-          <div class="bd-frags">${frags.map((i) => chip(i, "pill")).join("")}</div>
-          ${slots ? `<div class="bd-fragbtn"><button class="btn bd-sm" data-pop="${frags[0]}" aria-haspopup="dialog">Modify fragments</button></div>` : ""}
-        </div>
-      </div>
-      <div class="bd-sc-right">
-        <div class="bd-sc-stack">${[...group("grenade"), ...group("melee"), ...group("class")].map((i) => chip(i, "wide")).join("")}</div>
-        <div class="bd-sc-small">
-          ${group("movement").map((i) => `<div class="bd-sc-sq">${chip(i, "square")}</div>`).join("")}
-          ${extras.length ? `<div class="bd-sc-sq bd-sc-extras"><div class="bd-sc-sqrow">${extras.map((i) => chip(i, "square")).join("")}</div><span class="bd-sc-extra">${esc(sc.el)} extras</span></div>` : ""}
-        </div>
-      </div>
+    <div class="bd-card-head"><h3>Abilities</h3>${popSwitch()}</div>
+    <div class="bd-abgrid">${(["super", "grenade", "melee", "class", "movement", "other"] as const).flatMap(group).map((i) => chip(i, "wide")).join("")}</div>
+    <div class="cap">Aspects <span class="bd-capnote">open ${slots} fragment slot${slots === 1 ? "" : "s"}</span></div>
+    <div class="bd-abgrid">${group("aspects").map((i) => chip(i, "wide")).join("")}</div>
+    <div class="bd-fragsec">
+      <div class="cap">Fragments <span class="bd-capnote">${fragsIn} of ${slots} slots used</span></div>
+      <div class="bd-frags">${frags.map((i) => chip(i, "pill")).join("")}</div>
+      ${slots ? `<div class="bd-fragbtn"><button class="btn bd-sm" data-pop="${frags[0]}" aria-haspopup="dialog">Modify fragments</button></div>` : ""}
     </div>
   </section>`;
 }
 
-type ChipKind = "super" | "wide" | "square" | "pill";
+type ChipKind = "wide" | "pill" | "orb";
 
 /** The first sentence or line of a plug's description, for the space beside its icon. */
 const blurb = (p?: PlugDef) => (p?.d ?? "").split(/\n/)[0].replace(/\[[^\]]+\]\s*/g, "").replace(/^[\s:;,.-]+/, "").trim();
@@ -692,19 +1045,19 @@ function socketChip(b: Build, sc: SubclassDef, i: number, c: Ctx, slots: number,
   const label = s.group === "other" ? p?.t ?? GROUP_LABEL.other : GROUP_LABEL[s.group];
   const name = empty ? (off ? "Locked" : kind === "pill" ? "Empty slot" : "Empty") : p?.n ?? "";
   const icon = empty ? `<span class="bd-plus">${off ? LOCK : "+"}</span>` : img(p?.i);
-  const desc = !empty && kind !== "square" ? blurb(p) : "";
+  const desc = !empty && kind === "wide" ? blurb(p) : "";
   const stats = (p?.st ?? []).map(([h, v]) => statChip(h, v)).join("");
   const inner =
-    kind === "square"
-      ? `<span class="bd-sico">${icon}</span><span class="bd-sqlabel">${esc(label)}</span><span class="bd-sqname">${esc(name)}</span>`
-      : kind === "super"
-        ? `<span class="cap">Super</span><span class="bd-sico">${icon}</span><b>${esc(name)}</b>${desc ? `<span class="bd-cdesc">${esc(desc)}</span>` : ""}`
-        : `<span class="bd-sico">${icon}${rated ? tierChip(rated.tier) : ""}</span>
+    kind === "orb"
+      ? `<span class="bd-sico">${icon}${rated ? tierChip(rated.tier) : ""}</span><b>${esc(name)}</b>${s.group === "fragments" ? stats : `<span class="cap">${esc(label)}</span>`}`
+      : `<span class="bd-sico">${icon}${rated ? tierChip(rated.tier) : ""}</span>
     <span class="bd-cmeta">${kind === "pill" ? "" : `<span class="cap">${esc(label)}</span>`}<b>${esc(name)}</b>${stats}${desc ? `<span class="bd-cdesc">${esc(desc)}</span>` : ""}</span>`;
   const cls = `bd-chip bd-k-${kind}${empty ? " is-empty" : ""}`;
+  // An orb has no room for the description, so it shows it on hover.
+  const about = kind === "orb" && !empty && p ? ` title="${esc(`${p.n}: ${blurb(p)}`)}"` : "";
   if (locked || off)
     return `<span class="${cls} ${off ? "off" : "fixed"}" ${off ? `title="Pick aspects with more fragment slots to use this one"` : `data-tip="" data-tiptext="${esc(`${label}: ${p?.n ?? ""}. Fixed for this subclass.`)}" tabindex="0"`}>${inner}</span>`;
-  return `<button class="${cls}${pop?.i === i ? " open" : ""}" data-pop="${i}" aria-haspopup="dialog" aria-expanded="${pop?.i === i}" aria-label="${esc(`${label}: ${empty ? "empty" : p?.n}. Change`)}">${inner}</button>`;
+  return `<button class="${cls}${pop?.i === i ? " open" : ""}" data-pop="${i}"${popMode === "click" ? about : ""} aria-haspopup="dialog" aria-expanded="${pop?.i === i}" aria-label="${esc(`${label}: ${empty ? "empty" : p?.n}. Change`)}">${inner}</button>`;
 }
 
 const LOCK = `<svg class="bd-lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z"/></svg>`;
@@ -977,21 +1330,7 @@ function pickPlug(h: number) {
   touch();
 }
 
-/* ---------- Gear and mods (main column) ---------- */
-
-function weaponsCard(b: Build, c: Ctx) {
-  return `<section class="bd-card glass bd-weapons">
-    <div class="bd-card-head"><h3>Weapons</h3><button class="btn primary bd-sm" data-act="gear">Choose gear and mods</button></div>
-    <div class="bd-wlist">${WEAPON_SLOTS.map((slot) => weaponRow(b, c, slot)).join("")}</div>
-  </section>`;
-}
-
-function armorCard(b: Build, c: Ctx) {
-  return `<section class="bd-card glass bd-armorcard">
-    <div class="bd-card-head"><h3>Armor and mods</h3><span class="small muted">${ARMOR_ENERGY} mod energy each · point at a mod to see what it does</span><button class="btn primary bd-sm" data-act="gear" data-slot="Helmet">Choose armor and mods</button></div>
-    <div class="bd-alist">${ARMOR_SLOTS.map((slot) => armorRow(b, c, slot)).join("")}</div>
-  </section>`;
-}
+/* ---------- One equipped item in full ---------- */
 
 const PERK_KIND: Record<string, string> = { barrel: "Barrel", magazine: "Magazine", perk1: "Trait 1", perk2: "Trait 2", origin: "Origin trait", other: "Perk" };
 
@@ -1042,7 +1381,7 @@ function armorRow(b: Build, c: Ctx, slot: GearSlot) {
   </div>`;
 }
 
-/* ---------- Drawer (gear picker, equip plan, export, import) ---------- */
+/* ---------- Drawer (equip plan, export, import) ---------- */
 
 function drawer(): { el: HTMLElement; scrim: HTMLElement } {
   let el = document.getElementById("bd-drawer");
@@ -1053,26 +1392,13 @@ function drawer(): { el: HTMLElement; scrim: HTMLElement } {
     scrim = document.getElementById("bd-scrim")!;
     scrim.onclick = closeDrawer;
     el.addEventListener("click", onDrawerClick);
-    el.addEventListener("input", (e) => {
-      if ((e.target as HTMLElement).id === "bd-gq" && gear) (gear.q = (e.target as HTMLInputElement).value), (gear.shown = LIST_PAGE), drawGearList();
-    });
-    el.addEventListener("change", (e) => {
-      if ((e.target as HTMLElement).id === "bd-gsort" && gear) return (gear.sort = (e.target as HTMLSelectElement).value), drawGearList();
-      onDrawerChange(e);
-    });
-    el.addEventListener("pointerover", (e) => {
-      const t = (e.target as HTMLElement).closest<HTMLElement>("[data-dact=gmod]");
-      const d = document.getElementById("bd-gdetail");
-      const p = t && defs!.plugs[Number(t.dataset.h)];
-      if (p && d) d.innerHTML = plugDetail(p, "other", null, true);
-    });
+    el.addEventListener("change", (e) => onDrawerChange(e));
     window.addEventListener("keydown", (e: KeyboardEvent) => e.key === "Escape" && el!.classList.contains("open") && closeDrawer());
   }
   return { el, scrim: scrim! };
 }
-function openDrawer(html: string, wide = false) {
+function openDrawer(html: string) {
   const d = drawer();
-  d.el.classList.toggle("bd-wide", wide);
   d.el.innerHTML = `<button class="d-close" aria-label="Close" data-dact="close">✕</button>${html}`;
   d.el.scrollTop = 0;
   d.el.classList.add("open");
@@ -1083,7 +1409,6 @@ function closeDrawer() {
   const d = drawer();
   d.el.classList.remove("open");
   d.scrim.classList.remove("open");
-  gear = null;
 }
 
 function onDrawerClick(e: Event) {
@@ -1095,305 +1420,6 @@ function onDrawerClick(e: Event) {
 }
 const DRAWER_ACTIONS: Record<string, (t: HTMLElement) => void> = { addplug: addPlugToCur };
 let onDrawerChange: (e: Event) => void = () => {};
-
-/* ---------- Gear picker: every slot from one list, applied at once ---------- */
-
-type GearTab = "weapons" | "armor" | "mods";
-const LIST_PAGE = 120;
-let gear: {
-  tab: GearTab;
-  /** Slot filter on the weapons and armor tabs ("all" or a slot). */
-  slot: string;
-  /** The armor piece the mods tab adds to. */
-  target: GearSlot;
-  filter: string;
-  sort: string;
-  q: string;
-  shown: number;
-  /** The picks so far; the build changes only on Apply. */
-  items: Build["items"];
-  mods: Build["mods"];
-  note: string;
-} | null = null;
-
-const staged = (): Build => ({ ...cur!, items: gear!.items, mods: gear!.mods });
-
-function openGear(tab: GearTab = "weapons", slot = "all") {
-  const b = cur!;
-  gear = { tab, slot, target: isArmorSlot(slot) ? slot : "Helmet", filter: "all", sort: "score", q: "", shown: LIST_PAGE, items: structuredClone(b.items), mods: structuredClone(b.mods), note: "" };
-  if (tab === "mods") gear.slot = "all";
-  openDrawer(`<div class="bd-gp">
-    <header class="bd-gp-head"><div class="eyebrow">${esc(CLASS_NAME(b.cls))} · ${esc(b.name)}</div><h2>Gear and mods</h2>
-      <p class="small muted">Pick for as many slots as you like. Nothing changes until you apply.</p></header>
-    <div class="bd-gp-body">
-      <div class="bd-gp-pick">
-        <div class="bd-tabs" role="tablist" aria-label="What to pick">${(["weapons", "armor", "mods"] as GearTab[]).map((t) => `<button class="bd-tab" role="tab" data-dact="gtab" data-gt="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join("")}</div>
-        <div class="bd-gp-tools"><input class="bd-input" id="bd-gq" type="search" placeholder="Search" aria-label="Search"><label class="bd-sortl"><span class="sr">Sort by</span><select id="bd-gsort" title="Sort by"></select></label></div>
-        <div class="subchips" id="bd-gslots"></div>
-        <div class="subchips" id="bd-gfilters"></div>
-        <div class="bd-glist" id="bd-glist" role="listbox" aria-multiselectable="true" aria-label="Choices"></div>
-      </div>
-      <aside class="bd-gp-tray" id="bd-gtray" aria-label="Your picks"></aside>
-    </div>
-    <div class="bd-pfoot"><button class="btn primary" data-dact="gapply" id="bd-gapply">Apply</button><button class="btn ghost" data-dact="greset">Reset</button><button class="btn ghost" data-dact="close">Cancel</button></div>
-  </div>`, true);
-  drawGear();
-}
-
-function drawGear() {
-  if (!gear) return;
-  for (const t of document.querySelectorAll<HTMLElement>("#bd-drawer [data-dact=gtab]")) t.setAttribute("aria-selected", String(t.dataset.gt === gear.tab));
-  const sorts: [string, string][] =
-    gear.tab === "weapons" ? [["score", "Vault score"], ["tier", "Aegis tier"], ["name", "Name"]]
-    : gear.tab === "armor" ? [["score", "Vault score"], ["total", "Stat total"], ...STAT_HASHES.map((h): [string, string] => [`s${h}`, `${ctx().statNames[h]} stat`]), ["name", "Name"]]
-    : [["name", "Name"], ["cost", "Energy cost"]];
-  if (!sorts.some(([k]) => k === gear!.sort)) gear.sort = sorts[0][0];
-  document.getElementById("bd-gsort")!.innerHTML = sorts.map(([k, l]) => `<option value="${k}"${k === gear!.sort ? " selected" : ""}>${esc(l)}</option>`).join("");
-  const slotChips =
-    gear.tab === "mods"
-      ? ARMOR_SLOTS.map((s) => [s, s] as [string, string])
-      : [["all", "All slots"] as [string, string], ...(gear.tab === "weapons" ? WEAPON_SLOTS : ARMOR_SLOTS).map((s) => [s, s] as [string, string])];
-  const slotOn = gear.tab === "mods" ? gear.target : gear.slot;
-  document.getElementById("bd-gslots")!.innerHTML = `${gear.tab === "mods" ? `<span class="bd-chiplabel">Add to</span>` : ""}${slotChips
-    .map(([k, l]) => `<button class="subchip" data-dact="gslot" data-slot="${esc(k)}" aria-pressed="${k === slotOn}">${esc(l)}</button>`)
-    .join("")}`;
-  const filters: [string, string][] =
-    gear.tab === "weapons" ? [["all", "All"], ["exotic", "Exotic"], ...["Kinetic", "Arc", "Solar", "Void", "Stasis", "Strand"].map((e): [string, string] => [e, e])]
-    : gear.tab === "armor" ? [["all", "All"], ["exotic", "Exotic"], ["legendary", "Legendary"], ["t5", "Tier 5"]]
-    : [["all", "All"], ["stat", "Stat mods"], ["general", "General"], ["slot", `${gear.target} only`]];
-  if (!filters.some(([k]) => k === gear!.filter)) gear.filter = "all";
-  document.getElementById("bd-gfilters")!.innerHTML = filters.map(([k, l]) => `<button class="subchip" data-dact="gfilter" data-f="${esc(k)}" aria-pressed="${k === gear!.filter}">${esc(l)}</button>`).join("");
-  drawGearList();
-}
-
-function gearItems(): (WeaponRecord | ArmorRecord)[] {
-  const g = gear!;
-  const c = ctx();
-  const cls = CLASS_NAME(cur!.cls);
-  const q = g.q.trim().toLowerCase();
-  const list: (WeaponRecord | ArmorRecord)[] =
-    g.tab === "weapons" ? c.vault.weapons.filter((w) => isWeaponSlot(w.slot)) : c.vault.armor.filter((a) => isArmorSlot(a.slot) && (a.classType === cls || a.classType === "Any"));
-  const pass = (x: WeaponRecord | ArmorRecord) => {
-    if (g.slot !== "all" && x.slot !== g.slot) return false;
-    if (g.filter === "exotic" && x.rarity !== "Exotic") return false;
-    if (g.filter === "legendary" && x.rarity === "Exotic") return false;
-    if (g.filter === "t5" && (x.kind !== "armor" || x.gearTier !== 5)) return false;
-    if (x.kind === "weapon" && !["all", "exotic"].includes(g.filter) && x.element !== g.filter) return false;
-    if (!q) return true;
-    const text = x.kind === "weapon" ? `${x.name} ${x.type} ${x.element} ${x.frame}` : `${x.name} ${x.archetype} ${x.setName}`;
-    return `${text} ${x.rarity}`.toLowerCase().includes(q);
-  };
-  const score = (x: WeaponRecord | ArmorRecord) => c.scores.get(x.instanceId) ?? -1;
-  const key: Record<string, (x: WeaponRecord | ArmorRecord) => number> = {
-    score,
-    tier: (x) => TIER_POINTS[weaponTier(x.instanceId) ?? ""] ?? -1,
-    total: (x) => (x.kind === "armor" ? x.statTotal : 0),
-  };
-  const by = g.sort.startsWith("s") && g.sort !== "score" ? (x: WeaponRecord | ArmorRecord) => (x.kind === "armor" ? x.stats[c.statNames[Number(g.sort.slice(1))]] ?? 0 : 0) : key[g.sort];
-  const out = list.filter(pass);
-  return g.sort === "name" ? out.sort((x, y) => x.name.localeCompare(y.name)) : out.sort((x, y) => by(y) - by(x) || score(y) - score(x));
-}
-
-function gearMods(): PlugDef[] {
-  const g = gear!;
-  const q = g.q.trim().toLowerCase();
-  const pcis = g.filter === "general" ? [GENERAL_PCI] : g.filter === "slot" ? [MOD_PCI[g.target]] : [MOD_PCI[g.target], GENERAL_PCI];
-  const out = pcis
-    .flatMap((pci) => defs!.mods[pci] ?? [])
-    .map((h) => defs!.plugs[h])
-    .filter((p): p is PlugDef => !!p && !isEmptyPlug(p) && (g.filter !== "stat" || !!p.st?.length) && (!q || `${p.n} ${p.d}`.toLowerCase().includes(q)));
-  return g.sort === "cost" ? out.sort((x, y) => (y.cost ?? 0) - (x.cost ?? 0) || x.n.localeCompare(y.n)) : out.sort((x, y) => x.n.localeCompare(y.n));
-}
-
-function drawGearList() {
-  const g = gear;
-  const box = document.getElementById("bd-glist");
-  if (!g || !box) return;
-  const c = ctx();
-  if (g.tab === "mods") {
-    const mods = g.mods[g.target] ?? [];
-    const free = ARMOR_ENERGY - modEnergy(mods, defs!);
-    box.innerHTML =
-      gearMods()
-        .map((p) => {
-          const n = mods.filter((h) => h === p.h).length;
-          const cant = (p.cost ?? 0) > free;
-          return `<button class="bd-grow bd-gmod${n ? " on" : ""}${cant ? " dim" : ""}" role="option" aria-selected="${n > 0}" data-dact="gmod" data-h="${p.h}" title="${esc(cant ? `Needs ${p.cost} energy, ${free} free on ${g.target}` : p.n)}">
-            <span class="bd-iico">${img(p.i)}${p.cost ? `<span class="bd-cost">${p.cost}</span>` : ""}</span>
-            <span class="bd-gmeta"><b>${esc(p.n)}</b><span>${p.c === GENERAL_PCI ? "General" : esc(g.target)}${p.st ? " · " + p.st.map(([h, v]) => `+${v} ${esc(c.statNames[h])}`).join(", ") : ""}${clarity[p.h] ? " · Clarity" : ""}</span></span>
-            ${n ? `<span class="bd-count num">×${n}</span>` : ""}</button>`;
-        })
-        .join("") || `<p class="small muted">Nothing matches.</p>`;
-  } else {
-    const all = gearItems();
-    const picked = new Set(Object.values(g.items).map((x) => x?.id));
-    box.innerHTML =
-      all
-        .slice(0, g.shown)
-        .map((x) => {
-          const sc = c.scores.get(x.instanceId);
-          const on = picked.has(x.instanceId);
-          const sub =
-            x.kind === "weapon"
-              ? `${x.type} · <span class="el" style="color:var(--${esc(x.element)})"><i></i><span>${esc(x.element)}</span></span>`
-              : `${esc(x.archetype ?? "Legacy")}${x.setName ? ` · ${esc(x.setName)}` : ""}`;
-          const stats =
-            x.kind === "armor"
-              ? `<span class="bd-gstats">${STAT_HASHES.map((h) => {
-                  const v = x.stats[c.statNames[h]] ?? 0;
-                  return `<span class="${v >= 25 ? "hi" : v <= 0 ? "lo" : ""}" title="${esc(c.statNames[h])}"><i>${esc((c.statNames[h] ?? "").slice(0, 3))}</i>${v}</span>`;
-                }).join("")}<span class="tot" title="Stat total"><i>Tot</i>${x.statTotal}</span></span>`
-              : "";
-          return `<button class="bd-grow${on ? " on" : ""}${x.rarity === "Exotic" ? " exotic" : ""}" role="option" aria-selected="${on}" data-dact="gpick" data-id="${esc(x.instanceId)}">
-            <span class="bd-iico">${img(x.icon)}${x.kind === "weapon" ? tierChip(weaponTier(x.instanceId)) : x.gearTier ? `<span class="tier tU">T${x.gearTier}</span>` : ""}</span>
-            <span class="bd-gmeta"><b>${esc(x.name)}</b><span>${sub} · ${esc(where(x.location))}</span></span>
-            ${stats}<span class="bd-gslot">${esc(x.slot)}</span>${sc !== undefined ? `<span class="bd-iscore" title="Vault score">${sc}</span>` : `<span></span>`}<span class="bd-check" aria-hidden="true"></span></button>`;
-        })
-        .join("") +
-        (all.length > g.shown ? `<button class="btn ghost bd-more" data-dact="gmore">Show all ${all.length}</button>` : "") || `<p class="small muted">Nothing matches.</p>`;
-  }
-  drawTray();
-}
-
-function drawTray() {
-  const g = gear;
-  const box = document.getElementById("bd-gtray");
-  if (!g || !box) return;
-  const c = ctx();
-  const b = cur!;
-  const changes =
-    [...WEAPON_SLOTS, ...ARMOR_SLOTS].filter((s) => (g.items[s]?.id ?? "") !== (b.items[s]?.id ?? "")).length +
-    ARMOR_SLOTS.reduce((n, s) => n + Array.from({ length: MOD_SOCKETS }, (_, k) => ((g.mods[s]?.[k] ?? 0) !== (b.mods[s]?.[k] ?? 0) ? 1 : 0)).reduce<number>((a, x) => a + x, 0), 0);
-  const slot = (s: BuildSlot) => {
-    const x = itemOf(c, g.items[s]?.id);
-    const changed = (g.items[s]?.id ?? "") !== (b.items[s]?.id ?? "");
-    return `<div class="bd-tslot${changed ? " changed" : ""}${x?.rarity === "Exotic" ? " exotic" : ""}">
-      <button class="bd-tico" data-dact="gslot" data-slot="${s}" title="${esc(x ? `${s}: ${x.name}` : `Choose ${s}`)}" aria-label="${esc(`${s}: ${x ? x.name : "empty"}`)}">${x ? img(x.icon) : `<span class="bd-plus">+</span>`}</button>
-      <span class="bd-tmeta"><span class="cap">${s}</span><b>${x ? esc(x.name) : "Empty"}</b></span>
-      ${g.items[s] ? `<button class="bd-x" data-dact="gclear" data-slot="${s}" aria-label="Clear ${s}">✕</button>` : ""}</div>`;
-  };
-  const modRow = (s: GearSlot) => {
-    const mods = g.mods[s] ?? Array(MOD_SOCKETS).fill(0);
-    const used = modEnergy(mods, defs!);
-    return `<div class="bd-tmods${g.tab === "mods" && g.target === s ? " on" : ""}"><button class="bd-tmlabel" data-dact="gtarget" data-slot="${s}">${s}</button>${Array.from({ length: MOD_SOCKETS }, (_, k) => {
-      const p = mods[k] ? defs!.plugs[mods[k]] : undefined;
-      return p
-        ? `<button class="bd-mod" data-dact="gunmod" data-slot="${s}" data-k="${k}" title="${esc(`${p.n}: click to remove`)}" aria-label="Remove ${esc(p.n)}">${img(p.i)}${p.cost ? `<i>${p.cost}</i>` : ""}</button>`
-        : `<button class="bd-mod is-empty" data-dact="gtarget" data-slot="${s}" aria-label="Add a mod to ${s}"><span class="bd-plus">${k === 0 ? "G" : "+"}</span></button>`;
-    }).join("")}<span class="bd-energy${used > ARMOR_ENERGY ? " over" : ""}"><span style="width:${Math.min(100, (used / ARMOR_ENERGY) * 100)}%"></span><b class="num">${used}/${ARMOR_ENERGY}</b></span></div>`;
-  };
-  const before = new Map(statLines(b, c).map((l) => [l.hash, l.total]));
-  const stats = statLines(staged(), c)
-    .map((l) => {
-      const d = l.total - (before.get(l.hash) ?? 0);
-      return `<div class="bd-tstat"><span>${esc(l.name)}</span><span class="bd-sbar"><i class="a" style="width:${(l.total / STAT_MAX) * 100}%"></i><s style="left:50%"></s></span><b class="num">${l.total}</b><em class="${d > 0 ? "up" : d < 0 ? "down" : ""}">${d ? (d > 0 ? "+" : "") + d : ""}</em></div>`;
-    })
-    .join("");
-  box.innerHTML = `<div class="cap">Your picks <span class="bd-capnote">${changes} change${changes === 1 ? "" : "s"}</span></div>
-    <div class="bd-tslots">${[...WEAPON_SLOTS, ...ARMOR_SLOTS].map(slot).join("")}</div>
-    <div class="cap">Mods</div><div class="bd-tmodlist">${ARMOR_SLOTS.map(modRow).join("")}</div>
-    ${g.tab === "mods" ? `<div class="bd-gdetail" id="bd-gdetail"><p class="small muted">Point at a mod to see what it does.</p></div>` : ""}
-    <div class="bd-tstats"><div class="cap">Stats with these picks</div>${stats}</div>
-    <p class="small bd-gnote" aria-live="polite">${esc(g.note)}</p>`;
-  const apply = document.getElementById("bd-gapply") as HTMLButtonElement | null;
-  if (apply) {
-    apply.disabled = !changes;
-    apply.textContent = changes ? `Apply ${changes} change${changes === 1 ? "" : "s"}` : "No changes yet";
-  }
-}
-
-Object.assign(DRAWER_ACTIONS, {
-  gtab: (t: HTMLElement) => {
-    if (!gear) return;
-    gear.tab = t.dataset.gt as GearTab;
-    gear.slot = "all";
-    gear.filter = "all";
-    gear.shown = LIST_PAGE;
-    drawGear();
-  },
-  gslot: (t: HTMLElement) => {
-    if (!gear) return;
-    const s = t.dataset.slot!;
-    if (gear.tab === "mods" && isArmorSlot(s)) gear.target = s;
-    else {
-      gear.tab = s === "all" ? gear.tab : isWeaponSlot(s) ? "weapons" : "armor";
-      gear.slot = gear.slot === s && s !== "all" ? "all" : s;
-    }
-    gear.shown = LIST_PAGE;
-    drawGear();
-  },
-  gtarget: (t: HTMLElement) => {
-    if (!gear) return;
-    gear.tab = "mods";
-    gear.target = t.dataset.slot as GearSlot;
-    drawGear();
-  },
-  gfilter: (t: HTMLElement) => {
-    if (!gear) return;
-    gear.filter = t.dataset.f!;
-    gear.shown = LIST_PAGE;
-    drawGear();
-  },
-  gmore: () => {
-    if (!gear) return;
-    gear.shown = Infinity;
-    drawGearList();
-  },
-  gpick: (t: HTMLElement) => {
-    if (!gear) return;
-    const c = ctx();
-    const x = itemOf(c, t.dataset.id);
-    if (!x || x.slot === "Unknown") return;
-    const s = x.slot as BuildSlot;
-    gear.note = "";
-    if (gear.items[s]?.id === x.instanceId) {
-      delete gear.items[s];
-      gear.note = `${s} cleared.`;
-    } else {
-      const clash = exoticClash(staged(), c, s, x);
-      if (clash) (delete gear.items[clash]), (gear.note = `Only one exotic ${x.kind}: took it out of ${clash}.`);
-      gear.items[s] = { id: x.instanceId, hash: x.itemHash };
-    }
-    const top = document.getElementById("bd-glist")?.scrollTop ?? 0;
-    drawGearList();
-    document.getElementById("bd-glist")!.scrollTop = top;
-  },
-  gclear: (t: HTMLElement) => {
-    if (!gear) return;
-    delete gear.items[t.dataset.slot as BuildSlot];
-    drawGearList();
-  },
-  gmod: (t: HTMLElement) => {
-    if (!gear) return;
-    const p = defs!.plugs[Number(t.dataset.h)];
-    const mods = (gear.mods[gear.target] ??= Array(MOD_SOCKETS).fill(0));
-    const k = p.c === GENERAL_PCI ? (mods[0] ? -1 : 0) : mods.findIndex((h, j) => j > 0 && !h);
-    const free = ARMOR_ENERGY - modEnergy(mods, defs!);
-    gear.note = k < 0 ? `No free ${p.c === GENERAL_PCI ? "general" : gear.target} socket: click a mod on the right to remove it.` : (p.cost ?? 0) > free ? `${p.n} needs ${p.cost} energy; ${gear.target} has ${free} free.` : "";
-    if (!gear.note) mods[k] = p.h;
-    drawGearList();
-  },
-  gunmod: (t: HTMLElement) => {
-    if (!gear) return;
-    const mods = gear.mods[t.dataset.slot as GearSlot];
-    if (mods) mods[Number(t.dataset.k)] = 0;
-    drawGearList();
-  },
-  greset: () => {
-    if (!gear || !cur) return;
-    gear.items = structuredClone(cur.items);
-    gear.mods = structuredClone(cur.mods);
-    gear.note = "Back to the build as saved.";
-    drawGearList();
-  },
-  gapply: () => {
-    if (!gear || !cur) return;
-    cur.items = gear.items;
-    cur.mods = gear.mods;
-    closeDrawer();
-    touch();
-  },
-});
 
 /* ---------- Details ---------- */
 
@@ -1474,7 +1500,7 @@ function wire(el: HTMLElement) {
     const p = (e.target as HTMLElement).closest<HTMLElement>("[data-pop]");
     if (p && e.key === "ArrowDown") return e.preventDefault(), openPop(Number(p.dataset.pop), true, true);
     if (p && e.key === "Escape" && pop) return closePop();
-    if (e.key === "Escape" && delAsk) return ACTIONS.delno(e.target as HTMLElement);
+    if (e.key === "Escape" && !p && (dock || switcher)) return ACTIONS[dock ? "dockclose" : "switcher"](e.target as HTMLElement);
     const t = e.target as HTMLInputElement;
     if (t.id === "bd-tag" && e.key === "Enter" && cur && t.value.trim()) {
       cur.tags = [...new Set([...cur.tags, t.value.trim()])];
@@ -1492,17 +1518,40 @@ function wire(el: HTMLElement) {
     }
     if (t.id === "bd-q") {
       listQuery = t.value;
-      for (const card of panel!.querySelectorAll<HTMLElement>(".bd-bcard")) {
-        const b = builds.find((x) => x.id === card.dataset.id);
-        card.hidden = !!b && !!listQuery && !listText(b).includes(listQuery.toLowerCase());
+      const c = ctx();
+      for (const row of panel!.querySelectorAll<HTMLElement>(".bd-brow")) {
+        const b = builds.find((x) => x.id === row.dataset.id);
+        row.hidden = !!b && !!listQuery && !listText(b, c).includes(listQuery.toLowerCase());
       }
+    } else if (t.id === "bd-pq") {
+      pick.q = t.value;
+      pick.shown = LIST_PAGE;
+      redrawRows();
     } else if (cur && t.id === "bd-name") {
       cur.name = t.value || "Untitled build";
       touch(false);
     } else if (cur && t.id === "bd-notes") (cur.notes = t.value), touch(false);
   });
+  // Pointing at a mod in the picker shows what it does.
+  el.addEventListener("pointerover", (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>("[data-act=gmod]");
+    const d = t && el.querySelector("#bd-gdetail");
+    const p = t && defs!.plugs[Number(t.dataset.h)];
+    if (p && d) d.innerHTML = plugDetail(p, "other", null, true);
+  });
+  // A click anywhere else closes the loadout layout's build list and the small menus.
+  document.addEventListener("pointerdown", (e) => {
+    const t = e.target as HTMLElement;
+    for (const m of el.querySelectorAll<HTMLDetailsElement>("details.bd-menu[open]")) if (!m.contains(t)) m.open = false;
+    if (switcher && !t.closest?.(".bd-switch") && !t.closest?.("dialog, .drawer, .scrim")) {
+      switcher = false;
+      el.querySelector(".bd-switchpop")?.remove();
+      el.querySelector(".bd-switchbtn")?.setAttribute("aria-expanded", "false");
+    }
+  });
   el.addEventListener("change", (e) => {
     const t = e.target as HTMLInputElement;
+    if (t.id === "bd-psort") return (pick.sort = t.value), redrawRows();
     if (cur && t.dataset.target) {
       const v = Math.max(0, Math.min(STAT_MAX, Math.round(Number(t.value) || 0)));
       if (v) cur.targets[Number(t.dataset.target)] = v;
@@ -1535,13 +1584,17 @@ const ACTIONS: Record<string, (t: HTMLElement) => void> = {
     askName(`Name your new ${CLASS_NAME(cls)} build`, `${CLASS_NAME(cls)} build ${builds.filter((b) => b.cls === cls).length + 1}`, (name) => createBuild(cls, name));
   }),
   open: (t) => {
-    if (t.dataset.id === cur?.id) return;
+    if (t.dataset.id === cur?.id) {
+      if (switcher) ACTIONS.switcher(t);
+      return;
+    }
     guard(() => {
       closePop();
       const b = builds.find((x) => x.id === t.dataset.id);
       if (b) cur = structuredClone(b);
+      switcher = false;
+      resetPick();
       draw();
-      panel?.querySelector(".bd-editor")?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
     });
   },
   loadgame: (t) => {
@@ -1551,6 +1604,7 @@ const ACTIONS: Record<string, (t: HTMLElement) => void> = {
       closePop();
       // Matching EVR build: open that one; otherwise a new, unsaved draft ("Save" in the title card keeps it).
       cur = structuredClone(l.match ?? l.b);
+      switcher = false;
       draw();
     });
   },
@@ -1578,27 +1632,9 @@ const ACTIONS: Record<string, (t: HTMLElement) => void> = {
       cur = { ...structuredClone(cur), id: newId(), name: cur.name + " (copy)", dimId: undefined, created: new Date().toISOString() };
       touch();
     }),
-  // Delete asks first, in the build's card, and removes the build from this app only: DIM and the game are untouched.
+  // Delete asks first, and removes the build from this app only: DIM and the game are untouched.
   del: () => cur && askDelete(cur.id),
   askdel: (t) => askDelete(t.dataset.id!),
-  delno: () => {
-    const id = delAsk;
-    delAsk = null;
-    draw();
-    panel?.querySelector<HTMLElement>(`.bd-bdel[data-id="${id}"]`)?.focus();
-  },
-  delyes: (t) => {
-    const gone = builds.find((b) => b.id === t.dataset.id);
-    delAsk = null;
-    if (!gone) return draw();
-    builds = builds.filter((b) => b !== gone);
-    saveBuilds(builds);
-    if (cur?.id === gone.id) {
-      const next = builds.find((b) => b.cls === listCls);
-      cur = next ? structuredClone(next) : null;
-    }
-    draw();
-  },
   lcls: (t) => {
     const k = Number(t.dataset.cls);
     if (k === listCls) return;
@@ -1606,7 +1642,8 @@ const ACTIONS: Record<string, (t: HTMLElement) => void> = {
       closePop();
       listCls = k;
       listQuery = "";
-      delAsk = null;
+      elFilter = tagFilter = null;
+      resetPick();
       const b = builds.find((x) => x.cls === k);
       cur = b ? structuredClone(b) : null;
       draw();
@@ -1620,7 +1657,80 @@ const ACTIONS: Record<string, (t: HTMLElement) => void> = {
     setSubclass(sc);
     touch();
   },
-  gear: (t) => openGear(t.dataset.gt === "mods" ? "mods" : t.dataset.slot && isArmorSlot(t.dataset.slot) ? "armor" : "weapons", t.dataset.slot ?? "all"),
+  layout: (t) => {
+    const l: Layout = t.dataset.l === "loadout" ? "loadout" : "library";
+    if (l === layout) return;
+    layout = l;
+    try {
+      localStorage.setItem(LAYOUT_KEY, l);
+    } catch {}
+    dock = null;
+    switcher = false;
+    closePop();
+    hideTip();
+    draw();
+  },
+  tab: (t) => {
+    tab = t.dataset.tab as Tab;
+    resetPick();
+    closePop();
+    draw();
+  },
+  switcher: () => {
+    switcher = !switcher;
+    closePop();
+    draw();
+    panel?.querySelector<HTMLElement>(switcher ? "#bd-q" : ".bd-switchbtn")?.focus();
+  },
+  elfilter: (t) => {
+    elFilter = elFilter === t.dataset.el ? null : t.dataset.el!;
+    draw();
+  },
+  tagfilter: (t) => {
+    tagFilter = tagFilter === t.dataset.tag ? null : t.dataset.tag!;
+    draw();
+  },
+  gear: (t) => {
+    hideTip();
+    openSlot(t.dataset.slot as BuildSlot | undefined, t.dataset.gt as GearTab | "notes" | undefined);
+  },
+  dockclose: () => {
+    const back = dock === "weapons" ? pick.weapon : dock === "notes" ? null : pick.armor;
+    dock = null;
+    draw();
+    panel?.querySelector<HTMLElement>(back ? `[data-fk="card-${back}"]` : `[data-fk="notes"]`)?.focus();
+  },
+  slot: (t) => {
+    const s = t.dataset.slot!;
+    if (isWeaponSlot(s)) pick.weapon = s as (typeof WEAPON_SLOTS)[number];
+    else if (isArmorSlot(s)) pick.armor = s;
+    resetPick();
+    draw();
+  },
+  gpick: (t) => pickItem(t.dataset.id!),
+  gmod: (t) => pickMod(Number(t.dataset.h)),
+  gunmod: (t) => {
+    const mods = cur?.mods[t.dataset.slot as GearSlot];
+    if (!mods) return;
+    mods[Number(t.dataset.k)] = 0;
+    pick.note = "";
+    touch();
+  },
+  gclear: (t) => {
+    if (!cur) return;
+    delete cur.items[t.dataset.slot as BuildSlot];
+    pick.note = "";
+    touch();
+  },
+  gfilter: (t) => {
+    pick.filter = t.dataset.f!;
+    pick.shown = LIST_PAGE;
+    draw();
+  },
+  gmore: () => {
+    pick.shown = Infinity;
+    redrawRows();
+  },
   equip: () => void equipFlow(),
   dim: () => dimFlow(),
   import: () => importFlow(),
@@ -1654,6 +1764,10 @@ async function importAllDim(btn: HTMLButtonElement) {
 function createBuild(cls: number, name: string) {
   cur = newBuild(cls, name);
   listCls = cls;
+  switcher = false;
+  dock = null;
+  tab = "subclass";
+  resetPick();
   const sc = Object.values(defs!.subclasses).find((s) => s.cls === cls && s.el === "Prismatic");
   if (sc && (!charFor(profile, cls) || subclassInstance(profile, cls, sc.h))) setSubclass(sc);
   touch();
@@ -1662,12 +1776,25 @@ function createBuild(cls: number, name: string) {
 function askDelete(id: string) {
   const b = builds.find((x) => x.id === id);
   if (!b) return;
-  listCls = b.cls;
-  delAsk = id;
-  draw();
-  const box = panel?.querySelector<HTMLElement>(".bd-bcard.asking");
-  box?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  box?.querySelector<HTMLElement>("[data-act=delno]")?.focus();
+  document.getElementById("bd-del-dlg")?.remove();
+  document.body.insertAdjacentHTML("beforeend", `<dialog class="bd-dialog" id="bd-del-dlg" aria-labelledby="bd-del-h"><form method="dialog">
+    <h3 id="bd-del-h">Delete “${esc(b.name)}”?</h3>
+    <p>It is removed from Vault Rater. ${b.dimId ? "Its DIM loadout stays in DIM. " : ""}Nothing changes in DIM or the game. This can't be undone.</p>
+    <div class="bd-dialog-btns"><button class="btn bd-danger" value="yes">Delete</button><button class="btn ghost" value="no" autofocus>Cancel</button></div></form></dialog>`);
+  const dlg = document.getElementById("bd-del-dlg") as HTMLDialogElement;
+  dlg.addEventListener("close", () => {
+    const yes = dlg.returnValue === "yes";
+    dlg.remove();
+    if (!yes) return;
+    builds = builds.filter((x) => x.id !== b.id);
+    saveBuilds(builds);
+    if (cur?.id === b.id) {
+      const next = builds.find((x) => x.cls === listCls);
+      cur = next ? structuredClone(next) : null;
+    }
+    draw();
+  });
+  dlg.showModal();
 }
 
 function setSubclass(sc: SubclassDef) {
