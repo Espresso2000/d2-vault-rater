@@ -30,7 +30,7 @@ export function appConfig(): AppConfig {
   try {
     local = JSON.parse(localStorage.getItem(KEY) || "{}");
   } catch {}
-  const pick = (k: keyof AppConfig) => (local[k] || (built as Partial<AppConfig>)[k] || served[k] || "").trim();
+  const pick = (k: keyof AppConfig) => (local[k] || served[k] || (built as Partial<AppConfig>)[k] || "").trim();
   return { bungieApiKey: pick("bungieApiKey"), bungieClientId: pick("bungieClientId"), dimApiKey: pick("dimApiKey"), tokenEndpoint: (served.tokenEndpoint || "").trim() };
 }
 
