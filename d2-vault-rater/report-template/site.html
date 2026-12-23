@@ -2690,10 +2690,11 @@ function vrMain() {
   }
   // Shortcuts saved from the filter bar ("u0", "u1", ...), per kind, in this browser.
   const myViews = (set) => { try { return JSON.parse(store.get(`vr-myviews-${set}`) || "[]"); } catch { return []; } };
-  const viewName = (set, id) => (id.startsWith("u") ? myViews(set)[id.slice(1)]?.n : SETS[set].views[id]?.[0]) || "";
+  const isMine = (id) => /^u\d+$/.test(id); // not just "starts with u": the built-in "unrated" does too
+  const viewName = (set, id) => (isMine(id) ? myViews(set)[id.slice(1)]?.n : SETS[set].views[id]?.[0]) || "";
   let tbMini = store.get("vr-tbmini") === "on"; // the compact bar
   function applyView(set, id, draw = true) {
-    const v = id.startsWith("u") ? myViews(set)[id.slice(1)]?.st : SETS[set].views[id]?.[1]; if (!v) return;
+    const v = isMine(id) ? myViews(set)[id.slice(1)]?.st : SETS[set].views[id]?.[1]; if (!v) return;
     Object.assign(ex[set], blank(), JSON.parse(JSON.stringify(v)), { view: id });
     if (draw) drawExplorer(true);
   }
@@ -3453,12 +3454,16 @@ function vrMain() {
       else if (d.fmore) { if (!facMore.delete(d.fmore)) facMore.add(d.fmore); fbDraw(); }
       else if (d.fclear) { delete st.f[d.fclear]; touch(); }
       else if (d.rclear !== undefined) { st.roles = []; if (st.sort === "role") st.sort = "score"; touch(); }
-      else if (d.v) applyView(ex.set, d.v);
+      else if (d.v) {
+        applyView(ex.set, d.v);
+        // "Best N" is a list thing: the Vault view would show everything, so go to the Full list for it.
+        if (listMode === "vault" && ex[ex.set].top) setListMode("list");
+      }
       else if (d.del) {
         const list = myViews(ex.set), i = Number(d.del);
         if (!confirm(`Delete the shortcut "${list[i].n}"?`)) return;
         list.splice(i, 1); store.set(`vr-myviews-${ex.set}`, JSON.stringify(list));
-        if (st.view.startsWith("u")) st.view = "";
+        if (isMine(st.view)) st.view = "";
         fbSync();
       }
       else if (b.id === "exdir") { st.dir = st.dir === "desc" ? "asc" : "desc"; touch(); }
