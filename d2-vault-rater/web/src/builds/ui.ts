@@ -5,6 +5,7 @@
  * Edits are a draft until Save. Rendered into the report's #p-builds panel.
  */
 import "./builds.css";
+import { patchHtml } from "./patch";
 import type { ArmorRecord, Vault, WeaponRecord } from "../../../src/vault/types.js";
 import { STAT_HASHES, type BuildDefs, type PlugDef, type SocketGroup, type SubclassDef } from "./defs.strip";
 import { loadBuildDefs } from "./defs";
@@ -208,7 +209,11 @@ async function load() {
   };
   try {
     note("Loading subclass, aspect and fragment definitions…");
-    const [d] = await Promise.all([(defsP ??= loadBuildDefs(note)), loadRatings().catch((e) => note(`Couldn't read the rating sheets: ${(e as Error).message}`))]);
+    // The sheets are refreshed daily. An older copy is good enough to show the page with, so only a
+    // first visit waits for them; otherwise the new ratings are drawn in when they arrive.
+    const had = cachedRatings();
+    const ratings = loadRatings().catch((e) => (note(`Couldn't read the rating sheets: ${(e as Error).message}`), null));
+    const [d] = await Promise.all([(defsP ??= loadBuildDefs(note)), had ? null : ratings]);
     defs = d;
     clarity = cachedClarity();
     cur = builds[0] ? structuredClone(builds[0]) : null;
@@ -219,6 +224,7 @@ async function load() {
     await afterPaint();
     draw();
     void refreshProfile();
+    if (had) void ratings.then((r) => r && r !== had && draw());
     void loadClarity((h) => !!d.plugs[h]).then((t) => (clarity = t));
   } catch (e) {
     loadError = (e as Error).message;
@@ -348,25 +354,18 @@ function draw() {
   listCls ??= cur?.cls ?? classChoices()[0];
   const c = ctx();
   const b = cur && cur.cls === listCls ? cur : null;
-  // A redraw replaces the page: keep the scroll positions and the focused control where they were.
-  const y = scrollY;
-  const kept = [...panel.querySelectorAll<HTMLElement>("[data-keep]")].map((el) => [el.dataset.keep!, el.scrollTop] as const);
+  // Only what changed is rewritten (see patch.ts); a focused control that had to be swapped gets the focus back.
   const active = document.activeElement as HTMLElement | null;
   const focusKey = active && panel.contains(active) ? (active.id ? `#${active.id}` : active.dataset.fk ? `[data-fk="${active.dataset.fk}"]` : "") : "";
   const count = builds.length;
-  panel.innerHTML = `<div class="bd">
+  patchHtml(panel, `<div class="bd">
     <div class="bd-bar"><h2>Builds</h2><span class="badge">${count} saved</span><span class="bd-bar-line" aria-hidden="true"></span>
       <span class="small muted">Layout</span>
       <span class="seg" role="group" aria-label="Page layout">${(["library", "loadout"] as const)
         .map((l) => `<button data-act="layout" data-l="${l}" data-fk="layout-${l}" aria-pressed="${layout === l}">${l === "library" ? "Library" : "Loadout"}</button>`)
         .join("")}</span></div>
-    ${layout === "library" ? libraryLayout(b, c) : loadoutLayout(b, c)}</div>`;
-  for (const [key, top] of kept) {
-    const el = panel.querySelector<HTMLElement>(`[data-keep="${key}"]`);
-    if (el) el.scrollTop = top;
-  }
-  if (focusKey) panel.querySelector<HTMLElement>(focusKey)?.focus({ preventScroll: true });
-  scrollTo({ top: y });
+    ${layout === "library" ? libraryLayout(b, c) : loadoutLayout(b, c)}</div>`);
+  if (focusKey && document.activeElement !== active) panel.querySelector<HTMLElement>(focusKey)?.focus({ preventScroll: true });
   if (pop) refreshPop();
 }
 
@@ -926,7 +925,7 @@ function pickRows(b: Build, c: Ctx, kind: GearTab) {
 /** Redraws only the picker's list, so typing in its search box keeps the focus and the caret. */
 function redrawRows() {
   const box = panel?.querySelector<HTMLElement>("#bd-plist");
-  if (box && cur) box.innerHTML = pickRows(cur, ctx(), box.dataset.kind as GearTab);
+  if (box && cur) patchHtml(box, pickRows(cur, ctx(), box.dataset.kind as GearTab));
 }
 
 /** Opens the picker for a slot: its tab in the library layout, the panel in the loadout layout. */
@@ -1009,28 +1008,36 @@ const popSwitch = () =>
   `<span class="bd-popmode"><span class="small muted">${popMode === "hover" ? "Rest on a slot, or click it, to change it" : "Click a slot to change it"}</span>
     <span class="seg" role="group" aria-label="Open slot pickers on">${(["hover", "click"] as const).map((m) => `<button data-act="popmode" data-m="${m}" data-fk="pm-${m}" aria-pressed="${popMode === m}">${m === "hover" ? "Hover" : "Click"}</button>`).join("")}</span></span>`;
 
-/** The subclass's slots: super and abilities, then aspects, then fragments. */
+/** The subclass's slots: the super large beside the abilities, then aspects, then fragments under them. */
 function abilitiesCard(b: Build, sc: SubclassDef | null, c: Ctx) {
   if (!sc) return "";
   const slots = fragmentSlots(b, defs!);
   const group = (g: SocketGroup) => socketsOf(sc, g);
-  const chip = (i: number, kind: ChipKind) => socketChip(b, sc, i, c, slots, kind);
+  const chips = (list: number[], kind: ChipKind) => list.map((i) => socketChip(b, sc, i, c, slots, kind)).join("");
+  // The game's order: class ability, jump, melee, grenade.
+  const abilities = (["class", "movement", "melee", "grenade"] as const).flatMap(group);
   const frags = group("fragments");
   const fragsIn = frags.filter((i, k) => k < slots && !isEmptyPlug(defs!.plugs[b.plugs[i]])).length;
   return `<section class="bd-card glass bd-abilities" style="--el:var(--${sc.el})">
     <div class="bd-card-head"><h3>Abilities</h3>${popSwitch()}</div>
-    <div class="bd-abgrid">${(["super", "grenade", "melee", "class", "movement", "other"] as const).flatMap(group).map((i) => chip(i, "wide")).join("")}</div>
-    <div class="cap">Aspects <span class="bd-capnote">open ${slots} fragment slot${slots === 1 ? "" : "s"}</span></div>
-    <div class="bd-abgrid">${group("aspects").map((i) => chip(i, "wide")).join("")}</div>
+    <div class="bd-kit">
+      <div class="bd-kit-super">${chips(group("super"), "super")}</div>
+      <div class="bd-kit-list">${chips(abilities, "wide")}</div>
+    </div>
+    ${group("other").length ? `<div class="bd-abgrid">${chips(group("other"), "wide")}</div>` : ""}
+    <div class="bd-fragsec bd-aspsec">
+      <div class="cap">Aspects <span class="bd-capnote">open ${slots} fragment slot${slots === 1 ? "" : "s"}</span></div>
+      <div class="bd-abgrid">${chips(group("aspects"), "wide")}</div>
+    </div>
     <div class="bd-fragsec">
       <div class="cap">Fragments <span class="bd-capnote">${fragsIn} of ${slots} slots used</span></div>
-      <div class="bd-frags">${frags.map((i) => chip(i, "pill")).join("")}</div>
+      <div class="bd-frags">${chips(frags, "pill")}</div>
       ${slots ? `<div class="bd-fragbtn"><button class="btn bd-sm" data-pop="${frags[0]}" aria-haspopup="dialog">Modify fragments</button></div>` : ""}
     </div>
   </section>`;
 }
 
-type ChipKind = "wide" | "pill" | "orb";
+type ChipKind = "super" | "wide" | "pill" | "orb";
 
 /** The first sentence or line of a plug's description, for the space beside its icon. */
 const blurb = (p?: PlugDef) => (p?.d ?? "").split(/\n/)[0].replace(/\[[^\]]+\]\s*/g, "").replace(/^[\s:;,.-]+/, "").trim();
@@ -1045,7 +1052,7 @@ function socketChip(b: Build, sc: SubclassDef, i: number, c: Ctx, slots: number,
   const label = s.group === "other" ? p?.t ?? GROUP_LABEL.other : GROUP_LABEL[s.group];
   const name = empty ? (off ? "Locked" : kind === "pill" ? "Empty slot" : "Empty") : p?.n ?? "";
   const icon = empty ? `<span class="bd-plus">${off ? LOCK : "+"}</span>` : img(p?.i);
-  const desc = !empty && kind === "wide" ? blurb(p) : "";
+  const desc = !empty && (kind === "wide" || kind === "super") ? blurb(p) : "";
   const stats = (p?.st ?? []).map(([h, v]) => statChip(h, v)).join("");
   const inner =
     kind === "orb"

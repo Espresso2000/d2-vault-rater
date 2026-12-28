@@ -727,3 +727,33 @@ button.bd-k-orb::after { display: none; }
 /* Narrow rail: the class buttons shrink rather than push the search box out */
 .bd-libhead { grid-template-columns: minmax(0, 1fr); }
 .bd-clsseg button { min-width: 0; gap: 6px; padding-left: 4px; padding-right: 4px; }
+
+/* ---------- Library Subclass tab: super beside the abilities, Aspects box over the Fragments box ---------- */
+.bd-abilities { container-type: inline-size; }
+/* All six subclasses share the row, each as wide as its name needs */
+.bd-tabpane .bd-subclass .bd-els { gap: 6px; }
+.bd-tabpane .bd-subclass .bd-el { flex: 1 0 auto; justify-content: center; }
+.bd-kit { display: grid; grid-template-columns: minmax(230px, 2fr) minmax(0, 3fr); gap: 8px; }
+.bd-kit-super { display: grid; min-width: 0; }
+.bd-kit-list { display: grid; grid-auto-rows: 1fr; gap: 8px; min-width: 0; }
+.bd-kit-list .bd-k-wide { align-items: center; }
+.bd-k-super { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 12px; padding: 20px 16px; text-align: center;
+  background: radial-gradient(70% 50% at 50% 34%, color-mix(in srgb, var(--el) 20%, transparent), rgba(5,9,25,.45) 80%); border-color: color-mix(in srgb, var(--el) 35%, var(--line-hi)); }
+.bd-k-super .bd-sico { width: 152px; height: 152px; border-radius: 24px; border-color: color-mix(in srgb, var(--el) 60%, transparent); box-shadow: 0 0 48px -12px var(--el); }
+.bd-k-super .bd-plus { font-size: 48px; }
+.bd-k-super .bd-cmeta { justify-items: center; gap: 4px; }
+.bd-k-super b { font: 700 20px/1.2 var(--display); white-space: normal; }
+.bd-k-super .bd-cdesc { -webkit-line-clamp: 5; font-size: 12.5px; }
+.bd-fragsec.bd-aspsec { margin-top: 6px; }
+.bd-aspsec + .bd-fragsec { margin-top: 0; }
+@container (max-width: 560px) {
+  .bd-kit { grid-template-columns: minmax(0, 1fr); }
+  .bd-k-super .bd-sico { width: 112px; height: 112px; }
+}
+/* Long pickers: rows off screen are not laid out or painted until scrolled to */
+.bd-picker .bd-grow { content-visibility: auto; contain-intrinsic-size: auto 56px; }
+.bd-tabpane .bd-subclass .bd-el { gap: 4px; padding: 5px 4px; font-size: 11.5px; letter-spacing: 0; }
+.bd-tabpane .bd-subclass .bd-el img, .bd-tabpane .bd-subclass .bd-el .ph { width: 24px; height: 24px; flex: none; }
+/* Three fragments to a row, so the usual six sit as two even rows */
+.bd-abilities .bd-frags { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@container (max-width: 560px) { .bd-abilities .bd-frags { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
