@@ -2,39 +2,41 @@
 
 ## Force a refresh
 
-Sources refresh by themselves after a day ([src/pipeline.ts:60](../../src/pipeline.ts#L60), [web/src/sources.ts:28](../../web/src/sources.ts#L28)). To refresh now:
+Sources refresh by themselves after a day ([src/pipeline.ts:61](../../src/pipeline.ts#L61), [web/src/sources.ts:28](../../web/src/sources.ts#L28)). To refresh now:
 
-- CLI: `npm run vault -- refresh` ([src/cli.ts:205-207](../../src/cli.ts#L205-L207)).
-- AI: `refresh_sources`; with `force_manifest: true` it also downloads the manifest again ([src/server.ts:138-158](../../src/server.ts#L138-L158)).
+- CLI: `npm run vault -- refresh` ([src/cli.ts:238-240](../../src/cli.ts#L238-L240)).
+- AI: `refresh_sources`; with `force_manifest: true` it also downloads the manifest again ([src/server.ts:140-161](../../src/server.ts#L140-L161)).
 
-## A weapon on Aegis's sheet isn't recognised
+## A weapon in a rating source isn't recognised
 
-Aegis rows are matched to the manifest by name, ignoring Adept-style suffixes, case and punctuation ([src/sources/aegis.ts:122-132](../../src/sources/aegis.ts#L122-L132)). Rows that match nothing are reported: `refresh_sources` returns the first 40 and the count ([src/server.ts:152](../../src/server.ts#L152)); the CLI's `refresh` prints the list ([src/pipeline.ts:47](../../src/pipeline.ts#L47)).
+Rows are matched to the manifest by the item they link to, then by name, ignoring Adept-style suffixes, case and punctuation ([src/sources/ratings.ts:89](../../src/sources/ratings.ts#L89)). Rows that match nothing are reported: `refresh_sources` returns the first 40 and the count ([src/server.ts:153](../../src/server.ts#L153)); the CLI's `refresh` prints the list ([src/pipeline.ts:48](../../src/pipeline.ts#L48)).
 
-Map a sheet name to the game's name in `~/.d2-vault-rater/sources/aliases.json` ([src/sources/aegis.ts:36](../../src/sources/aegis.ts#L36)):
+Map a source's name to the game's name in `~/.d2-vault-rater/sources/aliases.json` ([src/sources/ratings.ts:91](../../src/sources/ratings.ts#L91)):
 
 ```json
 { "Name On The Sheet": "Name In Game" }
 ```
 
-Then refresh. Aliases are applied on every import ([src/sources/aegis.ts:124-128](../../src/sources/aegis.ts#L124-L128)).
+Then refresh. Aliases are applied to every source on every import.
 
-## No tabs found / Google changed the sheet page
+## Aegis: no tabs found, or Google changed the sheet page
 
-The importer finds the sheet's tabs on its public page ([src/sources/aegis.ts:108-114](../../src/sources/aegis.ts#L108-L114)). If that stops working, list the tabs yourself in `settings.json`; they are added to whatever was found ([src/sources/aegis.ts:146-147](../../src/sources/aegis.ts#L146-L147)):
+The importer finds the sheet's tabs on its public page ([src/sources/aegis.ts:172-178](../../src/sources/aegis.ts#L172-L178)). If that stops working, list the tabs yourself in `settings.json`; they are added to whatever was found ([src/sources/aegis.ts:198](../../src/sources/aegis.ts#L198)):
 
 ```json
 { "aegisTabs": [{ "name": "SMGs", "gid": "1405969509" }] }
 ```
 
-The `gid` is the number after `#gid=` in the tab's URL. A tab is used only if it has a header row with Name, Tier and Perk 1 columns ([src/sources/aegis.ts:68-75](../../src/sources/aegis.ts#L68-L75)).
+The `gid` is the number after `#gid=` in the tab's URL. A tab is used only if it has a header row with Name, Tier and Perk 1 columns ([src/sources/aegis.ts:66-72](../../src/sources/aegis.ts#L66-L72)).
 
-If an import finds no weapons at all, the previous import is kept ([src/sources/aegis.ts:164-168](../../src/sources/aegis.ts#L164-L168)). In the web app, the snapshot shipped with the site is used when nothing has been imported yet ([web/src/sources.ts:40-46](../../web/src/sources.ts#L40-L46)).
+## A source's document can't be read
+
+Each source is read on its own ([src/sources/ratings.ts:111](../../src/sources/ratings.ts#L111)). When one can't be read, or no weapons are found in it, its last import is kept; with no earlier import, the copy shipped with the app is used ([src/sources/ratings.ts:126-133](../../src/sources/ratings.ts#L126-L133)). That goes for the local app and the web app alike. Settings shows which sources are on; see [Add a weapon rating source](add-a-rating-source.md) for how the shipped copies are made.
 
 ## Armor sets or raid loot are missing
 
-Both imports are allowed to fail without stopping a report ([src/pipeline.ts:44-46](../../src/pipeline.ts#L44-L46)). Set bonus descriptions come from a second sheet; if it can't be read you get tiers without descriptions and a warning ([src/sources/armorSets.ts:107-111](../../src/sources/armorSets.ts#L107-L111)). Raid loot needs two extra manifest tables, downloaded on first use per game version ([src/sources/activities.ts:87-93](../../src/sources/activities.ts#L87-L93)).
+Both imports are allowed to fail without stopping a report ([src/pipeline.ts:45-47](../../src/pipeline.ts#L45-L47)). Set bonus descriptions come from a second sheet; if it can't be read you get tiers without descriptions and a warning ([src/sources/armorSets.ts:107-111](../../src/sources/armorSets.ts#L107-L111)). Raid loot needs two extra manifest tables, downloaded on first use per game version ([src/sources/activities.ts:87-93](../../src/sources/activities.ts#L87-L93)).
 
 ## Use other wishlists
 
-Set `wishlists` to a list of DIM wishlist URLs in `settings.json`; empty means the voltron list ([src/pipeline.ts:42](../../src/pipeline.ts#L42), [src/sources/wishlist.ts:4-6](../../src/sources/wishlist.ts#L4-L6)). Lines must follow DIM's `dimwishlist:item=...&perks=...` format; a negative item id marks a trash roll ([src/sources/wishlist.ts:23-42](../../src/sources/wishlist.ts#L23-L42)).
+Set `wishlists` to a list of DIM wishlist URLs in `settings.json`; empty means the voltron list ([src/pipeline.ts:43](../../src/pipeline.ts#L43), [src/sources/wishlist.ts:4-6](../../src/sources/wishlist.ts#L4-L6)). Lines must follow DIM's `dimwishlist:item=...&perks=...` format; a negative item id marks a trash roll ([src/sources/wishlist.ts:23-42](../../src/sources/wishlist.ts#L23-L42)).

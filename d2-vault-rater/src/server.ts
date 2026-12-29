@@ -16,6 +16,7 @@ import { importWishlists, loadWishlists, DEFAULT_WISHLISTS } from "./sources/wis
 import { importArmorSets, loadArmorSets } from "./sources/armorSets.js";
 import { buildSourceLookup, importActivityLoot, loadActivityLoot } from "./sources/activities.js";
 import { rateActivities } from "./rating/activities.js";
+import { buildCatalogue } from "./rating/catalogue.js";
 import { activityMatches, planEncounters } from "./rating/encounters.js";
 import { ROLE_LABEL } from "./data/encounters.js";
 import { moveItems } from "./bungie/transfer.js";
@@ -374,7 +375,7 @@ server.registerTool(
     const loot = loadActivityLoot();
     const activities = loot ? rateActivities(loot, (await sources()).ratings, w.ratings, a.ratings, loadArmorSets(), wrapped?.activityStats) : [];
     const sourceOf = await buildSourceLookup((await sources()).manifest, loadRatings(null, currentManifest()), loot);
-    const opts = { vaultSize: vault.weapons.length + vault.armor.length, settings, searches, vault, wrapped, activities, sourceOf, encounters: planEncounters(w.ratings) } as Parameters<typeof writeHtml>[2];
+    const opts = { vaultSize: vault.weapons.length + vault.armor.length, settings, searches, vault, wrapped, activities, sourceOf, catalogue: buildCatalogue((await sources()).manifest, (await sources()).ratings!, sourceOf), encounters: planEncounters(w.ratings) } as Parameters<typeof writeHtml>[2];
     const d = await dimData(settings);
     opts.dim = d.data && { ...d.data, tags: settings.dim.tags ? d.data.tags : {}, loadouts: settings.dim.loadouts ? d.data.loadouts : [] };
     opts.dimError = d.error;

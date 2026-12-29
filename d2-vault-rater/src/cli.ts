@@ -5,7 +5,7 @@
  *   vault-rater            log in if needed, rate the vault and open the report
  *   vault-rater serve      the same, then keep a local page open with a "Re-rate my vault" button
  *   vault-rater login      log in to Bungie again
- *   vault-rater refresh    re-download Aegis's sheet, wishlists and armor set tiers
+ *   vault-rater refresh    re-download the weapon ratings, wishlists and armor set tiers
  *   vault-rater apply ID   lock keepers and unlock junk from a plan (asks first)
  *   vault-rater undo ID    put every lock an applied plan changed back
  */

@@ -1,6 +1,6 @@
 # Vault Rater documentation
 
-Vault Rater rates every weapon and armor piece in a Destiny 2 vault against Aegis's tier list and community wishlists, says what to keep and what to shard, and can lock keepers, unlock junk, move items and tag them in DIM after you approve. It runs as an MCP tool server for an AI client ([src/server.ts:32](../src/server.ts#L32)), as a command-line app with a local report page ([src/cli.ts:180](../src/cli.ts#L180)), or as a static web app in the browser ([web/src/main.ts:247](../web/src/main.ts#L247)).
+Vault Rater rates every weapon and armor piece in a Destiny 2 vault against Aegis's Endgame Analysis and Space Monkey's guide (one merged tier) and community wishlists, says what to keep and what to shard, and can lock keepers, unlock junk, move items and tag them in DIM after you approve. It runs as an MCP tool server for an AI client ([src/server.ts:33](../src/server.ts#L33)), as a command-line app with a local report page ([src/cli.ts:180](../src/cli.ts#L180)), or as a static web app in the browser ([web/src/main.ts:252](../web/src/main.ts#L252)).
 
 These docs follow [Diátaxis](https://diataxis.fr/): tutorials to learn by doing, how-to guides for a specific job, reference to look things up, and explanation for how and why it works. Every statement about the code links to the lines it describes; `npm run docs:check` verifies those links ([scripts/check-doc-refs.mjs](../scripts/check-doc-refs.mjs)).
 
@@ -15,6 +15,7 @@ These docs follow [Diátaxis](https://diataxis.fr/): tutorials to learn by doing
 - [Make the rating stricter or more lenient](how-to/tune-strictness.md)
 - [Keep an item from ever being marked for sharding](how-to/protect-items.md)
 - [Lock keepers, unlock junk, and undo it](how-to/apply-and-undo-locks.md)
+- [Add a weapon rating source, or change a Space Monkey tier](how-to/add-a-rating-source.md)
 - [Fix tier list and source import problems](how-to/fix-source-imports.md)
 - [Host the web app on a static site](how-to/host-the-web-app.md)
 - [Run the checks before you commit](how-to/develop-and-check.md)

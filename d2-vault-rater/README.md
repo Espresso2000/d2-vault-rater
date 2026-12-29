@@ -1,6 +1,6 @@
 # D2 Vault Rater
 
-An MCP tool server that lets an AI assistant rate a Destiny 2 vault. It scores every weapon against [Aegis's Endgame Analysis tier list](https://docs.google.com/spreadsheets/d/1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY/htmlview) and its roll, scores armor by Armor 3.0 stats, tier, archetype and set, writes a keep/shard report with weapon images, and locks keepers and unlocks junk in game (DIM picks the locks up on its next refresh). DIM tags and notes go in through DIM's CSV import.
+An MCP tool server that lets an AI assistant rate a Destiny 2 vault. It scores every weapon against [Aegis's Endgame Analysis tier list](https://docs.google.com/spreadsheets/d/1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY/htmlview) and [Space Monkey's guide](https://docs.google.com/document/d/1KGxePntz2loCYlAhdKm0fJyyf_YURJ1Zd7L1smsu4-c/edit), merged into one tier, and its roll, scores armor by Armor 3.0 stats, tier, archetype and set, writes a keep/shard report with weapon images, and locks keepers and unlocks junk in game (DIM picks the locks up on its next refresh). DIM tags and notes go in through DIM's CSV import.
 
 Full documentation (tutorials, how-to guides, reference and explanation): [docs/](docs/README.md).
 
@@ -21,7 +21,7 @@ The first run opens the Bungie login; paste back the address your browser lands 
 | --- | --- |
 | `npm run vault` | Rate once and open the report file (no server) |
 | `npm run vault -- login` | Log in to Bungie again |
-| `npm run vault -- refresh` | Re-download Aegis's sheet, wishlists and armor set tiers (done automatically when older than a day) |
+| `npm run vault -- refresh` | Re-download the weapon ratings, wishlists and armor set tiers (done automatically when older than a day) |
 | `npm run vault -- apply <plan-id>` | Lock keepers and unlock junk from the dry-run plan printed after rating. Asks you to type "yes" first |
 | `npm run vault -- undo <plan-id>` | Put back every lock that plan changed |
 
@@ -47,7 +47,7 @@ npm run snapshot   # optional: ships a stripped manifest, the Builds tab's defin
 npm run build      # static files in web/dist
 ```
 
-The manifest is cut down to the fields the rater reads (about 4 MB) and cached in IndexedDB per game version. Aegis's sheet, the armor set sheets and the voltron wishlist are read live once a day; if a sheet can't be read, the snapshot in `public/data/sources.json` is used.
+The manifest is cut down to the fields the rater reads (about 4 MB) and cached in IndexedDB per game version. The weapon rating sources, the armor set sheets and the voltron wishlist are read live once a day; if one can't be read, its copy in `public/data` is used.
 
 ## Setup
 
@@ -89,7 +89,7 @@ The main tools are below; [docs/reference/mcp-tools.md](docs/reference/mcp-tools
 | Tool | What it does | Changes anything in game? |
 | --- | --- | --- |
 | `login` | Bungie OAuth: returns the approval URL, then takes the URL you land on | No |
-| `refresh_sources` | Downloads the manifest, imports every weapon tab of Aegis's sheet, the voltron wishlist, armor set tiers and raid loot | No |
+| `refresh_sources` | Downloads the manifest, imports the weapon ratings, the voltron wishlist, armor set tiers and raid loot | No |
 | `get_vault` | Reads your vault and characters | No |
 | `get_settings` / `update_settings` | Strictness preset, per-setting and per-weapon-type overrides, protect list, build stats, tone | No |
 | `rate_weapons` | Scores, best per slot / element / archetype, duplicates, shard list, S-tier gaps | No |
@@ -102,7 +102,7 @@ The main tools are below; [docs/reference/mcp-tools.md](docs/reference/mcp-tools
 
 ## How scoring works
 
-**Weapons:** 60% Aegis tier (S 100, A 85, B 70, C 50, D 30, plus up to 5 for rank) and 40% roll: perk columns 35% each, barrel and magazine 10% each, origin and masterwork 5% each. A column counts if any selectable perk is on Aegis's list; enhanced perks get 10% more, and both trait columns matching adds 10. Weapons missing from the sheet fall back to the voltron wishlist (god roll = B tier, otherwise C).
+**Weapons:** 60% tier (S 100, A 85, B 70, C 50, D 30, averaged over the rating sources that are on, plus up to 5 for rank) and 40% roll: perk columns 35% each, barrel and magazine 10% each, origin and masterwork 5% each. A column counts if any selectable perk is recommended; enhanced perks get 10% more, and both trait columns matching adds 10. Weapons no source covers fall back to the voltron wishlist (god roll = B tier, otherwise C).
 
 **Armor:** 40% stats (top three stats against a 30/25/20 Tier 5 roll), 25% fit to the stats your builds want (set in settings or read from equipped armor), 25% set bonus (Aegis's set tiers, weighted by how many pieces you own), 10% Tier 5 / exotic.
 
@@ -130,4 +130,4 @@ npm run docs:check # every code link in docs/ points at a real file and line
 npm run dev      # run the server from source
 ```
 
-If Google changes the sheet's page so tabs can't be listed, add them to `settings.json` as `"aegisTabs": [{"name": "SMGs", "gid": "1405969509"}]`. Weapon names that don't match the manifest are reported by `refresh_sources`; map them in `~/.d2-vault-rater/sources/aliases.json` as `{"Aegis name": "Manifest name"}`.
+If Google changes the page of Aegis's sheet so tabs can't be listed, add them to `settings.json` as `"aegisTabs": [{"name": "SMGs", "gid": "1405969509"}]`. Weapon names that don't match the manifest are reported by `refresh_sources`; map them in `~/.d2-vault-rater/sources/aliases.json` as `{"Name in the source": "Manifest name"}`. To add a source or change a Space Monkey tier, see [docs/how-to/add-a-rating-source.md](docs/how-to/add-a-rating-source.md).

@@ -195,9 +195,10 @@ function curvesOf(m: Manifest, def: ItemDef): Record<string, [number, number][]>
 
 /**
  * Every perk a weapon can roll, by column, from its definition's perk sockets: the random plug set (or the socket's
- * reusable one) with any perks listed on the socket itself, else its one fixed plug. `kinds` names the columns by socket index, as read from the copy.
+ * reusable one) with any perks listed on the socket itself, else its one fixed plug. `kinds` names the columns by socket index, as read from the copy;
+ * without it every column is "other".
  */
-function poolOf(m: Manifest, def: ItemDef, kinds: Map<number, PerkColumn["kind"]>): PoolColumn[] {
+export function poolOf(m: Manifest, def: ItemDef, kinds?: Map<number, PerkColumn["kind"]>): PoolColumn[] {
   const idxs = def.sockets?.socketCategories?.find((c) => c.socketCategoryHash === SOCKET_CATEGORY.weaponPerks)?.socketIndexes ?? [];
   return idxs.flatMap((i) => {
     const e = def.sockets?.socketEntries?.[i];
@@ -205,7 +206,7 @@ function poolOf(m: Manifest, def: ItemDef, kinds: Map<number, PerkColumn["kind"]
     const listed = [...((set ? m.plugSets?.[set] : undefined) ?? []), ...(e?.reusablePlugItems ?? []).map((p) => p.plugItemHash)];
     const hashes = [...new Set(listed.length ? listed : e?.singleInitialItemHash ? [e.singleInitialItemHash] : [])];
     const named = hashes.filter((h) => plugName(m, h) && classifySocket(m.items[h]?.plug?.plugCategoryIdentifier ?? "") !== "skip");
-    const kind = kinds.get(i);
+    const kind = kinds ? kinds.get(i) : "other";
     if (!named.length || !kind) return [];
     const byName = new Map<string, PoolColumn["perks"][number]>();
     // Base versions first, so a perk shows its base icon and text with an "enhanced" mark.
@@ -219,6 +220,28 @@ function poolOf(m: Manifest, def: ItemDef, kinds: Map<number, PerkColumn["kind"]
   });
 }
 
+type Champ = "Barrier" | "Overload" | "Unstoppable";
+const championsOf = (m: Manifest, def: ItemDef, plugHashes: (number | undefined)[]): Champ[] => {
+  const all = [...plugHashes.map((h) => m.items[h ?? 0]?.breakerType), def.breakerType].map((b) => BREAKER[(b ?? 0) as 1 | 2 | 3]);
+  return [...new Set(all.filter((c): c is Champ => !!c))];
+};
+
+/** What a weapon is, from its definition alone (no copy needed). */
+export function describeWeapon(m: Manifest, def: ItemDef) {
+  const idxs = def.sockets?.socketCategories?.find((c) => c.socketCategoryHash === SOCKET_CATEGORY.intrinsic)?.socketIndexes ?? [];
+  const intrinsics = idxs.map((i) => def.sockets?.socketEntries?.[i]?.singleInitialItemHash);
+  return {
+    type: def.itemTypeDisplayName ?? "Weapon",
+    frame: intrinsics.map((h) => plugName(m, h)).find(Boolean) ?? "",
+    element: DAMAGE[def.defaultDamageType ?? 0] ?? "Unknown",
+    slot: WEAPON_BUCKETS[def.inventory?.bucketTypeHash ?? 0] ?? "Unknown",
+    ammo: AMMO[(def.equippingBlock?.ammoType ?? 0) as 1 | 2 | 3] ?? "Unknown",
+    champions: championsOf(m, def, intrinsics),
+    rarity: rarity(def),
+    icon: def.displayProperties.icon ? bungieUrl(def.displayProperties.icon) : null,
+  };
+}
+
 export function decodeProfile(raw: RawProfile, m: Manifest): Vault {
   const user = raw.profile?.data?.userInfo;
   const chars = raw.characters?.data ?? {};
@@ -226,12 +249,7 @@ export function decodeProfile(raw: RawProfile, m: Manifest): Vault {
   const statsC = raw.itemComponents?.stats?.data ?? {};
   const socketsC = raw.itemComponents?.sockets?.data ?? {};
   const plugsC = raw.itemComponents?.reusablePlugs?.data ?? {};
-  type Champ = "Barrier" | "Overload" | "Unstoppable";
   /** Every champion a weapon stuns: from its frame or exotic trait (intrinsic plugs), and its own definition. */
-  const championsOf = (def: ItemDef, plugHashes: (number | undefined)[]): Champ[] => {
-    const all = [...plugHashes.map((h) => m.items[h ?? 0]?.breakerType), def.breakerType].map((b) => BREAKER[(b ?? 0) as 1 | 2 | 3]);
-    return [...new Set(all.filter((c): c is Champ => !!c))];
-  };
   // A plug set's unlocked plugs: the account's, plus any a character has on its own.
   const plugSet = (hash?: number): RawPlug[] => !hash ? [] : [
     ...(raw.profilePlugSets?.data?.plugs[hash] ?? []),
@@ -345,7 +363,7 @@ export function decodeProfile(raw: RawProfile, m: Manifest): Vault {
         element: DAMAGE[inst.damageType ?? def.defaultDamageType ?? 0] ?? "Unknown",
         slot: WEAPON_BUCKETS[bucket] ?? "Unknown",
         ammo: AMMO[(def.equippingBlock?.ammoType ?? 0) as 1 | 2 | 3] ?? "Unknown",
-        champions: championsOf(def, intrinsicIdx.map((i) => sockets[i]?.plugHash)),
+        champions: championsOf(m, def, intrinsicIdx.map((i) => sockets[i]?.plugHash)),
         rarity: rarity(def),
         gearTier: inst.gearTier ?? null,
         power: inst.primaryStat?.value ?? null,

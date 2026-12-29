@@ -20,6 +20,7 @@ import { applyPageSettings, loadSettings, saveSettings } from "../../src/rating/
 import { rateWeapons } from "../../src/rating/weapons.js";
 import { rateArmor } from "../../src/rating/armor.js";
 import { rateActivities } from "../../src/rating/activities.js";
+import { buildCatalogue } from "../../src/rating/catalogue.js";
 import { planEncounters } from "../../src/rating/encounters.js";
 import { planDimActions, applyDimActions, undoDimActions, type DimPlan } from "../../src/dim/actions.js";
 import { insertMod, insertPerk, moveItems, setLocked } from "../../src/bungie/transfer.js";
@@ -133,6 +134,7 @@ async function run() {
   // Fixed for the visit, so the Vault tab's Refresh doesn't rebuild them.
   const loot = loadActivityLoot();
   const sourceOfP = buildSourceLookup(m, loadRatings(null, m), loot);
+  const catalogueP = sourceOfP.then((sourceOf) => buildCatalogue(m, ratings, sourceOf));
   /** Reads the vault (and DIM) and rates it. Runs again for the Vault tab's Refresh, reusing what's loaded above. */
   const rate = async () => {
     log("Reading your vault…");
@@ -165,6 +167,7 @@ async function run() {
       wrapped,
       activities,
       sourceOf: await sourceOfP,
+      catalogue: await catalogueP,
       encounters: planEncounters(w.ratings),
       dim,
       dimError,

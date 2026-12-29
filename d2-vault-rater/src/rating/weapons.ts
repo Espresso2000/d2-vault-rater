@@ -35,7 +35,7 @@ export interface WeaponRating {
   screenshot: string | null;
   locked: boolean;
   /** The rating sources' merged view of this weapon; null when none of them lists it. */
-  rated: { tier: Tier; rank: number; type: string; by: Opinion[] } | null;
+  rated: { name: string; tier: Tier; rank: number; type: string; by: Opinion[] } | null;
   /** Tier the score was based on; for unrated weapons, the wishlist fallback. */
   effectiveTier: Tier;
   weaponScore: number;
@@ -193,7 +193,7 @@ export function rateWeapons(
       icon: w.icon,
       screenshot: w.screenshot,
       locked: w.locked,
-      rated: a ? { tier: a.tier, rank: a.rank, type: a.type, by: a.by } : null,
+      rated: a ? { name: a.name, tier: a.tier, rank: a.rank, type: a.type, by: a.by } : null,
       effectiveTier,
       weaponScore,
       rollScore,

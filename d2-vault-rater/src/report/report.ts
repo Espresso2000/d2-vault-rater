@@ -2,6 +2,7 @@ import { writeSite } from "./site.js";
 import { groupBy } from "../util.js";
 import type { WeaponRating, WeaponReport } from "../rating/weapons.js";
 import type { ArmorReport } from "../rating/armor.js";
+import type { CatalogueWeapon } from "../rating/catalogue.js";
 import type { Settings } from "../rating/settings.js";
 import type { Vault } from "../vault/types.js";
 import type { Wrapped } from "../vault/wrapped.js";
@@ -33,6 +34,8 @@ export interface ReportOptions {
   activities?: RatedActivity[];
   /** Where each weapon comes from (Bungie's collections, a rating source, RADS activity). */
   sourceOf?: (hash: number, name: string) => WeaponSource;
+  /** Every rated weapon, owned or not, for Chase Weapons and the reviews. */
+  catalogue?: CatalogueWeapon[];
   /** DIM Sync tags/notes and loadouts; null when turned off or unreachable. */
   dim?: DimData | null;
   dimError?: string | null;

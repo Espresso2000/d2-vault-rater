@@ -1,7 +1,7 @@
 {
   "name": "d2-vault-rater",
   "version": "0.1.0",
-  "description": "MCP tool server that rates a Destiny 2 vault against Aegis's tier list and applies keep/junk locks and DIM tags.",
+  "description": "MCP tool server that rates a Destiny 2 vault against Aegis's and Space Monkey's ratings and applies keep/junk locks and DIM tags.",
   "type": "module",
   "bin": {
     "d2-vault-rater": "dist/server.js",

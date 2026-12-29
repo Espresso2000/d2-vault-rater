@@ -14,6 +14,7 @@ import { writeSite } from "./report/site.js";
 import { planDimActions, type DimPlan } from "./dim/actions.js";
 import { buildSourceLookup, importActivityLoot, loadActivityLoot } from "./sources/activities.js";
 import { rateActivities } from "./rating/activities.js";
+import { buildCatalogue } from "./rating/catalogue.js";
 import { planEncounters } from "./rating/encounters.js";
 import { fetchDimData, withDimKeep } from "./dim/sync.js";
 
@@ -84,7 +85,8 @@ export async function buildReport(log: (s: string) => void = () => {}): Promise<
   const loot = loadActivityLoot();
   const activities = loot ? rateActivities(loot, ratings, w.ratings, a.ratings, loadArmorSets(), wrapped?.activityStats) : [];
   log("Writing the report (downloading images the first time)...");
-  const { file } = await writeSite(w, a, { vaultSize: vault.weapons.length + vault.armor.length, settings, searches: plan.searches, vault, wrapped, activities, sourceOf: await buildSourceLookup(manifest, loadRatings(null, manifest), loot), encounters: planEncounters(w.ratings), dim, dimError, plan });
+  const sourceOf = await buildSourceLookup(manifest, loadRatings(null, manifest), loot);
+  const { file } = await writeSite(w, a, { vaultSize: vault.weapons.length + vault.armor.length, settings, searches: plan.searches, vault, wrapped, activities, sourceOf, catalogue: buildCatalogue(manifest, ratings, sourceOf), encounters: planEncounters(w.ratings), dim, dimError, plan });
   return {
     file,
     plan,

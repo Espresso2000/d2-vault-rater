@@ -936,6 +936,47 @@ details.full div { white-space: pre-line; color: var(--muted); font-size: 12.5px
 .lootrow { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 5px 8px; border-radius: 10px; border: 0; background: transparent; text-align: left; width: 100%; transition: background .15s ease; }
 .lootrow:hover { background: var(--glass-hi); }
 .lootrow img, .lootrow .ph { width: 34px; height: 34px; border-radius: 7px; }
+.chase { display: grid; gap: 14px; }
+.chbar { --h: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chbar .seg { height: auto; flex-wrap: wrap; flex: 0 1 auto; }
+.chbar .seg button span { font-size: 12px; color: var(--faint); }
+.chbar .ctl.on { border-color: rgba(var(--c3),.5); background: rgba(var(--c3),.09); }
+.chbar select { max-width: 190px; }
+.chbar .dirbtn { padding: 0 12px; }
+.chfilters > summary { display: none; }
+.chq { flex: 1 1 260px; }
+.chq input { flex: 1; min-width: 0; height: 100%; padding: 0 12px 0 8px; border: 0; background: none; color: var(--ink); font: inherit; outline: none; }
+.chh { margin: 8px 0 4px; font: 600 17px var(--display); }
+.chfirst { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); gap: 2px 14px; margin: 8px 0 16px; }
+.chgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 12px; align-items: start; margin-top: 8px; }
+.chcard { display: grid; gap: 10px; min-width: 0; padding: 16px; border: 1px solid var(--line); border-top: 2px solid var(--elc); border-radius: var(--r); background: var(--glass); }
+.chcard h3 { font: 600 16px var(--display); color: var(--elc); }
+.chcard h4 { margin-bottom: -8px; font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.chcard details summary { cursor: pointer; padding: 6px 8px; font-size: 13px; color: var(--cyan); }
+.chlead, .chrow { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.chtop { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+.chtop .ico { position: relative; flex: none; width: 56px; height: 56px; }
+.chtop .ico img, .chtop .ico .ph { display: block; width: 56px; height: 56px; border-radius: 10px; }
+.chtop .ico .tier { position: absolute; right: -6px; bottom: -6px; }
+.chtop:hover .nm { color: var(--green); }
+.chtop .nm { font: 600 17px var(--display); }
+.chrow:not(:has(.chhide)) { padding-right: 36px; }
+.chase :is(.nm, .sm), .chrow :is(.nm, .sm) { display: block; }
+.chfrom { color: var(--ink); }
+.chrow .lootrow { flex: 1; min-width: 0; grid-template-columns: 22px 34px minmax(0, 1fr) auto auto; color: inherit; }
+.chn { font-size: 12.5px; color: var(--faint); text-align: right; }
+.chrow .chhide { width: 32px; }
+.chrow .chhide:not(:has(svg)) { width: auto; }
+.chhide { display: inline-flex; flex: none; align-items: center; gap: 6px; min-width: 32px; height: 32px; padding: 0 7px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--faint); font-size: 12.5px; }
+.chhide:hover { border-color: var(--line-hi); color: var(--ink); }
+.chhide svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.chpanel .chhide { justify-self: start; border-color: var(--line-hi); color: var(--ink); }
+.chperks { display: grid; gap: 6px; }
+.chperks > div { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 8px; align-items: start; }
+.chperks > div > span { padding-top: 4px; font-size: 12px; color: var(--faint); }
+.chtags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.toast .btn { margin-left: 10px; }
+@media (max-width: 700px) { .chrow .sm { white-space: normal; } .chbar .ctl { flex: 1 1 45%; } .chbar select { flex: 1; min-width: 0; max-width: none; } .chfilters > summary { display: block; padding: 4px 2px; cursor: pointer; color: var(--cyan); } .chfilters[open] > summary { margin-bottom: 8px; } .chrow .lootrow { grid-template-columns: 18px 34px minmax(0, 1fr) auto auto; } .chrow .lootrow > :nth-last-child(-n+2) { display: inline-flex; } }
 .st { font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; background: color-mix(in srgb, currentColor 14%, transparent); }
 .st.chase { color: var(--gold); } .st.upgrade { color: var(--cyan); } .st.have { color: var(--green); }
 .rad details summary { cursor: pointer; color: var(--cyan); font-size: 13px; font-weight: 500; padding: 4px 8px; list-style: none; }
@@ -2350,14 +2391,14 @@ function vrMain() {
     const exBySlot = {};
     for (const w of exotics) (exBySlot[w.s] ??= []).push(w);
     const exItem = (w) => `<button class="exitem" data-w="${w.id}">${img(w.ic)}<div style="min-width:0"><div class="nm">${esc(w.n)}</div><div class="sm">${esc(w.t)} · <span class="el" style="color:var(--${esc(w.e)})"><i></i><span>${esc(w.e)}</span></span></div></div><div style="display:flex;gap:8px;align-items:center">${tierBadge(w)}<b class="num" style="font:700 16px var(--display)">${w.sc}</b></div></button>`;
-    const gaps = DATA.gaps.length ? `<div class="elements">${DATA.gaps.map((g) => `<div class="elcard" style="color:var(--${esc(g.element) || "Unknown"})"><div class="head"><span>${esc(g.element || "—")}</span><span class="tier tS">S</span></div><div class="w"><div><div class="nm">${esc(g.name)}</div><div class="sm">${esc([g.frame, g.type].filter(Boolean).join(" · "))}</div></div></div></div>`).join("")}</div>` : `<div class="empty">You own every S-tier weapon.</div>`;
     $("#p-weapons").innerHTML =
       sec("w-types", "Legendary highlights by type", "Top three of every weapon type. Pick a frame or element to see the best in that sub-category.",
         `<div class="cardsize"><span class="label">Card size</span><div class="seg" role="group" aria-label="Card size" id="wsize"><button data-size="big" aria-pressed="${bigCards}">Large</button><button data-size="small" aria-pressed="${!bigCards}">Compact</button></div></div>` + ammoSections, { n: typeCards.length }) +
       sec("w-exotics", '<span style="color:var(--gold)">Exotics</span>', `Your best five exotics per slot, out of ${exotics.length}.`,
         ["Kinetic", "Energy", "Power"].filter((s) => exBySlot[s]).map((s) => subsec("w-ex-" + s, s, `best 5 of ${exBySlot[s].length}`, `<div class="exotics">${exBySlot[s].slice(0, 5).map(exItem).join("")}</div>`)).join("") +
         `<div style="margin-top:16px"><button class="btn" data-set="w" data-view="exotics">See all ${exotics.length} exotics in the full list →</button></div>`, { n: exotics.length, tone: "gold" }) +
-      sec("w-gaps", "Worth farming", "S-tier weapons that you don't own yet.", gaps, { n: DATA.gaps.length });
+      sec("w-chase", "Chase Weapons", `The best weapons you still need, from every weapon rated by ${esc(SOURCE_NAMES)}, with the next best in each category.`, '<div class="chase" id="chase"></div>', { n: CHASE.filter(CH_SHOW.up[1]).length, tone: "gold" });
+    drawChase(true);
     $("#p-weapons").classList.toggle("cards-big", bigCards);
     $("#wsize").onclick = (e) => {
       const b = e.target.closest("button"); if (!b) return;
@@ -2619,6 +2660,167 @@ function vrMain() {
       grouper: (k) => (k === "arch" ? (a) => a.arch || "Legacy" : k === "gt" ? (a) => (a.gt ? "Tier " + a.gt : "No tier") : k === "p" ? (a) => a.st[0]?.[0] || "—" : k === "set" ? (a) => a.si?.name || a.set || "No set" : k === "stier" ? (a) => (bestSetTier(a) ? bestSetTier(a) + " tier set" : "Unrated or no set") : k === "v" ? (a) => VERDICT[a.v] : (a) => a[k] ?? "Unknown"),
     },
   };
+  /* ---------- Chase Weapons: every rated weapon in the game, against what you own ---------- */
+  // CHASE-BEGIN
+  /**
+   * Gives every rated weapon its category (Arc Combat Bow; exotics by type, as you can only wear one), its place there, and
+   * what it would add: `mine` is your best rated weapon in the category, `up` says this one beats it, and `first` orders
+   * what to get first: the rating, plus half of what it gains on yours (a gap of 60 or more counts as 60).
+   */
+  function chaseRank(all, hidden) {
+    const cats = {};
+    for (const c of all) (cats[(c.cat = c.r === "Exotic" ? `Exotic ${c.t}` : `${c.e} ${c.t}`)] ??= []).push(c);
+    for (const xs of Object.values(cats)) {
+      xs.sort((a, b) => b.pts - a.pts || a.rank - b.rank || a.n.localeCompare(b.n));
+      const mine = xs.find((c) => c.own);
+      xs.forEach((c, i) => {
+        const gain = c.own ? 0 : Math.max(0, c.pts - (mine?.pts ?? 0));
+        Object.assign(c, { place: i + 1, of: xs.length, mine, hid: hidden.has(c.n), gain, up: gain > 0, first: c.pts + Math.min(gain, 60) / 2 });
+      });
+    }
+  }
+  // CHASE-END
+  const CHASE = [], RATED = new Map(), CH_HIDDEN = new Set(readJson("vr-chase-hidden", []));
+  /** Where it drops, in a word or two: the raid or dungeon, else what the lists call it, else the game's own text. */
+  const fromOf = (c) => (c.src.activity ? [c.src.activity.name] : c.src.sheet && c.src.sheet !== "?" ? c.src.sheet.split(/,\s*/) : [c.src.bungie || "No known source"]);
+  /** Ties the list of rated weapons to your copies. Runs again after the vault is read again. */
+  function linkCatalogue() {
+    CHASE.splice(0, Infinity, ...(DATA.catalogue || []));
+    RATED.clear();
+    for (const c of CHASE) { RATED.set(c.n, c); c.pk = Object.entries(c.rp).map(([k, o]) => ({ k, o })); c.own = null; }
+    for (const w of DATA.weapons) { const c = RATED.get(w.rn); if (!c) continue; w.by = c.by; if (!c.own || w.sc > c.own.sc) c.own = w; }
+    chaseRank(CHASE, CH_HIDDEN);
+  }
+  linkCatalogue();
+  SETS.c = {
+    label: "Chase", items: CHASE,
+    search: (c) => [c.n, c.t === "Submachine Gun" ? "SMG" : c.t, c.f, c.e, c.am, ...fromOf(c), c.src.bungie, ...c.pk.flatMap((p) => p.o)].join(" "),
+    facets: [["e", "Element", (c) => c.e], ["t", "Type", (c) => c.t], ["f", "Frame", (c) => (isExotic(c) ? null : frameOf(c))], ["s", "Slot", (c) => c.s], ["am", "Ammo", (c) => c.am],
+      ["tier", "Tier", (c) => tierLabel(c.tier)], ["from", "Drops from", fromOf], ["r", "Rarity", (c) => c.r], ["ch", "Stuns", (c) => c.ch]],
+    sorts: { pts: ["Rating", (c) => c.pts], first: ["What to get first", (c) => c.first], gain: ["Biggest upgrade", (c) => c.gain], name: ["Name", (c) => c.n.toLowerCase(), "az"], t: ["Type", (c) => c.t, "az"],
+      e: ["Element", (c) => ordOf(ELEMENT_ORDER, c.e), "ord"], f: ["Frame", (c) => (frameOf(c) || "~").toLowerCase(), "az"], s: ["Slot", (c) => ordOf(["Kinetic", "Energy", "Power"], c.s), "ord"], am: ["Ammo", (c) => ordOf(["Primary", "Special", "Heavy"], c.am), "ord"], from: ["Drops from", (c) => fromOf(c)[0].toLowerCase(), "az"] },
+    groups: { cat: "Category", t: "Type", e: "Element", f: "Frame", s: "Slot", am: "Ammo", tier: "Tier", from: "Drops from", "": "None" },
+  };
+  // What the list holds. A hidden weapon counts as one you are happy without.
+  const CH_SHOW = {
+    up: ["Better than yours", (c) => c.up && !c.hid], miss: ["All you don't own", (c) => !c.own && !c.hid], all: ["Everything", () => true], hid: ["Hidden", (c) => c.hid],
+  };
+  const chBlank = () => ({ q: "", f: {}, show: "up", sort: "pts", dir: "desc", group: "cat", limit: 12 });
+  const chs = { ...chBlank(), ...readJson("vr-chase", {}) };
+  const placeText = (c) => `#${c.place} of ${c.of} ${c.cat}s`;
+  /** A recommended perk: its symbol and name, with what it does on hover. */
+  const recTag = (o) => { const u = src(PERK_ICON[o]); return `<span class="ptag" title="${esc(PERK_DESC[o] ? `${o}: ${PERK_DESC[o]}` : o)}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : ""}<i>${esc(o)}</i></span>`; };
+  const recPerks = (c, keys, max = Infinity) => {
+    const rows = keys.filter((k) => c?.rp[k]).map((k) => `<div><span>${COL[k]}</span><div class="chtags">${c.rp[k].slice(0, max).map(recTag).join("")}${c.rp[k].length > max ? `<span class="small muted">+${c.rp[k].length - max}</span>` : ""}</div></div>`).join("");
+    return rows && `<div class="chperks">${rows}</div>`;
+  };
+  const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.2A9 9 0 0 1 21 12a13 13 0 0 1-2.4 3M6.3 7.6A13 13 0 0 0 3 12s3 6 9 6a9 9 0 0 0 3.6-.7M10 10.2a2.6 2.6 0 0 0 3.7 3.7"/></svg>';
+  const hideBtn = (c, text = "") => (c.own && !c.hid ? "" : `<button type="button" class="chhide" data-chhide="${esc(c.n)}" title="${c.hid ? "Put it back on the list" : "Hide it: you are happy with the next best"}" aria-label="${c.hid ? "Unhide" : "Hide"} ${esc(c.n)}">${c.hid ? "Unhide" : EYE + text}</button>`);
+  const chOpen = (c) => (c.own ? `data-w="${esc(c.own.id)}"` : `data-chase="${esc(c.n)}"`);
+  const chState = (c) => (c.own ? `<span class="st have" title="Your best copy scores ${c.own.sc}">Yours · ${c.own.sc}</span>` : c.hid ? '<span class="st">Hidden</span>' : '<span class="st chase">Not owned</span>');
+  /** A row on the list. Inside a category (cat), what every row shares is left out. */
+  const chRow = (c, n = c.place, cat = false) => `<div class="chrow"><button type="button" class="lootrow" ${chOpen(c)}><span class="num chn">${n}</span>${img(c.ic)}<span style="min-width:0"><span class="nm">${esc(c.n)}</span><span class="sm">${cat && !isExotic(c) ? esc(frameOf(c)) : `${esc(typeLine(c))} · ${elDot(c.e)}`} · ${esc(fromOf(c).join(", "))}</span></span>${c.own || c.hid ? chState(c) : "<span></span>"}${tierBadge(c)}</button>${hideBtn(c)}</div>`;
+  const chWhy = (c) => (c.own ? `You own it. Your best copy scores ${c.own.sc}.` : !c.mine ? "You own nothing rated in this category." : c.up ? `Beats your best, ${c.mine.n} (${c.mine.tier} tier).` : `Your ${c.mine.n} (${c.mine.tier} tier) is rated as high or higher.`);
+  const chLead = (c) => `<div class="chlead"><button type="button" class="chtop" ${chOpen(c)}><span class="ico${isExotic(c) ? " exotic" : ""}">${img(c.ic)}${tierBadge(c)}</span><span style="min-width:0"><span class="nm">${esc(c.n)}</span><span class="sm">${esc(typeLine(c))} · ${elDot(c.e)}</span><span class="sm chfrom">${esc(fromOf(c).join(", "))}</span></span></button>${c.own ? chState(c) : ""}${hideBtn(c)}</div>
+    <p class="small muted">${esc(chWhy(c))}</p>${recPerks(c, ["perk1", "perk2"], 3)}`;
+  /** One category: the weapon to chase, then how the rest of the category ranks. */
+  const chCard = (lead, rest) => {
+    const over = rest.filter((c) => c.place < lead.place), next = rest.filter((c) => c.place > lead.place);
+    return `<article class="chcard" style="--elc:var(--${isExotic(lead) ? "exotic" : esc(lead.e)})"><h3>${esc(lead.cat)}</h3>${over.length ? `<p class="small muted">Rated higher: ${over.map((c) => `${esc(c.n)} (${c.own ? "yours" : c.hid ? "hidden" : "not owned"})`).join(", ")}</p>` : ""}${chLead(lead)}
+      ${next.length ? `<h4>Next best</h4><div>${next.slice(0, 3).map((c) => chRow(c, c.place, true)).join("")}</div>${next.length > 3 ? `<details><summary>Show the other ${next.length - 3}</summary>${next.slice(3).map((c) => chRow(c, c.place, true)).join("")}</details>` : ""}` : ""}</article>`;
+  };
+  function drawChase(full) {
+    const box = $("#chase"); if (!box) return;
+    const cfg = SETS.c;
+    if (full) {
+      const pick = (attr, label, o, sel) => `<label class="ctl"><span>${label}</span><select ${attr}>${Object.entries(o).map(([k, l]) => `<option value="${esc(k)}"${k === sel ? " selected" : ""}>${esc(Array.isArray(l) ? l[0] : l)}</option>`).join("")}</select></label>`;
+      box.innerHTML = `<div class="chbar"><div class="seg" role="group" aria-label="Which weapons" id="chshow"></div>
+          <label class="ctl chq"><span>Search</span><input type="search" autocomplete="off" placeholder="stasis machine gun, incandescent, king's fall" value="${esc(chs.q)}"></label>
+          ${pick('data-cho="sort"', "Sort", cfg.sorts, chs.sort)}<button class="ctl dirbtn" type="button" id="chdir" title="Flip the order"></button>${pick('data-cho="group"', "Group", cfg.groups, chs.group)}</div>
+        <details class="chfilters"${phone.matches ? "" : " open"}><summary>Filters <span class="fb-n" id="chn"></span></summary><div class="chbar">${cfg.facets.map(([k, l]) => pick(`data-chf="${k}"`, l, {}, "")).join("")}<button type="button" class="btn" id="chclear">Clear filters</button></div></details><div id="chout"></div>`;
+      $(".chq input", box).oninput = (e) => typing(() => { chs.q = e.target.value; chs.limit = 12; drawChase(); });
+      box.onchange = (e) => {
+        const { chf, cho } = e.target.dataset;
+        if (chf) { if (e.target.value) chs.f[chf] = e.target.value; else delete chs.f[chf]; } else if (cho) chs[cho] = e.target.value; else return;
+        chs.limit = 12; drawChase();
+      };
+      box.onclick = (e) => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.chshow) chs.show = b.dataset.chshow;
+        else if (b.id === "chdir") chs.dir = chs.dir === "desc" ? "asc" : "desc";
+        else if (b.id === "chclear") { chs.f = {}; chs.q = $(".chq input", box).value = ""; }
+        else if (b.id === "chmore") { chs.limit = Infinity; return drawChase(); }
+        else return;
+        chs.limit = 12; drawChase();
+      };
+    }
+    store.set("vr-chase", JSON.stringify({ show: chs.show === "hid" ? "up" : chs.show, sort: chs.sort, dir: chs.dir, group: chs.group }));
+    const has = (f, c, v) => [].concat(f(c) ?? []).map(String).includes(v);
+    // Plain words match in any order. Submachine guns go by SMG here, so "stasis machine gun" finds only machine guns. compileQuery handles the rest, like is:exotic or perk:"kill clip".
+    const qf = chs.q.trim() ? compileQuery(chs.q.replace(/submachine( ?guns?)?/gi, "smg"), "c") : () => true;
+    const pass = (c, skip) => qf(c) && cfg.facets.every(([k, , f]) => k === skip || !chs.f[k] || has(f, c, chs.f[k]));
+    const found = CHASE.filter((c) => pass(c)), list = found.filter(CH_SHOW[chs.show][1]);
+    $("#chshow").innerHTML = Object.entries(CH_SHOW).map(([k, [l, f]]) => `<button type="button" data-chshow="${k}" aria-pressed="${k === chs.show}">${l}<span class="num">${found.filter(f).length}</span></button>`).join("");
+    $("#chdir").innerHTML = dirHtml(chs.dir);
+    $("#chn").textContent = Object.keys(chs.f).length || "";
+    $("#chclear").hidden = !chs.q && !Object.keys(chs.f).length;
+    for (const [k, , f] of cfg.facets) {
+      const n = countBy(CHASE.filter((c) => pass(c, k) && CH_SHOW[chs.show][1](c)).flatMap((c) => [].concat(f(c) ?? [])), String), order = k === "tier" ? TIERS.map(tierLabel) : k === "s" ? fbSlotOrder.w : fbOrder[k];
+      if (chs.f[k] && !n.has(chs.f[k])) n.set(chs.f[k], 0);
+      const vals = [...n.keys()].filter(Boolean).sort((a, b) => (order ? ordOf(order, a) - ordOf(order, b) : 0) || a.localeCompare(b));
+      const el = $(`[data-chf="${k}"]`, box);
+      el.innerHTML = `<option value="">Any</option>${vals.map((v) => `<option value="${esc(v)}"${v === chs.f[k] ? " selected" : ""}>${esc(v)} (${n.get(v)})</option>`).join("")}`;
+      el.closest(".ctl").classList.toggle("on", !!chs.f[k]);
+    }
+    const [, key, kind] = cfg.sorts[chs.sort] || cfg.sorts.pts, m = (chs.dir === "asc" ? 1 : -1) * (kind ? -1 : 1);
+    const cmp = (a, b) => { const x = key(a), y = key(b); return (x > y ? m : x < y ? -m : 0) || b.pts - a.pts || b.first - a.first || a.n.localeCompare(b.n); };
+    let html, more = 0;
+    if (!list.length) html = `<div class="empty">${chs.show === "hid" ? "Nothing hidden. Use the crossed-out eye on a weapon when you are happy with the next best." : chs.show === "up" && found.length ? `Nothing here beats what you own.${found.some((c) => c.up) ? " What would is hidden." : ""} <button type="button" class="btn" data-chshow="all">Show how they all rank</button>` : "Nothing matches these filters."}</div>`;
+    else if (chs.group === "cat") {
+      // The best of each category leads its card, whatever the sort; the sort orders the cards by it.
+      const cards = [...groupBy(list, (c) => c.cat).values()].map((xs) => xs.reduce((a, b) => (b.place < a.place ? b : a))).sort(cmp);
+      const all = groupBy(found, (c) => c.cat);
+      const top = chs.show === "up" && !chs.q && !Object.keys(chs.f).length ? [...cards].sort((a, b) => b.first - a.first || a.rank - b.rank).slice(0, 6) : [];
+      html = (top.length ? `<h3 class="chh">Get these first</h3><p class="small muted">The highest rated weapons that also add the most to your vault.</p><div class="chfirst">${top.map((c, i) => chRow(c, i + 1)).join("")}</div><h3 class="chh">Best by category</h3>` : "")
+        + `<div class="chgrid">${cards.slice(0, chs.limit).map((c) => chCard(c, all.get(c.cat).filter((x) => x !== c).sort((a, b) => a.place - b.place))).join("")}</div>`;
+      more = cards.length - chs.limit;
+    } else {
+      list.sort(cmp);
+      const rows = (xs) => `<div class="chfirst">${xs.map((c, i) => chRow(c, i + 1)).join("")}</div>`;
+      const f = cfg.facets.find((x) => x[0] === chs.group)?.[2];
+      if (!f) { html = rows(list.slice(0, chs.limit * 5)); more = list.length - chs.limit * 5; }
+      else html = [...groupBy(list, (c) => String([].concat(f(c) ?? [])[0] || "Other"))].map(([k, xs]) => `<details class="group" open><summary class="ghead"><span class="chev" aria-hidden="true"></span><h3>${esc(k)}</h3><span class="small num">${plural(xs.length, "weapon")}</span></summary>${rows(xs)}</details>`).join("");
+    }
+    $("#chout").innerHTML = html + (more > 0 ? `<div class="more"><button type="button" class="btn" id="chmore">Show ${more} more</button></div>` : "");
+  }
+  /** The details panel for a weapon you don't own. */
+  function openChase(n) {
+    const c = RATED.get(n); if (!c) return;
+    const near = CHASE.filter((x) => x.cat === c.cat && x !== c).sort((a, b) => a.place - b.place), mw = c.mw.length ? `<div><span>${COL.masterwork}</span><div class="chtags">${c.mw.map((o) => `<span class="ptag"><i>${esc(o)}</i></span>`).join("")}</div></div>` : "";
+    const perks = recPerks(c, PERK_ORDER);
+    openDrawer({
+      ico: c.ic, el: c.e, gold: isExotic(c), title: c.n, eyebrow: `${esc(c.r)} · not in your vault`, tier: tierBadge(c),
+      sub: `<span>${esc(typeLine(c))}</span> ${elDot(c.e)} ${ammoIcon(c.am)}${champIcon(c.ch)} ${chState(c)}`,
+      body: dpLayout(
+        [dpSec(1, "", `<div class="breakdown"><div class="t${c.tier} tl"><b class="num">${c.tier}</b><span>Tier</span></div><div><b class="num">#${c.place}</b><span>of ${c.of} ${esc(c.cat)}s</span></div><div><b class="num">#${c.rank}</b><span>${esc(c.t)} rank</span></div></div><p class="small muted">${esc(chWhy(c))}</p>${hideBtn(c, " Hide, I'm happy with the next best")}`, "bare chpanel"),
+          dpSec(2, "Recommended perks", perks ? perks.replace(/<\/div>$/, mw + "</div>") : `<p class="small muted">${isExotic(c) ? "Its perks are fixed." : "The reviewers name no perks for it."}</p>`),
+          dpSec(4, "What the reviewers say", byFull(c))],
+        [dpSec(3, "", whereBox(c.src) + lookups(c, true), "bare"), near.length ? dpSec(5, `Other ${esc(c.cat)}s`, `<div>${near.slice(0, 5).map((x) => chRow(x, x.place, true)).join("")}</div>`) : ""], []),
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const h = e.target.closest("[data-chhide]"), o = e.target.closest("[data-chase]");
+    if (o) return openChase(o.dataset.chase);
+    if (!h) return;
+    const n = h.dataset.chhide, on = !CH_HIDDEN.delete(n);
+    if (on) CH_HIDDEN.add(n);
+    store.set("vr-chase-hidden", JSON.stringify([...CH_HIDDEN]));
+    chaseRank(CHASE, CH_HIDDEN); drawChase();
+    const badge = $('[data-sec="w-chase"] > summary .badge'); if (badge) badge.textContent = CHASE.filter(CH_SHOW.up[1]).length;
+    if (drawer.contains(h)) openChase(RATED.get($("#dp-title").textContent)?.n || n);
+    toast(on ? `${n} is hidden.` : `${n} is back on the list.`);
+    if (on) $("#toast").insertAdjacentHTML("beforeend", ` <button type="button" class="btn" data-chhide="${esc(n)}">Undo</button>`);
+  });
   /* ---------- DIM-style search queries ---------- */
   // Plain words, key:value filters, quotes, "-" negation, "and"/"or" (and binds tighter, juxtaposition is and) and parentheses.
   // compileQuery(text, set) returns a predicate over that set's items. A query with no operators behaves like the old substring search.
@@ -2680,7 +2882,7 @@ function vrMain() {
     })());
     let t = ix.cache.get(x);
     if (!t) {
-      t = new Set([set === "w" ? "weapon" : "armor", x.t, x.e, x.s, x.am, x.r, x.cls, x.lk ? "locked" : "unlocked", x.cr && "crafted", x.ad && "adept", x.god && "god", x.trash && "trash",
+      t = new Set([set === "a" ? "armor" : "weapon", x.t, x.e, x.s, x.am, x.r, x.cls, x.lk ? "locked" : "unlocked", x.cr && "crafted", x.ad && "adept", x.god && "god", x.trash && "trash",
         ix.names.get(x.n) > 1 && "dupe", x.pw != null && x.pw === ix.best.get(ix.bucket(x)) && "maxpower", (x.loc || "").includes("equipped") && "equipped", x.lo?.length && "inloadout", x.mw && "masterwork", x.legacy && "legacy"]
         .filter(Boolean).map(squash));
       ix.cache.set(x, t);
@@ -2787,7 +2989,7 @@ function vrMain() {
       DATA.weapons.splice(0, Infinity, ...data.weapons); DATA.armor.splice(0, Infinity, ...data.armor);
       Object.assign(DATA, data, { weapons: DATA.weapons, armor: DATA.armor });
       W.clear(); A.clear(); for (const w of DATA.weapons) W.set(w.id, w); for (const a of DATA.armor) A.set(a.id, a);
-      COPIES = null;
+      COPIES = null; linkCatalogue();
       const before = NEW.size; noteNew();
       refreshErr = ""; lastRefresh = Date.now();
       // The open Vault tab redraws now; other tabs drew from the old read, so they draw again when next shown.
@@ -3370,7 +3572,7 @@ function vrMain() {
       $("#explorer").innerHTML = `
         <div class="toolbar fbar${tbMini ? " compact" : ""}" id="extoolbar">
           <div class="fb-search">
-            <div class="seg" role="group" aria-label="Item kind" id="exset">${Object.entries(SETS).map(([k, c]) => `<button data-s="${k}" aria-pressed="${k === ex.set}">${c.label}</button>`).join("")}</div>
+            <div class="seg" role="group" aria-label="Item kind" id="exset">${Object.entries(SETS).filter(([k]) => k !== "c").map(([k, c]) => `<button data-s="${k}" aria-pressed="${k === ex.set}">${c.label}</button>`).join("")}</div>
             <div class="fb-box" data-gs>
               <label class="searchbox">${fbSvg(FB_ICON.search)}<input type="search" id="exq" autocomplete="off" placeholder="${ex.set === "w" ? "Search name, type, perk or masterwork, or is:exotic perk:..." : "Search name, set or archetype"}" aria-label="Search your ${ex.set === "w" ? "weapons" : "armor"}" value="${esc(st.q)}"><span class="result num" id="excount" aria-live="polite"></span></label>
               <button type="button" class="fb-go" id="exgsbtn" title="Search everything: weapons, armor, abilities, aspects, fragments and mods" aria-label="Search everything" aria-expanded="false" aria-controls="exgsdrop">${fbSvg(FB_ICON.search)}<span>Search all</span></button>
@@ -3911,7 +4113,7 @@ function vrMain() {
   const openMark = document.head.appendChild(document.createElement("style"));
   const markOpen = (id) => (openMark.textContent = id ? `[data-w="${CSS.escape(id)}"]:not(#drawer *), [data-a="${CSS.escape(id)}"]:not(#drawer *) { outline: 2px solid var(--green) !important; outline-offset: 2px; box-shadow: 0 0 26px -6px rgba(var(--c3),.55) !important; }` : "");
   // When the page makes room for the panel, the item you clicked can slide out of view: bring it back.
-  const keepInView = () => requestAnimationFrame(() => { const el = lastFocus?.isConnected && lastFocus.closest?.("[data-w], [data-a]"); if (el && !phone.matches) el.scrollIntoView({ block: "nearest", inline: "nearest" }); });
+  const keepInView = () => requestAnimationFrame(() => { const el = lastFocus?.isConnected && lastFocus.closest?.("[data-w], [data-a], [data-chase]"); if (el && !phone.matches) el.scrollIntoView({ block: "nearest", inline: "nearest" }); });
   /** The panel's frame: the top bar (name once scrolled, display switch, close), the header, then the sections. */
   const SVG_PATH = { prev: "M10 3 5 8l5 5", next: "M6 3l5 5-5 5", close: "M3.5 3.5l9 9M12.5 3.5l-9 9" };
   const svgIcon = (k) => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${SVG_PATH[k]}"/></svg>`;
@@ -4021,7 +4223,7 @@ function vrMain() {
       sub: `<span>${esc(typeLine({ f: w.frame, t: w.type }))}</span> ${elDot(w.element)} <span class="st chase">Chase</span>`,
       body: dpLayout(
         [dpSec(1, "", `<div class="breakdown"><div${w.tier ? ` class="t${w.tier} tl"` : ""}><b class="num">${w.tier || "—"}</b><span>Tier</span></div><div><b class="num">${w.tierRank ? "#" + w.tierRank : "—"}</b><span>${esc(w.type)} rank</span></div><div><b class="num">${act.score}</b><span>${esc(act.name)} farm score</span></div></div>`, "bare"),
-          w.by.length ? dpSec(2, "What the reviewers say", byFull(w)) : ""],
+          dpSec(2, "Recommended perks", recPerks(RATED.get(w.name), PERK_ORDER)), w.by.length ? dpSec(3, "What the reviewers say", byFull(w)) : ""],
         [dpSec(3, "", whereBox(w.src || { activity: { key: act.key, name: act.name } }), "bare")], []),
     });
   }

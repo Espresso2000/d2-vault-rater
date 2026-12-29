@@ -4,8 +4,8 @@
  * app ships and stores them (see web/src/strip.ts).
  */
 
-/** Bumped when stripped tables gain fields, so caches made by an older format are rebuilt. 2: plug icons. 3: plug descriptions. 4: stat icons. 5: weapon base stats. 6: weapon mod plug sets. 7: weapon breaker type. 8: plug breaker type. 9: weapon shaders, ornaments, mementos, trackers and shaped plugs (for the browser). 10: weapon perk sockets' plug sets, and the plug set table, for the full perk pool. 11: perks listed on the socket itself. 12: investment stats and stat groups, for the stat preview. */
-export const STRIP_FORMAT = 12;
+/** Bumped when stripped tables gain fields, so caches made by an older format are rebuilt. 2: plug icons. 3: plug descriptions. 4: stat icons. 5: weapon base stats. 6: weapon mod plug sets. 7: weapon breaker type. 8: plug breaker type. 9: weapon shaders, ornaments, mementos, trackers and shaped plugs (for the browser). 10: weapon perk sockets' plug sets, and the plug set table, for the full perk pool. 11: perks listed on the socket itself. 12: investment stats and stat groups, for the stat preview. 13: the intrinsic (frame) plug. */
+export const STRIP_FORMAT = 13;
 
 /** The hidden sandbox perks a weapon's frame (or exotic trait) carries to stun champions: 1 Barrier, 2 Overload, 3 Unstoppable. */
 const BREAKER_PERKS: Record<number, number> = { 3469621377: 1, 472686235: 2, 2917776374: 3 };
@@ -18,16 +18,23 @@ export type Raw = Record<string, any>;
 
 /** Bungie's "weapon perks" socket category (barrel, magazine, traits, origin). */
 const PERK_CATEGORY = 4241085061;
+/** Its intrinsic socket, which holds the frame. */
+const INTRINSIC_CATEGORY = 3956125808;
 
 /**
  * A weapon's socket entries cut to what the rater reads: the plug set of a mod socket (found by its default plug), for
- * the mods you could put in it, and where a perk socket's perks come from, for the full pool. Undefined if it has neither.
+ * the mods you could put in it, its frame, and where a perk socket's perks come from, for the full pool. Undefined if it has neither.
  */
 function socketSets(items: Raw, entries: Raw[] | undefined, categories: Raw[] | undefined): Raw[] | undefined {
   if (!entries?.length) return undefined;
-  const perks = new Set(categories?.find((c) => c.socketCategoryHash === PERK_CATEGORY)?.socketIndexes ?? []);
+  const socketsOf = (category: number) => new Set(categories?.find((c) => c.socketCategoryHash === category)?.socketIndexes ?? []);
+  const perks = socketsOf(PERK_CATEGORY), intrinsic = socketsOf(INTRINSIC_CATEGORY);
   let any = false;
   const out = entries.map((e, i) => {
+    if (intrinsic.has(i) && e.singleInitialItemHash) {
+      any = true;
+      return { singleInitialItemHash: e.singleInitialItemHash };
+    }
     if (perks.has(i)) {
       any = true;
       return { reusablePlugSetHash: e.reusablePlugSetHash || undefined, randomizedPlugSetHash: e.randomizedPlugSetHash || undefined, singleInitialItemHash: e.singleInitialItemHash || undefined, reusablePlugItems: e.reusablePlugItems?.length ? e.reusablePlugItems.map((p: Raw) => ({ plugItemHash: p.plugItemHash })) : undefined };

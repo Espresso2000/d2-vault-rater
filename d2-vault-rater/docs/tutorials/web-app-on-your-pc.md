@@ -17,31 +17,31 @@ npm run local
 
 On Windows you can double-click `Vault Rater Web.cmd` instead, next to `Vault Rater.cmd` in the folder above `d2-vault-rater`. It also opens the page for you.
 
-This builds the site and serves it over https on the port of your app's redirect URL, 7777 by default ([web/vite.config.ts:55-63](../../web/vite.config.ts#L55-L63), [web/local-server.ts:21-27](../../web/local-server.ts#L21-L27)). The certificate is self-signed, so your browser warns once: choose **Advanced**, then continue.
+This builds the site and serves it over https on the port of your app's redirect URL, 7777 by default ([web/vite.config.ts:56-64](../../web/vite.config.ts#L56-L64), [web/local-server.ts:24-30](../../web/local-server.ts#L24-L30)). The certificate is self-signed, so your browser warns once: choose **Advanced**, then continue.
 
-Two small helpers run next to the page in this mode only ([web/local-server.ts:1-8](../../web/local-server.ts#L1-L8)):
+Two small helpers run next to the page in this mode only ([web/local-server.ts:1-9](../../web/local-server.ts#L1-L9)):
 
-- `app-config.json` hands the page your API key and client id from `.env` ([web/local-server.ts:38-43](../../web/local-server.ts#L38-L43)).
-- `oauth/token` adds your client secret to Bungie's token exchange, so the secret never reaches the page ([web/local-server.ts:44-66](../../web/local-server.ts#L44-L66)). Because your app is Confidential, you also get a refresh token and stay signed in.
+- `app-config.json` hands the page your API key and client id from `.env` ([web/local-server.ts:41-46](../../web/local-server.ts#L41-L46)).
+- `oauth/token` adds your client secret to Bungie's token exchange, so the secret never reaches the page ([web/local-server.ts:47-69](../../web/local-server.ts#L47-L69)). Because your app is Confidential, you also get a refresh token and stay signed in.
 
 ## 3. Sign in
 
-Open <https://localhost:7777> and press **Sign in with Bungie**. Bungie sends you back to the page, which finishes the sign-in itself ([web/src/main.ts:247-269](../../web/src/main.ts#L247-L269)).
+Open <https://localhost:7777> and press **Sign in with Bungie**. Bungie sends you back to the page, which finishes the sign-in itself ([web/src/main.ts:252-274](../../web/src/main.ts#L252-L274)).
 
 The page then shows its progress while it:
 
-1. loads the item database: from the browser's cache, a snapshot, or by building it from bungie.net the first time ([web/src/manifest.ts:8-26](../../web/src/manifest.ts#L8-L26));
-2. imports the tier list, wishlist, armor sets and raid loot when they are over a day old ([web/src/sources.ts:26-88](../../web/src/sources.ts#L26-L88));
-3. reads and rates your vault and draws the report ([web/src/main.ts:119-177](../../web/src/main.ts#L119-L177)).
+1. loads the item database: from the browser's cache, a snapshot, or by building it from bungie.net the first time ([web/src/manifest.ts:9-28](../../web/src/manifest.ts#L9-L28));
+2. imports the tier list, wishlist, armor sets and raid loot when they are over a day old ([web/src/sources.ts:27-79](../../web/src/sources.ts#L27-L79));
+3. reads and rates your vault and draws the report ([web/src/main.ts:120-180](../../web/src/main.ts#L120-L180)).
 
-The report has the same tabs as the local app's, and its buttons work the same way ([web/src/main.ts:203-244](../../web/src/main.ts#L203-L244)).
+The report has the same tabs as the local app's, and its buttons work the same way ([web/src/main.ts:208-249](../../web/src/main.ts#L208-L249)).
 
 ## 4. Make a build
 
-Open **Builds**. The first time, it downloads subclass, aspect and fragment definitions, the community build ratings and Destiny Clarity's notes ([web/src/builds/ui.ts:122-141](../../web/src/builds/ui.ts#L122-L141)).
+Open **Builds**. The first time, it downloads subclass, aspect and fragment definitions, the community build ratings and Destiny Clarity's notes ([web/src/builds/ui.ts:206-235](../../web/src/builds/ui.ts#L206-L235)).
 
 1. Pick a class in **Saved builds**, press the **+** card, and pick a subclass. Press **Save** in the title card when you are done; nothing is kept until you do.
-2. Point at (or tap) an ability, aspect or fragment slot: a popover lists the options with their tiers and notes. Click to pick; aspects and fragments toggle, so one popover fills every slot. The rating ring updates as you go ([web/src/builds/model.ts:195-221](../../web/src/builds/model.ts#L195-L221)).
+2. Point at (or tap) an ability, aspect or fragment slot: a popover lists the options with their tiers and notes. Click to pick; aspects and fragments toggle, so one popover fills every slot. The rating ring updates as you go ([web/src/builds/model.ts:197-223](../../web/src/builds/model.ts#L197-L223)).
 3. Press **Choose gear and mods**: pick weapons, armor and mods for every slot from one list, check the stat preview, then **Apply**.
 4. Press **Equip**. You get a dry run listing every step; nothing changes until you confirm ([web/src/builds/equip.ts:41](../../web/src/builds/equip.ts#L41)).
 

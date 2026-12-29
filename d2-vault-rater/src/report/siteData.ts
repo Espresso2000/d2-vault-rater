@@ -58,8 +58,8 @@ export function buildSiteData(w: WeaponReport, a: ArmorReport, o: ReportOptions,
     ss: o.allScreenshots || withShot.has(r.instanceId) ? imageKey(r.screenshot) : null,
     tier: r.rated?.tier ?? null,
     rank: r.rated?.rank ?? null,
-    // What each rating source says: its own tier, rank and notes.
-    by: r.rated?.by,
+    // Its name in the catalogue below, which has what each rating source says.
+    rn: r.rated?.name,
     sc: r.score,
     ws: r.weaponScore,
     rs: r.rollScore,
@@ -169,6 +169,10 @@ export function buildSiteData(w: WeaponReport, a: ArmorReport, o: ReportOptions,
   const modInfo: Record<string, { ic: string | null; d?: string }> = {};
   for (const rec of recW.values()) for (const x of rec.mods ?? []) for (const op of x.options ?? []) modInfo[op.name] ??= { ic: imageKey(op.icon), d: op.description || undefined };
   for (const pool of Object.values(o.vault?.pools ?? {})) for (const c of pool) for (const p of c.perks) if (p.description) perkDescs[p.name] ??= p.description;
+  for (const x of o.catalogue ?? []) for (const p of Object.values(x.picks).flat()) {
+    if (p.icon) perkIcons[p.name] ??= imageKey(p.icon) ?? "";
+    if (p.description) perkDescs[p.name] ??= p.description;
+  }
   const data = {
     pools,
     perkStats,
@@ -197,7 +201,14 @@ export function buildSiteData(w: WeaponReport, a: ArmorReport, o: ReportOptions,
     bestByElement: Object.fromEntries(Object.entries(w.bestByElement).map(([k, v]) => [k, ids(v)])),
     bestByArchetype: Object.fromEntries(Object.entries(w.bestByArchetype).map(([k, v]) => [k, ids(v)])),
     duplicates: w.duplicates,
-    gaps: w.gaps,
+    // Every rated weapon in the game, owned or not. Perk names' icons and descriptions join the maps above.
+    catalogue: (o.catalogue ?? []).map((x) => ({
+      n: x.name, h: x.hash, t: x.type, f: x.frame, e: x.element, s: x.slot, am: x.ammo, ch: x.champions, r: x.rarity,
+      // The local report leaves these as URLs: hundreds of icons for weapons you don't have.
+      ic: imageKey(x.icon, false),
+      tier: x.tier, rank: x.rank, pts: x.points, by: x.by, src: x.source, mw: x.masterwork,
+      rp: Object.fromEntries(Object.entries(x.picks).map(([k, l]) => [k, l.map((p) => p.name)])),
+    })),
     armorBest: Object.fromEntries(
       Object.entries(a.best).map(([cls, slots]) => [
         cls,
