@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { mkdirSync, readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
 
 export const HOME = process.env.VAULT_RATER_HOME || join(homedir(), ".d2-vault-rater");
@@ -58,6 +59,14 @@ export function writeText(file: string, text: string): void {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, text);
   parsed.delete(file);
+}
+
+const SHIPPED = join(dirname(fileURLToPath(import.meta.url)), "..", "web", "public", "data", "ratings");
+
+/** A rating file that comes with the app (the web app serves the same folder), or null. */
+export async function readShipped(name: string): Promise<string | null> {
+  const file = join(SHIPPED, name);
+  return existsSync(file) ? readFileSync(file, "utf8") : null;
 }
 
 export function writeJson(file: string, value: unknown): void {

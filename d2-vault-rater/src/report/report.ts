@@ -11,7 +11,7 @@ import type { DimData } from "../dim/sync.js";
 import type { EncounterPlan } from "../rating/encounters.js";
 import type { DimPlan } from "../dim/actions.js";
 
-const tierBadge = (r: WeaponRating) => (r.aegis ? r.aegis.tier : "unrated");
+const tierBadge = (r: WeaponRating) => r.rated?.tier ?? "unrated";
 
 function perkLine(r: WeaponRating): string {
   const good = new Set(Object.values(r.matched).flat());
@@ -31,7 +31,7 @@ export interface ReportOptions {
   wrapped?: Wrapped | null;
   /** Raids and dungeons rated for farming. */
   activities?: RatedActivity[];
-  /** Where each weapon comes from (Bungie's collections, Aegis's sheet, RADS activity). */
+  /** Where each weapon comes from (Bungie's collections, a rating source, RADS activity). */
   sourceOf?: (hash: number, name: string) => WeaponSource;
   /** DIM Sync tags/notes and loadouts; null when turned off or unreachable. */
   dim?: DimData | null;
@@ -50,7 +50,7 @@ export function buildMarkdown(w: WeaponReport, a: ArmorReport, o: ReportOptions)
   const shardA = a.shard.filter((r) => r.verdict === "shard");
   out.push(`# Vault report`);
   out.push(
-    `${o.vaultSize} items rated at **${o.settings.preset}** strictness. Keep ${w.ratings.length - w.shard.length} weapons and ${a.ratings.length - a.shard.length} armor pieces; ${shardW.length + shardA.length} can be sharded, freeing ${shardW.length + shardA.length} slots. ${w.unratedCount} weapons are not in Aegis's sheet.`,
+    `${o.vaultSize} items rated at **${o.settings.preset}** strictness. Keep ${w.ratings.length - w.shard.length} weapons and ${a.ratings.length - a.shard.length} armor pieces; ${shardW.length + shardA.length} can be sharded, freeing ${shardW.length + shardA.length} slots. ${w.unratedCount} weapons are not on a tier list.`,
   );
 
   out.push(`## Top picks by slot`);
@@ -89,7 +89,7 @@ export function buildMarkdown(w: WeaponReport, a: ArmorReport, o: ReportOptions)
 
   if (w.gaps.length) {
     out.push(`## Worth farming`);
-    for (const g of w.gaps) out.push(`- ${g.name}: S tier ${g.tab} (${g.element}${g.frame ? `, ${g.frame}` : ""})`);
+    for (const g of w.gaps) out.push(`- ${g.name}: S tier ${g.type} (${g.element}${g.frame ? `, ${g.frame}` : ""})`);
   }
 
   out.push(`## Armor`);

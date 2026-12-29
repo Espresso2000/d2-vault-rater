@@ -1,0 +1,416 @@
+Weapon,Type,Tier,Season,Section,Reason
+DEADHORSE 04,Submachine Gun,C,29,Distortion,"Totally fine, but not enough utility or lethality outside a stasis build"
+DECATUR 02,Auto Rifle,A,29,Distortion,Best kinetic slot support auto by a wide margin; only if you want to heal
+ALLEN 05,Sniper Rifle,D,29,Distortion,Not very good; better adaptive and better strand snipers exist
+TAHOMA 01,Fusion Rifle,D,29,Distortion,Mediocre type on one of its worst frames
+IRONWOOD 03,Hand Cannon,S,29,Distortion,Absolute powerhouse against red bars; one of the best void combo weapons
+DIABLERETS 06,Machine Gun,S,29,Distortion,One of the best add clear machine guns in the game; rough recoil
+Battle Scar,Pulse Rifle,B,29,EDZ,"Great perks and origin, but pulses struggle against elites"
+Scathelocke,Auto Rifle,S,29,EDZ,One of the best primaries in the game; the default barrier-stunning workhorse
+Parabellum,Submachine Gun,B,29,EDZ,Close to very good; Attrition Orbs sits in the wrong column
+Cartesian Coordinate,Fusion Rifle,D,29,EDZ,"Mediocre type, weak archetype"
+Last Foray,Sniper Rifle,D,29,EDZ,Just not very good; many weapons do its job better
+Nasreddin,Sword,C,29,EDZ,"Cool Eager Edge utility sword, but swords are out of favor"
+Pluperfect,Auto Rifle,A,29,Nessus,Unique triple-stagger crowd control auto
+True Prophecy,Hand Cannon,D,29,Nessus,Really bad: poor archetype and perks
+The Deicide,Shotgun,B,29,Nessus,Solid but unexciting melee build shotgun
+Trophy Hunter,Sniper Rifle,B,29,Nessus,Second place in three sniper jobs without winning any
+Pyroclastic Flow,Rocket Launcher,C,29,Nessus,Precision frame is never a DPS contender; decent for roaming
+Temporal Clause,Machine Gun,S,29,Nessus,Probably the best solar machine gun in the game
+Seventh Seraph Carbine,Auto Rifle,B,29,Cosmodrome,"Fine workhorse, but always behind Scathelocke and Pluperfect"
+Seventh Seraph Officer Revolver,Hand Cannon,C,29,Cosmodrome,"Fine, but not the best roll of its own kind"
+Seventh Seraph SI-2,Sidearm,A,29,Cosmodrome,"Really good sidearm, overshadowed by only one other"
+Seventh Seraph VY-7,Submachine Gun,D,29,Cosmodrome,A dud: bad frame and nothing special
+Seventh Seraph CQC-12,Shotgun,D,29,Cosmodrome,PvP only
+Seventh Seraph SAW,Machine Gun,D,29,Cosmodrome,Many machine guns do everything it does better
+Loud Lullaby,Hand Cannon,D,29,The Moon,PvP only; worst PvE hand cannon archetype
+Blasphemer,Shotgun,C,29,The Moon,"Worst shotgun damage profile, saved by one short-window damage roll"
+One Small Step,Shotgun,A,29,The Moon,Best frame for melee builds with the full melee toolkit
+Tranquility,Sniper Rifle,B,29,The Moon,Solid swap-in damage sniper that stuns barriers
+Arc Logic,Auto Rifle,B,29,The Moon,Solid arc workhorse held back by thin perks and no origin
+Every Waking Moment,Submachine Gun,B,29,The Moon,One of the better void utility SMGs on a poor frame
+Premonition,Pulse Rifle,C,29,The Moon,"Good void combo, but a pulse, and Joxer's Longsword is better"
+Apostate,Sniper Rifle,B,29,The Moon,Unique ammo-grabbing utility roll; no real DPS sniper
+Dream Breaker,Fusion Rifle,D,29,The Moon,Adaptive fusions are a strict downgrade in PvE
+A Fine Memorial,Machine Gun,A,29,The Moon,Really strong add clear roll that stuns barriers; Song of Ir Yut has the better origin
+Heretic,Rocket Launcher,B,29,The Moon,"Right rocket frame, but outclassed by Bait and Switch rockets"
+Love and Death,Heavy Grenade Launcher,B,29,The Moon,Worth farming for the damage roll; limited by encounter and ammo
+Night Terror,Sword,A,29,The Moon,A good arc sword with a real damage roll
+Biting Winds,Bow,S,29,Europa,The best kinetic bow in the game
+Hailing Confusion,Pulse Rifle,C,29,Europa,"Fine for a stasis build, nothing to chase"
+High Albedo,Sidearm,A,29,Europa,Unique kinetic micro-missile crowd control with great quality of life
+Arctic Haze,Auto Rifle,A,29,Europa,Very good solar workhorse; needs range
+Bonechiller,Shotgun,D,29,Europa,PvP only
+Coriolis Force,Fusion Rifle,D,29,Europa,Pass: one of the worst fusion archetypes
+Subzero Salvo,Rocket Launcher,C,29,Europa,"Comfortable roam rocket, not worth farming"
+Thermal Erosion,Machine Gun,A,29,Europa,Extreme solar add clear with a unique double splash roll
+Empirical Evidence,Sidearm,B,29,Throne World,Sneaky-good survivability primary on a weaker frame
+Fel Taradiddle,Bow,D,29,Throne World,Pass unless you really want a lightweight bow
+Forensic Nightmare,Submachine Gun,B,29,Throne World,A real barrier-stunning orb printer on a bad frame
+Come to Pass,Auto Rifle,A,29,Throne World,Legitimately good arc workhorse for unstoppables
+Pointed Inquiry,Scout Rifle,B,29,Throne World,Sneaky-good void control roll at range
+Father's Sins,Sniper Rifle,S,29,Throne World,The best Withering Gaze sniper in the game
+Likely Suspect,Fusion Rifle,D,29,Throne World,Pass: plenty of weapons do its one combo better
+The Enigma,Glaive,C,29,Throne World,"Nice defensive glaive, but Ecliptic Distaff is simply better"
+Red Herring,Rocket Launcher,B,29,Throne World,Decent void rocket; Apex Predator does it better
+Tarnation,Heavy Grenade Launcher,D,29,Throne World,Pass: out of meta and awful handling
+Round Robin,Hand Cannon,D,29,Neomuna,PvP only
+Synchronic Roulette,Submachine Gun,B,29,Neomuna,Good kinetic orb printer on the worst SMG damage profile
+Volta Bracket,Sniper Rifle,B,29,Neomuna,Unique kinetic ammo-grabbing utility; middling damage
+Epochal Integration,Hand Cannon,A,29,Neomuna,Great solar primary with double splash and a better origin than Zaouli's Bane
+Phyllotactic Spiral,Pulse Rifle,C,29,Neomuna,"Voltshot with two staggers, on a weak frame of a weak type"
+Basso Ostinato,Shotgun,S,29,Neomuna,The best energy slot One-Two Punch shotgun in the game
+Iterative Loop,Fusion Rifle,D,29,Neomuna,PvP only
+Circular Logic,Machine Gun,S,29,Neomuna,Excellent; one of the better machine guns in the game
+Dimensional Hypotrochoid,Heavy Grenade Launcher,B,29,Neomuna,Good damage roll with limits; Love and Death is the better pick
+Fair Judgment,Auto Rifle,D,29,Solo Ops,PvP only
+Last Rite,Scout Rifle,C,29,Solo Ops,Double splash or stagger roll on one of the worst scout frames
+Malediction,Hand Cannon,D,29,Solo Ops,PvP only; worst PvE hand cannon frame
+Reckless Endangerment,Shotgun,B,29,Solo Ops,"Good kinetic melee-build shotgun, but it lacks One-Two Punch and better ones exist"
+Resounding,Fusion Rifle,D,29,Solo Ops,Weak fusion frame drags down a unique perk pair; a pass
+Perfect Pitch,Submachine Gun,C,29,Solo Ops,"Classic solar combo on the worst SMG frame; usable, never the best"
+Veles-X,Pulse Rifle,A,29,Solo Ops,Best PvE gun in its pool: volatile and weaken on the whole group; still a pulse
+Ecliptic Distaff,Glaive,A,29,Solo Ops,"Probably the best glaive in the game, great survivability; glaives are niche"
+Ascendancy,Rocket Launcher,C,29,Solo Ops,Precision rocket that is never real boss damage; a heavy orb printer
+Chain of Command,Machine Gun,A,29,Solo Ops,Sleeper pick: the only stasis heavy that stuns barriers
+Chivalric Fire,Sword,A,29,Solo Ops,Good sword frame with a unique ability-regen roll; strong for void builds
+Cry Mutiny,Heavy Grenade Launcher,B,29,Solo Ops,Good add clear roll on a middling drum launcher frame
+Blast Furnace,Pulse Rifle,B,29,Arena Ops,"About as good as a kinetic pulse gets, held back by a weak frame"
+The Spiteful Fang,Bow,B,29,Arena Ops,"Best fire-and-ice primary for the kinetic slot, on a lacking bow frame"
+Kindled Orchid,Hand Cannon,S,29,Arena Ops,Probably the best traditional hand cannon in the game
+No Feelings,Scout Rifle,C,29,Arena Ops,Great splash perks on the worst primary damage profile
+The Ringing Nail,Auto Rifle,B,29,Arena Ops,Scorch auto with a barrier stun on the least desirable auto frame
+Tatara Gaze,Sniper Rifle,B,29,Arena Ops,"Decent damage or roaming sniper, not a top one"
+Tempered Dynamo,Fusion Rifle,D,29,Arena Ops,Bad fusion frame in a weak family; skip it
+Bellowing Giant,Rocket Launcher,S,29,Arena Ops,Second-best rocket in the game with a huge setup damage perk
+Hammerhead,Machine Gun,S,29,Arena Ops,"Second-best machine gun in the game, with a barrier stun"
+Stryker's Sure-Hand,Sword,C,29,Arena Ops,Niche kill-stacking sword on a poor frame
+D.F.A.,Hand Cannon,C,29,Pinnacle Ops,Prints orbs quickly and does little else
+Duty Bound,Auto Rifle,D,29,Pinnacle Ops,Great frame sunk by its perks; a pass
+Forced Memorializer,Scout Rifle,D,29,Pinnacle Ops,Worst primary damage profile; Biting Winds does the same job better
+Seraphine Haze,Submachine Gun,B,29,Pinnacle Ops,"Solid utility SMG for stasis or orbs, with poor base stats"
+Lionfish-4FR,Fusion Rifle,D,29,Pinnacle Ops,Bad fusion frame in a weak family; a pass
+Mint Retrograde,Pulse Rifle,A,29,Pinnacle Ops,One of the best rocket pulses; still deletes champions after a nerf
+Ouster Engine,Grenade Launcher,S,29,Pinnacle Ops,Top-tier launcher frame with its ammo problem solved; only one breech launcher is ahead
+Horror's Least,Pulse Rifle,C,29,Pinnacle Ops,"Clean arc add clear roll, outdone by an SMG in the same pool"
+Oxygen SR3,Scout Rifle,D,29,Pinnacle Ops,"Worst scout frame, and other solar primaries do its job far better; a pass"
+Pre Astyanax IV,Bow,S,29,Pinnacle Ops,Best solar bow in the game and a great solar primary; farm it
+Sarpedon-D,Hand Cannon,C,29,Pinnacle Ops,Hard-hitting single-target frame with nothing for add clear
+The Palindrome,Hand Cannon,C,29,Pinnacle Ops,Good frame held back by disappointing perk combos
+Whatchamacallit,Submachine Gun,B,29,Pinnacle Ops,"Clean arc add clear on a solid frame, thin first column"
+Adored,Sniper Rifle,A,29,Pinnacle Ops,Real boss damage combo on a barrier-stunning energy sniper
+Lotus-Eater,Sidearm,S,29,Pinnacle Ops,Best rocket sidearm in the game
+Null Composure,Fusion Rifle,C,29,Pinnacle Ops,Excellent perks on a bad fusion frame
+Salvager's Salvo,Grenade Launcher,C,29,Pinnacle Ops,Good perks on an outdated damage profile
+Theodolite,Grenade Launcher,B,29,Pinnacle Ops,The only energy-slot micro-missile launcher; movement and decent swap damage
+A Good Shout,Combat Bow,S,29,Pinnacle Ops,The crossbow to farm in one of the best heavy archetypes
+Outrageous Fortune,Heavy Grenade Launcher,B,29,Pinnacle Ops,Full boss damage rotation on a middling drum launcher frame
+The Hothead,Rocket Launcher,B,29,Pinnacle Ops,"Solid arc rocket, but there are better rockets"
+The Slammer,Sword,C,29,Pinnacle Ops,"Movement and champion utility only, not a damage sword"
+Autumn Wind,Pulse Rifle,D,29,Crucible Ops & Competitive,Good frame with nothing worth using in PvE
+Belisarius-D,Pulse Rifle,B,29,Crucible Ops & Competitive,Good double strand splash and stagger on a weak frame
+Better Devils,Hand Cannon,C,29,Crucible Ops & Competitive,Good frame with mediocre splash options
+Peculiar Charm,Submachine Gun,B,29,Crucible Ops & Competitive,"Orbs and double stagger, but slower than Multimach"
+Randy's Throwing Knife,Scout Rifle,C,29,Crucible Ops & Competitive,Fine kinetic add clear scout with a weak first column
+Redrix's Estoc,Pulse Rifle,B,29,Crucible Ops & Competitive,"Best stasis double splash pulse, missing an origin trait"
+Rose,Hand Cannon,C,29,Crucible Ops & Competitive,Great in PvP; nothing special in PvE
+Solemn Remembrance,Hand Cannon,B,29,Crucible Ops & Competitive,"Classic stasis double splash on a solid frame, no origin"
+Survivor's Epitaph,Hand Cannon,D,29,Crucible Ops & Competitive,Only worth keeping for PvP
+Unending Tempest,Submachine Gun,B,29,Crucible Ops & Competitive,Great combo of orbs and stasis splash on a bad SMG frame
+Deadlock,Shotgun,D,29,Crucible Ops & Competitive,A PvP shotgun; weak archetype in PvE
+Riptide,Fusion Rifle,C,29,Crucible Ops & Competitive,Good damage perks on a bad fusion frame
+Anonymous Autumn,Sidearm,A,29,Crucible Ops & Competitive,Prints orbs faster than Multimach and keeps Voltshot up almost constantly
+Joxer's Longsword,Pulse Rifle,A,29,Crucible Ops & Competitive,The best primary pulse in the game
+Last Perdition,Pulse Rifle,D,29,Crucible Ops & Competitive,Dated single-target roll with a poor origin
+Mos Athanor IV,Hand Cannon,C,29,Crucible Ops & Competitive,Good void perks failed by the hand cannon frame
+Out of Bounds,Submachine Gun,B,29,Crucible Ops & Competitive,"Arc double splash on the best-feeling SMG frame, no sustain"
+Solemn Lie,Hand Cannon,D,29,Crucible Ops & Competitive,Bad PvE perks and no origin; skip it outside PvP
+Sorrow's Verse,Auto Rifle,C,29,Crucible Ops & Competitive,Best auto frame wasted on a thin perk pool
+Stars in Shadow,Pulse Rifle,C,29,Crucible Ops & Competitive,Classic solar survival roll on a weak frame
+The Keening,Sidearm,A,29,Crucible Ops & Competitive,Great arc double splash on a high quality sidearm frame with a barrier stun
+The Riposte,Auto Rifle,A,29,Crucible Ops & Competitive,Great void pairing on a good auto; only an origin trait is missing
+Frozen Orbit,Sniper Rifle,D,29,Crucible Ops & Competitive,Skip it in PvE
+Mercurial Overreach,Sniper Rifle,D,29,Crucible Ops & Competitive,Adored does everything it does better in PvE
+MIDA Macro-Tool,Shotgun,C,29,Crucible Ops & Competitive,Core melee roll on a mediocre frame
+Pure Recollection,Shotgun,A,29,Crucible Ops & Competitive,Best frame for its debuff and a real damage roll
+Retrofuturist,Shotgun,C,29,Crucible Ops & Competitive,Decent pairing on a poor frame for it
+Returned Memory,Sidearm,A,29,Crucible Ops & Competitive,"One of the best rocket sidearms, and the solar one"
+The Helmsman,Sniper Rifle,A,29,Crucible Ops & Competitive,Outstanding roaming sniper for total damage
+Qua Vinctus IV,Machine Gun,A,29,Crucible Ops & Competitive,Best overall strand machine gun for quality of life
+Breakneck,Auto Rifle,C,29,Gambit Ops,Kinetic splash with a barrier stun and nothing good to pair with it
+Bygones,Pulse Rifle,C,29,Gambit Ops,"Classic orb roll, but a lesser Battle Scar"
+Herod-C,Auto Rifle,C,29,Gambit Ops,Great frame with unremarkable perks
+Lonesome,Sidearm,D,29,Gambit Ops,Weak frame and origin; every other sidearm does more
+Night Watch,Scout Rifle,D,29,Gambit Ops,Dated combo on a mediocre frame; skip it
+Spare Rations,Hand Cannon,C,29,Gambit Ops,"Fine combo, but Solemn Remembrance does the job better"
+Bottom Dollar,Hand Cannon,D,29,Gambit Ops,Worst version of a dated roll on a weak frame
+Bug-Out Bag,Submachine Gun,B,29,Gambit Ops,The void loop with a barrier stun; other void primaries do it better
+Gnawing Hunger,Auto Rifle,A,29,Gambit Ops,One of the best void autos on the best auto frame
+Hush,Bow,A,29,Gambit Ops,"Best bow frame with flexible solar rolls, just behind Pre Astyanax IV"
+Trust,Hand Cannon,B,29,Gambit Ops,"Solar double splash on a solid frame, little else"
+Yesteryear,Pulse Rifle,D,29,Gambit Ops,Only usable because of the current artifact
+Backfang,Glaive,D,29,Gambit Ops,Very mediocre glaive
+Last Man Standing,Shotgun,C,29,Gambit Ops,Core melee roll on a frame that does not suit it
+Python,Shotgun,B,29,Gambit Ops,"Solid melee-weave damage roll, weak first column"
+Sole Survivor,Sniper Rifle,C,29,Gambit Ops,"Works, but Adored is the better arc sniper"
+21% Delirium,Machine Gun,C,29,Gambit Ops,Solid reload perks on a weak machine gun frame
+Bad Omens,Rocket Launcher,B,29,Gambit Ops,"Strong roaming rocket, not a boss rocket"
+Doomsday,Grenade Launcher,B,29,Gambit Ops,Standard damage roll; the arc fallback to better launchers
+Laser Painter,Linear Fusion Rifle,C,29,Gambit Ops,No ammo perk and weaker damage perks than its rivals
+Accelerando-42,Fusion Rifle,C,29,SRL,"One of the better fusions, which is a low bar"
+Snipehunt Mk. 47,Auto Rifle,C,29,SRL,Arc double splash works but trails the other elements
+Vikala SMG4,Submachine Gun,B,29,SRL,No reload and solid void splash; depends on the artifact
+Veillantif-D,Pulse Rifle,S,29,SRL,"The rocket pulse to chase, with the best ammo economy"
+Crux Celeritas IV,Rocket Launcher,B,29,SRL,Respectable strand damage rocket without the top reload perk
+Terciopelo-4BL,Sword,B,29,SRL,Efficient movement sword with some solar add clear
+Mercury-A,Bow,D,29,Fireteam Ops,Frame has fallen way behind; a pass
+Nameless Midnight,Scout Rifle,D,29,Fireteam Ops,Worst scout frame; better guns in the same pool; a pass
+Nightshade,Pulse Rifle,C,29,Fireteam Ops,"Fine for a strand build, nothing to chase in PvE"
+Prolonged Engagement,Submachine Gun,D,29,Fireteam Ops,Strong frame let down by its perks; a pass
+Qua Nilus II,Submachine Gun,D,29,Fireteam Ops,Thin perk pool; Synchronic Roulette does it better; a pass
+Service Revolver,Hand Cannon,B,29,Fireteam Ops,"The kinetic utility hand cannon to get, with a crowd control option"
+Nox Sidereal IV,Fusion Rifle,D,29,Fireteam Ops,One of the worst fusion archetypes; a pass
+Something Something,Sniper Rifle,A,29,Fireteam Ops,A favourite with strong sniper damage; worth farming
+Convened Recurve,Bow,B,29,Fireteam Ops,Solid void package on a frame that has fallen behind
+Evening SI4,Sidearm,S,29,Fireteam Ops,One of the best solar primaries in the game; farm it
+Positive Outlook,Auto Rifle,A,29,Fireteam Ops,One of the best void autos in the game
+Punching Out,Sidearm,A,29,Fireteam Ops,"Just a step behind Evening SI4, with an overload stun instead"
+Main Ingredient,Fusion Rifle,D,29,Fireteam Ops,A pass unless you want an arc fusion
+Psi Aeterna IV,Pulse Rifle,C,29,Fireteam Ops,Strong archetype crippled by terrible ammo generation
+Unfall,Sidearm,C,29,Fireteam Ops,Only stands out for an overload stun; other rocket sidearms are better
+Aurora Dawn,Sword,C,29,Fireteam Ops,Good sword frame held back by its perks
+Boomslang-4FR,Linear Fusion Rifle,D,29,Fireteam Ops,Weak linear frame with unforgiving perks; a pass
+Cynosure,Rocket Launcher,A,29,Fireteam Ops,"The strand rocket to farm, with the full damage rotation"
+Aisha's Care,Pulse Rifle,D,29,Trials of Osiris,Fine roll you can get on better strand primaries; a pass
+Aureus Neutralizer,Hand Cannon,C,29,Trials of Osiris,Niche outside a melee-weave loop
+Auric Disabler,Auto Rifle,C,29,Trials of Osiris,Serviceable strand barrier auto nobody is chasing
+Corundum Hammer,Hand Cannon,B,29,Trials of Osiris,"Good strand option, though Kindled Orchid is better overall"
+Everburning Glitz,Auto Rifle,B,29,Trials of Osiris,Decent orb generator; Scathelocke is the better kinetic auto
+The Immortal,Submachine Gun,C,29,Trials of Osiris,Weak PvE frame with a thin second column
+The Messenger,Pulse Rifle,C,29,Trials of Osiris,"Respectable splash roll, but mostly a PvP gun"
+The Scholar,Scout Rifle,C,29,Trials of Osiris,"Fun double splash scout, not a top primary"
+Astral Horizon,Shotgun,B,29,Trials of Osiris,One of the better kinetic shotguns for swap damage
+Burden of Guilt,Fusion Rifle,D,29,Trials of Osiris,Not worth chasing outside its freeze trick
+Eye of Sol,Sniper Rifle,C,29,Trials of Osiris,A downgrade in PvE; superb in PvP
+Aisha's Embrace,Scout Rifle,D,29,Trials of Osiris,Weak scout missing half the void roll; a pass
+Exalted Truth,Hand Cannon,A,29,Trials of Osiris,"One of the best void hand cannons, with a unique weaken option"
+Forgiveness,Sidearm,C,29,Trials of Osiris,Weaker frame than its rivals; unstoppable stun is the unique angle
+Igneous Hammer,Hand Cannon,D,29,Trials of Osiris,A PvP gun; its frame underperforms in PvE
+Shayura's Wrath,Submachine Gun,C,29,Trials of Osiris,Full void roll on the worst SMG frame
+The Martlet,Pulse Rifle,A,29,Trials of Osiris,One of the best pulses in the game in spite of its frame
+The Summoner,Auto Rifle,A,29,Trials of Osiris,Excellent solar perks on the best auto frame
+Exile's Curse,Fusion Rifle,D,29,Trials of Osiris,"Right frame, wrong perks; a pass"
+Keen Thistle,Sniper Rifle,A,29,Trials of Osiris,Best of the aggressive snipers
+The Inquisitor,Shotgun,D,29,Trials of Osiris,Worst shotgun damage profile; a PvP slug
+Cataphract GL3,Heavy Grenade Launcher,B,29,Trials of Osiris,The strand launcher with the full damage rotation on a middling frame
+Sola's Scar,Sword,B,29,Trials of Osiris,"Solid solar caster sword, mostly for roaming"
+Tomorrow's Answer,Rocket Launcher,B,29,Trials of Osiris,Right perks on the wrong rocket frame
+Unwavering Duty,Machine Gun,B,29,Trials of Osiris,Good solar machine gun; Dawn Far Off has stronger combos
+Willful Hamartia,Linear Fusion Rifle,D,29,Trials of Osiris,Weak frame with one real roll; a pass
+Allied Demand,Sidearm,D,29,Iron Banner,PvP only
+Crimil's Dagger,Hand Cannon,D,29,Iron Banner,PvP only
+Lethal Abundance,Auto Rifle,C,29,Iron Banner,"Not great in PvE, with a small unstoppable strand niche"
+Multimach CCX,Submachine Gun,S,29,Iron Banner,"Best SMG, probably best primary, possibly the best gun in the game"
+Peacebond,Sidearm,B,29,Iron Banner,Best kinetic-slot sidearm; good with the right rolls
+The Forward Path,Auto Rifle,B,29,Iron Banner,"Solid strand barrier auto, not exciting beyond that"
+The Time-Worn Spire,Pulse Rifle,C,29,Iron Banner,"Alright for a pulse, which is a steep hill to climb"
+Bite of the Fox,Sniper Rifle,D,29,Iron Banner,Bad; trash in PvE
+Pressurized Precision,Fusion Rifle,D,29,Iron Banner,Perks are bad for PvE
+Riiswalker,Shotgun,D,29,Iron Banner,PvP only
+Tinasha's Mastery,Sidearm,C,29,Iron Banner,Strictly worse than High Albedo for the same job
+Tusk of the Boar,Grenade Launcher,D,29,Iron Banner,Bad frame with nothing to make up for it
+Claws of the Wolf,Pulse Rifle,B,29,Iron Banner,The pulse to use if you use one; hard roll to get
+Frontier's Cry,Hand Cannon,D,29,Iron Banner,Not usable anywhere
+Jorum's Claw,Pulse Rifle,D,29,Iron Banner,Only for PvP pulse enthusiasts
+Point of the Stag,Bow,A,29,Iron Banner,Easily the best bow in the energy slot at the time of its review
+The Hero's Burden,Submachine Gun,D,29,Iron Banner,Terrible first perk column
+Felwinter's Lie,Shotgun,C,29,Iron Banner,"Mostly PvP, with one very specific damage niche"
+Gunnora's Axe,Shotgun,D,29,Iron Banner,A PvP slug
+Occluded Finality,Sniper Rifle,D,29,Iron Banner,Heavily outclassed in PvE
+The Wizened Rebuke,Fusion Rifle,B,29,Iron Banner,"Best fusion rifle in the game, in a family absent from the meta"
+Archon's Thunder,Machine Gun,D,29,Iron Banner,Lackluster; no autoloading perks
+Roar of the Bear,Rocket Launcher,C,29,Iron Banner,It's ok; the frame isn't great for PvE
+Taraxippos,Scout Rifle,D,29,Guardian Games,Very middling scout; a pass
+Triple Laureate,Hand Cannon,B,29,Guardian Games,The spread shot to use in a dedicated stasis crystal build
+The Title,Submachine Gun,B,29,Guardian Games,Wanted void roll on a middling frame; Unforgiven is better
+Keraunios,Trace Rifle,B,29,Guardian Games,"Strong arc trace, behind Chronophage and Unsworn"
+The Beacon,Fusion Rifle,D,29,Guardian Games,Good perks on a bad fusion frame; a pass
+Hullabaloo,Heavy Grenade Launcher,B,29,Guardian Games,"Surprisingly okay damage, held back by its origin"
+Something New,Hand Cannon,D,29,Solstice,Weakest hand cannon frame; almost any other does more
+Festival Flight,Grenade Launcher,A,29,Solstice,Best add clear launcher frame with a standout sever perk; worth farming
+Fortunate Star,Combat Bow,B,29,Solstice,"Solid void bow, not the one to chase"
+Yeartide Apex,Submachine Gun,S,29,Solstice,"Best gun in its pool, an energy-slot version of Multimach"
+Compass Rose,Shotgun,C,29,Solstice,Melee roll on a frame that trails the better ones
+Rapid Growth,Sniper Rifle,B,29,Solstice,Classic boss damage sniper; kinetic raid snipers are stronger
+Crowning Duologue,Rocket Launcher,C,29,Solstice,Weakest rocket frame; only its barrier stun stands out
+Dawn Far Off,Machine Gun,A,29,Solstice,Best-balanced machine gun frame with a real splash roll
+Gunburn,Submachine Gun,B,29,Festival of the Lost,Solid kinetic SMG with a thin first column
+Horror Story,Auto Rifle,C,29,Festival of the Lost,Works for a stasis barrier need; an adaptive auto does more
+Hushed Whisper,Combat Bow,A,29,Festival of the Lost,"The strand bow to farm, on the best bow frame"
+Arcane Embrace,Shotgun,A,29,Festival of the Lost,Best sustained-damage shotgun on paper; kinetic ones win for now
+Mechabre,Sniper Rifle,C,29,Festival of the Lost,A step down from the better snipers
+Acosmic,Grenade Launcher,C,29,Festival of the Lost,"Niche support heavy, not a damage pick"
+Stay Frosty,Pulse Rifle,D,29,Dawning,Weak frame and better stasis pulses exist
+Permafrost,Grenade Launcher,B,29,Dawning,The wave launcher to farm if you want one that prints orbs
+Fimbulwinter Stitch,Sidearm,D,29,Dawning,Worst sidearm frame; a pass
+Albedo Wing,Glaive,D,29,Dawning,Shortest shield and better glaives exist; a pass
+Mistral Lift,Linear Fusion Rifle,B,29,Dawning,Best perk pool of its linear frame outside raids
+Zephyr,Sword,B,29,Dawning,Good stasis sword on the best sword damage frame
+Ribbontail,Trace Rifle,C,29,Reclamation,Strong frame with a bad first column; Unsworn is better in every way
+Trachinus,Shotgun,C,29,Reclamation,"A stasis-build curiosity, not one to chase"
+Phoneutria Fera,Hand Cannon,B,29,Reclamation,"Standout damage frame with solar splash, weak first column"
+Romantic Death,Grenade Launcher,A,29,Reclamation,Probably the best perks on any wave launcher; worth farming
+Folded Root,Rocket Launcher,A,29,Reclamation,"The roaming rocket to farm, not the boss damage one"
+Submersion,Heavy Crossbow,B,29,Reclamation,Fun stasis add clear crossbow; A Good Shout hits bosses harder
+Synanceia,Sword,B,29,Reclamation,"Solid solar sword, not a damage leader"
+Sixth Sense,Hand Cannon,C,29,Lawless,Good double splash on the worst hand cannon frame
+Action Item,Trace Rifle,B,29,Lawless,"The stasis trace for crystal builds, below the best traces"
+Gizmo Weft,Grenade Launcher,A,29,Lawless,Best movement launcher and the best gun in its pool
+King Orfeo,Combat Bow,A,29,Lawless,Good arc bow with a unique jolt roll on the best frame
+The Heron,Glaive,B,29,Lawless,Close second among void glaives
+Hardline Cut,Sword,A,29,Lawless,Strong arc sword on the best damage frame; worth farming
+Micromort,Rocket Launcher,B,29,Lawless,Best rocket perk combo on the weakest frame
+Faustus Decline,Sidearm,B,29,Seasonal,Middle-of-the-pack sidearm with a strong ability-charging origin
+Jurisprudent,Scout Rifle,C,29,Seasonal,"A little better than other stasis scouts, but still a scout"
+Hawthorne's Field-Forged Shotgun,Shotgun,C,29,Seasonal,"Fine, but not one to farm"
+Ahab Char,Auto Rifle,A,29,Seasonal,"Strong pick for scorch builds, better than its perks suggest"
+Drang,Sidearm,B,29,Seasonal,Good solar toolkit; Evening SI4 is a little better
+MIDA Mini-Tool,Submachine Gun,A,29,Seasonal,Close second to Yeartide Apex among solar SMGs
+Monody-44,Fusion Rifle,B,29,Seasonal,"The void fusion to farm, on the only good fusion frame"
+Motif-41,Grenade Launcher,B,29,Seasonal,Great frame for solar surges; VS Velocity Baton is better overall
+Shoreline Dissident,Sniper Rifle,C,29,Seasonal,"Serviceable, not the void sniper to build around"
+Eighty-Six,Sword,C,29,Seasonal,"Ability and orb engine, not a damage sword"
+Haliaetus,Rocket Launcher,C,29,Seasonal,"Decent strand rocket, not one to chase"
+Chattering Bone,Pulse Rifle,B,29,Pantheon,"The kinetic pulse to farm, carried by its perks"
+Alone as a God,Sniper Rifle,A,29,Pantheon,Strong second among kinetic damage snipers and easy to farm
+Threat Level,Shotgun,S,29,Pantheon,Best shotgun in the game right now
+Reckless Oracle,Auto Rifle,S,29,Pantheon,"The void auto to farm, with every void perk that matters"
+Zaouli's Bane,Hand Cannon,S,29,Pantheon,Strongest double-splash solar primary there is
+Bane of Sorrow,Machine Gun,A,29,Pantheon,"The void machine gun to farm, on the highest total damage frame"
+Transfiguration,Scout Rifle,C,29,Last Wish,"One of the better kinetic scouts, but still a scout"
+The Supremacy,Sniper Rifle,B,29,Last Wish,Comfortable roaming sniper that newer ones have passed
+Age-Old Bond,Auto Rifle,A,29,Last Wish,Classic void combo with the longest reach of any void auto
+Nation of Beasts,Hand Cannon,A,29,Last Wish,One of the best arc hand cannons you can farm
+Tyranny of Heaven,Combat Bow,B,29,Last Wish,"Good solar splash, but trails both precision solar bows"
+Techeun Force,Fusion Rifle,D,29,Last Wish,Frame problem no perk can fix; other arc fusions are better
+Apex Predator,Rocket Launcher,B,29,Last Wish,"Solid solar rocket with a barrier stun, behind Hezen Vengeance"
+Accrued Redemption,Combat Bow,A,29,Garden of Salvation,Strong second among kinetic bows and a good farm
+Sacred Provenance,Pulse Rifle,C,29,Garden of Salvation,"Interesting stagger combo, not one to farm"
+Ancient Gospel,Hand Cannon,B,29,Garden of Salvation,Double void splash; stronger void hand cannons exist
+Omniscient Eye,Sniper Rifle,A,29,Garden of Salvation,The solar rapid-fire sniper to farm
+Prophet of Doom,Shotgun,B,29,Garden of Salvation,Burst roll with a rare barrier stun; Threat Level does more damage
+Zealot's Reward,Fusion Rifle,D,29,Garden of Salvation,Bad fusion frame; Monody-44 is better in every way that matters
+Heritage,Shotgun,A,29,Deep Stone Crypt,"Possibly the hardest one-magazine burst of any legendary special, but niche"
+Succession,Sniper Rifle,A,29,Deep Stone Crypt,Famous sniper combo for boosted shots on elites
+Posterity,Hand Cannon,B,29,Deep Stone Crypt,"Probably the best Voltshot hand cannon, behind the best double-splash ones"
+Trustee,Scout Rifle,A,29,Deep Stone Crypt,One of the best scouts in the game and a top farm in its raid
+Bequest,Sword,S,29,Deep Stone Crypt,Probably the best damage sword overall
+Commemoration,Machine Gun,A,29,Deep Stone Crypt,"The void sustain machine gun, with a barrier stun; a strong farm"
+Fatebringer,Hand Cannon,A,29,Vault of Glass,"Classic splash still works, held up by a great frame and origin"
+Praedyth's Revenge,Sniper Rifle,S,29,Vault of Glass,The best kinetic boss damage sniper of its frame; farm it
+Vision of Confluence,Scout Rifle,C,29,Vault of Glass,Real solar splash on the worst scout frame; Trustee is better
+Found Verdict,Shotgun,S,29,Vault of Glass,One of the best shotguns in the game to farm
+Corrective Measure,Machine Gun,S,29,Vault of Glass,The best machine gun in the game
+Hezen Vengeance,Rocket Launcher,S,29,Vault of Glass,"The best rocket in the game, no contest"
+Smite of Merain,Pulse Rifle,C,29,King's Fall,Only for a kinetic pulse with a barrier stun; Chattering Bone is better
+Defiance of Yasmin,Sniper Rifle,B,29,King's Fall,"Good barrier-stun sniper, not close to the best on damage"
+Doom of Chelchis,Scout Rifle,A,29,King's Fall,One of the best scouts and the void one to farm
+Midha's Reckoning,Fusion Rifle,C,29,King's Fall,Right fusion frame with an awful first column
+Qullim's Terminus,Machine Gun,B,29,King's Fall,The stasis splash machine gun if your build uses crystals
+Submission,Submachine Gun,A,29,Vow of the Disciple,Strong kinetic SMG on the best SMG frame
+Deliverance,Fusion Rifle,C,29,Vow of the Disciple,Utility fusion whose ammo economy can't compete
+Insidious,Pulse Rifle,C,29,Vow of the Disciple,Good arc pool on a poor pulse frame
+Forbearance,Grenade Launcher,B,29,Vow of the Disciple,Classic wave launcher roll; the Onslaught version beats it
+Lubrae's Ruin,Glaive,C,29,Vow of the Disciple,Serviceable solar glaive without the best defensive tools
+Cataclysmic,Linear Fusion Rifle,A,29,Vow of the Disciple,"The solar linear to use, just behind the best one"
+Mykel's Reverence,Sidearm,B,29,Root of Nightmares,"Worth keeping a good roll for strand, not a must-farm"
+Rufus's Fury,Auto Rifle,B,29,Root of Nightmares,"Self-contained damage loop, ordinary outside of it"
+Acasia's Dejection,Trace Rifle,A,29,Root of Nightmares,Strongest scorch engine of any weapon and the first farm in its raid
+Nessa's Oblation,Shotgun,C,29,Root of Nightmares,"Weakest shotgun frame, some barrier-stun utility; otherwise skip"
+Briar's Contempt,Linear Fusion Rifle,B,29,Root of Nightmares,Best of a linear frame that trails the precision ones
+Koraxis's Distress,Grenade Launcher,B,29,Root of Nightmares,Perfectly good strand drum; The Ever-Present is the one to chase
+Fang of Ir Yût,Scout Rifle,B,29,Crota's End,"Strongest strand scout for add clear, in a weak family"
+Swordbreaker,Shotgun,C,29,Crota's End,Struggles to find a job outside a strand melee build
+Abyss Defiant,Auto Rifle,A,29,Crota's End,One of the best solar autos in the game; farm it
+Oversoul Edict,Pulse Rifle,B,29,Crota's End,"The arc pulse for melee builds, not a must-farm"
+Word of Crota,Hand Cannon,S,29,Crota's End,"One of the best void hand cannons, toe-to-toe with Kindled Orchid"
+Song of Ir Yût,Machine Gun,A,29,Crota's End,The best arc machine gun; farm it
+Imminence,Submachine Gun,A,29,Salvation's Edge,Best strand SMG in the game and the first farm in its raid
+Critical Anomaly,Sniper Rifle,B,29,Salvation's Edge,Good for stasis builds; better damage snipers share its slot
+Non-Denouement,Combat Bow,A,29,Salvation's Edge,One of the best arc bows on the best bow frame
+Nullify,Pulse Rifle,B,29,Salvation's Edge,Most diverse solar pulse; Abyss Defiant does the main job better
+Forthcoming Deviance,Glaive,B,29,Salvation's Edge,"Full void combo on a glaive, with a poor frame; not a must-farm"
+Summum Bonum,Sword,B,29,Salvation's Edge,Decent arc sword; Bequest is the one for damage
+Intercalary,Auto Rifle,A,29,Desert Perpetual,"Best-framed stasis auto in the game, worth farming"
+Lance Ephemeral,Sniper Rifle,B,29,Desert Perpetual,Good sniper outclassed by Praedyth's Revenge
+Antedate,Submachine Gun,D,29,Desert Perpetual,Weakest gun in its raid; skip it
+Finite Maybe,Fusion Rifle,C,29,Desert Perpetual,Only worth keeping for solar ignition builds
+Opaque Hourglass,Heavy Crossbow,B,29,Desert Perpetual,Good crossbow without a double damage roll
+The When and Where,Rocket Launcher,A,29,Desert Perpetual,"The stasis rocket pick, with a rare barrier stun"
+Cusp Sempiternal,Auto Rifle,S,29,Desert Perpetual,One of the best void autos and a standout support gun; farm it
+Starscape Null,Shotgun,B,29,Desert Perpetual,Solar swap-damage option; Threat Level is still the one to use
+The Ever-Present,Grenade Launcher,A,29,Desert Perpetual,One of the best heavy grenade launchers in the game; farm it
+Vulpecula,Hand Cannon,A,29,Shattered Throne,The hand cannon to pick for stasis crystal builds
+Fractethyst,Shotgun,C,29,Shattered Throne,Only for a kinetic-slot shotgun with a barrier stun
+Chrysura Melo,Auto Rifle,B,29,Shattered Throne,"Standout of its pool for arc teams, a weaker support package than others"
+Canis Major,Heavy Grenade Launcher,C,29,Shattered Throne,"Decent add clear heavy, out of the damage conversation"
+Adamantite,Auto Rifle,B,29,Pit of Heresy,Support auto with a team damage perk; not a farm
+Refusal of the Call,Glaive,B,29,Pit of Heresy,Best defensive glaive for the kinetic slot
+Psychopomp,Grenade Launcher,A,29,Pit of Heresy,The arc launcher pick on the best breech frame; worth a farm
+Eyes Unveiled,Linear Fusion Rifle,S,29,Pit of Heresy,The best linear fusion rifle in the game
+Adjudicator,Submachine Gun,C,29,Prophecy,Classic orb combo on the worst SMG frame; Multimach is better
+Judgment,Hand Cannon,C,29,Prophecy,Behind the other stasis hand cannons in PvE
+Relentless,Pulse Rifle,C,29,Prophecy,All or Nothing does the same job better; don't farm it
+Darkest Before,Pulse Rifle,C,29,Prophecy,Third-best way to get this solar combo on a pulse
+Prosecutor,Auto Rifle,C,29,Prophecy,A middling arc auto
+A Sudden Death,Shotgun,A,29,Prophecy,The energy-slot pick for melee and burst shotgun rolls
+Eyasluna,Hand Cannon,A,29,Grasp of Avarice,Two splash effects on every crit kill; a farm
+1000 Yard Stare,Sniper Rifle,B,29,Grasp of Avarice,Useful for void builds; Succession does the combo better
+Matador 64,Shotgun,D,29,Grasp of Avarice,"A PvP shotgun, behind several others for melee builds"
+Hero of Ages,Sword,C,29,Grasp of Avarice,Damage-phase option on a frame clearly behind the better swords
+New Purpose,Pulse Rifle,C,29,Duality,Good crystal roll on a weak frame; better stasis pulses exist
+Lingering Dread,Grenade Launcher,B,29,Duality,"Most comfortable blinding launcher, and nothing more"
+Unforgiven,Submachine Gun,S,29,Duality,The best void SMG
+The Epicurean,Fusion Rifle,D,29,Duality,Outdated perk pool; skip it
+Fixed Odds,Machine Gun,D,29,Duality,Good frame held back by its pool; skip it
+Stormchaser,Linear Fusion Rifle,C,29,Duality,Good damage perks on a weak linear frame; don't farm it
+Liminal Vigil,Sidearm,C,29,Spire of the Watcher,"Stasis utility pick on a lesser frame, not one to farm"
+Long Arm,Scout Rifle,C,29,Spire of the Watcher,Fun splash gimmick on a frame that can't keep up
+Wilderflight,Grenade Launcher,A,29,Spire of the Watcher,"Energy-slot swap-damage launcher, close to Gizmo Weft's role"
+Terminus Horizon,Machine Gun,A,29,Spire of the Watcher,"High-impact, splash-heavy arc machine gun; a good roll is worth keeping"
+New Pacific Epitaph,Grenade Launcher,B,29,Ghosts of the Deep,Best wave launcher for setup damage on elites
+No Survivors,Submachine Gun,C,29,Ghosts of the Deep,Parabellum does the same job better; a backup
+Greasy Luck,Glaive,D,29,Ghosts of the Deep,Awful shield and Lubrae's Ruin does the same roll better
+Cold Comfort,Rocket Launcher,A,29,Ghosts of the Deep,Full damage rotation on the best rocket frame
+Vengeful Whisper,Bow,A,29,Warlord's Ruin,The best strand bow in the game
+Naeem's Lance,Sniper Rifle,B,29,Warlord's Ruin,Burst sniper niche; Lance Ephemeral is the strand one to chase
+Indebted Kindness,Sidearm,A,29,Warlord's Ruin,The arc rocket sidearm to own; worth farming
+Dragoncult Sickle,Sword,C,29,Warlord's Ruin,No way to sustain ammo; only for roaming on strand
+VS Pyroelectric Propellant,Auto Rifle,A,29,Vesper's Host,One of the best ability-regen primaries in the game
+VS Gravitic Arrest,Fusion Rifle,C,29,Vesper's Host,Full void kit on a weak fusion frame
+VS Velocity Baton,Grenade Launcher,S,29,Vesper's Host,The best area denial launcher in the game
+VS Chill Inhibitor,Heavy Grenade Launcher,A,29,Vesper's Host,Has nearly everything within its frame; worth farming
+Unloved,Hand Cannon,B,29,Sundered Doctrine,Exhaust and splash niche; Corundum Hammer is the better strand one
+Unsworn,Trace Rifle,A,29,Sundered Doctrine,Unique kinetic-slot trace with ammo pickup and big splash; worth farming
+Unworthy,Scout Rifle,A,29,Sundered Doctrine,The best arc scout in the game
+Unvoiced,Shotgun,B,29,Sundered Doctrine,"Niche burst slug, the only energy-slot version"
+Conspiracy Honed,Sniper Rifle,S,29,Equilibrium,The strongest legendary sniper in the game
+High Tyrant,Pulse Rifle,B,29,Equilibrium,Void double splash alternative; better void pulses exist
+Voltaic Shade,Scout Rifle,A,29,Equilibrium,The most lethal arc scout
+Zealous Ideal,Auto Rifle,C,29,Equilibrium,A backup to No Hesitation
+Bitter End,Machine Gun,C,29,Equilibrium,Long jolt stream with awful ammo generation
+Sullen Claw,Sword,S,29,Equilibrium,The best sword in the game right now
+All or Nothing,Pulse Rifle,B,28,Renegades (S28),Strand double splash pulse on a good frame; does Relentless's job better
+"M-17 ""Fast Talker""",Submachine Gun,B,28,Renegades (S28),"Strong exotic-boots damage SMG, just fine elsewhere"
+Modified B-7 Pistol,Hand Cannon,A,28,Renegades (S28),Best stasis hand cannon damage profile with splash and no reloads
+Compact Defender,Sidearm,S,28,Renegades (S28),The best sidearm in the game at the time of its review
+Uncivil Discourse,Hand Cannon,C,28,Renegades (S28),Pigeonholed into one exotic build in PvE
+Refurbished A499,Sniper Rifle,S,28,Renegades (S28),Hits like a truck and is a very strong heavy damage pick
+Reghusk's Pledge,Auto Rifle,A,28,S28 Portal,"A very good void primary, missing only an origin trait"
+Finite Impactor,Hand Cannon,D,27,Ash & Iron (S27 2:Electric Boogaloo),Strange perk pool with a disaster of a first column
+Giver's Blessing,Auto Rifle,B,27,Edge of Fate (S27),Pretty good kinetic splash and ammo roll
+Last Thursday,Pulse Rifle,D,27,Edge of Fate (S27),PvP only
+Agape,Hand Cannon,A,27,Edge of Fate (S27),"A workhorse solar primary, one of the best of its season"
+Sublimation,Scout Rifle,D,27,Edge of Fate (S27),Worst archetype of one of the worst families
+Precipial,Shotgun,D,27,Edge of Fate (S27),PvP only and disappointing
+Ulterior Observation,Machine Gun,B,27,Edge of Fate (S27),Pretty good stasis machine gun

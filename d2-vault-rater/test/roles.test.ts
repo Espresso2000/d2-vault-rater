@@ -1,7 +1,7 @@
 import "./env.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildRolePerkMap, scoreRoles, rolesHeld, isMovementWeapon, DEFAULT_ROLE_THRESHOLD } from "../src/rating/roles.js";
+import { buildRolePerkMap, scoreRoles, rolesHeld, DEFAULT_ROLE_THRESHOLD } from "../src/rating/roles.js";
 import { parseAegisExotics, parseAegisPerks } from "../src/sources/aegis.js";
 import { decodeProfile } from "../src/vault/decode.js";
 import { manifest, profile } from "./fixtures/build.js";
@@ -31,13 +31,14 @@ test("damage perks make majors, Rampage counts for both, perk names match loosel
   assert.ok(smg.major >= DEFAULT_ROLE_THRESHOLD && smg["add-clear"] >= DEFAULT_ROLE_THRESHOLD);
 });
 
-test("movement comes only from Aegis: exotic tag or a movement note", () => {
+test("movement comes only from a source's movement tag; Aegis's notes count as one", () => {
   const sword = weapon({ type: "Sword", perks: ["Eager Edge"] });
   assert.equal(scoreRoles({ w: sword, score: 70 }, map).scores.movement, 0);
-  assert.ok(scoreRoles({ w: sword, notes: "also has Flash + Eager", score: 70 }, map).scores.movement === 0);
-  assert.ok(scoreRoles({ w: sword, notes: "best movement and swap GL", score: 70 }, map).scores.movement >= DEFAULT_ROLE_THRESHOLD);
+
   assert.ok(scoreRoles({ w: sword, tags: ["movement"], score: 70 }, map).scores.movement >= DEFAULT_ROLE_THRESHOLD);
-  assert.equal(isMovementWeapon([], "more viable non-movement perks"), false);
+  const tags = (usage: string) => parseAegisExotics("Exotic Weapons", `"Name","Tags","Usage","Tier"\n"X","","${usage}","A"\n`)![0].tags;
+  assert.deepEqual(tags("best movement and swap GL"), ["movement"]);
+  assert.deepEqual(tags("more viable non-movement perks"), []);
 });
 
 test("Aegis exotic tags count for add clear", () => {

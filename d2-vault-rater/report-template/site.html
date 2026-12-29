@@ -1362,6 +1362,17 @@ aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 270px; }
 .notes { padding: 12px 14px; border-radius: 10px; border-left: 2px solid var(--green); background: var(--glass); color: var(--muted); font-size: 14px; }
 .dp-quote { margin: 0; padding: 11px 14px 11px 16px; border-radius: 4px 10px 10px 4px; border-left: 2px solid rgba(var(--c2),.55); background: var(--glass); color: var(--muted); font-size: 13.5px; }
 .dp-quote b { color: var(--ink); font-weight: 600; }
+/* What each rating source says */
+.byhead { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 12.5px; color: var(--muted); }
+.byhead .tier { min-width: 20px; height: 18px; padding: 0 4px; font-size: 11px; border-radius: 5px; }
+.byhead b { color: var(--ink); font-weight: 600; }
+.vtip.ptip .byhead:not(:first-child) { margin-top: 10px; }
+.byq + .byq { margin-top: 8px; }
+.byq p { margin: 6px 0 0; white-space: pre-line; }
+.byq summary { width: fit-content; margin-top: 6px; cursor: pointer; color: var(--green); font-size: 12.5px; }
+.bysplit { margin: 10px 0 0; color: var(--gold); font-size: 12.5px; }
+.vtip.ptip .bysplit { margin-top: 10px; color: var(--gold); }
+.dp-rated > .byq:first-of-type { margin-top: 10px; }
 
 /* Exotic catalysts: the hover card's rows, and the details panel's carousel (arrows on the sides, dots underneath) */
 .catmark { position: relative; flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid currentColor; }
@@ -1424,7 +1435,7 @@ aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 270px; }
 .psock:hover img, .psock.on img, .psock.pv img { opacity: 1; }
 /* Equipped: lit from inside with a bright ring */
 .psock.on { border-color: rgba(238,241,255,.92); background: radial-gradient(circle at 50% 40%, rgba(var(--c1),.6), rgba(var(--c2),.25) 60%, rgba(5,8,22,.9) 100%); box-shadow: 0 0 0 3px rgba(238,241,255,.12), 0 0 18px -2px rgba(var(--c2),.55); }
-/* Aegis's pick: green ring and a check in the corner */
+/* A recommended perk: green ring and a check in the corner */
 .psock.good { border-color: rgba(51,227,160,.7); }
 .psock.good.on { border-color: #b9f5dc; box-shadow: 0 0 0 3px rgba(51,227,160,.2), 0 0 18px -2px rgba(51,227,160,.6); }
 .psock.good::after { content: "✓"; position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--keep); color: #04102a; font: 700 10px/1 var(--body); box-shadow: 0 0 0 2px rgba(10,15,36,1); }
@@ -1467,7 +1478,7 @@ aside.drawer[data-mode=bottom].railed .dp-hero { padding-right: 270px; }
 .vtip.ptip.lo { width: 340px; max-width: calc(100vw - 16px); max-height: min(50vh, 340px); overflow-y: auto; pointer-events: auto; }
 .lolist { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
 .lolist li { padding: 2px 9px; border-radius: 999px; background: var(--glass-hi); font-size: 12px; color: var(--ink); }
-/* Aegis picks: small icons in the free space beside the perk columns, as many as fit in four rows, then +N */
+/* Recommended perks: small icons in the free space beside the perk columns, as many as fit in four rows, then +N */
 .pk-picks { display: none; }
 .pk-pickin { display: grid; gap: 8px; justify-items: start; }
 .pk-pickin .pk-lab { text-align: left; color: var(--keep); }
@@ -1791,7 +1802,7 @@ body.vr-booting > .topbar, body.vr-booting > main, body.vr-booting > footer { di
     <div class="tiles" id="tiles"></div>
     <div class="vspace" id="vspace" hidden></div>
     <div class="tierbar">
-      <div class="cap">Weapons by Aegis tier</div>
+      <div class="cap">Weapons by tier</div>
       <div class="bar" id="tierbar" role="img"></div>
       <div class="legend" id="tierlegend"></div>
     </div>
@@ -1811,12 +1822,12 @@ body.vr-booting > .topbar, body.vr-booting > main, body.vr-booting > footer { di
       <summary><span class="chev"></span>How scoring works</summary>
       <div class="foot-grid">
         <section><h3>Weapons and armor</h3>
-          <p><b>Weapons</b> 60% Aegis tier (S 100 · A 85 · B 70 · C 50 · D 30, up to +5 for rank) and 40% roll: a perk column counts when any selectable perk is one Aegis recommends. Off-sheet weapons fall back to the voltron wishlist.</p>
+          <p><b>Weapons</b> 60% tier (S 100 · A 85 · B 70 · C 50 · D 30, up to +5 for a high rank) and 40% roll: a perk column counts when any selectable perk is a recommended one. The tier is the average of the rating sources you have on in Settings. Weapons none of them lists fall back to the voltron wishlist.</p>
           <p><b>Armor</b> 40% stats vs a Tier 5 roll · 25% fit to your build stats · 25% set bonus (Aegis S–F) · 10% Tier 5 or exotic.</p></section>
         <section><h3>Encounter loadouts</h3>
           <p>One weapon per slot, at most one exotic, ranked by vault score and fit for each role. Guide picks get extra weight (Shacknews, Destructoid, Grindout, Deltia's Gaming, Game Rant).</p></section>
         <section><h3>R&amp;Ds farm score</h3>
-          <p>Raids and dungeons are ranked separately. 40% loot quality (the three best weapons on Aegis's sheet) · 40% need (S–B loot you lack or own with a weak roll) · 20% armor set you haven't completed.</p></section>
+          <p>Raids and dungeons are ranked separately. 40% loot quality (its three best weapons) · 40% need (S–B loot you lack or own with a weak roll) · 20% armor set you haven't completed.</p></section>
       </div>
     </details>
     <p class="foot-meta" id="foot-meta"></p>
@@ -1889,8 +1900,17 @@ function vrMain() {
   const markSeen = (id) => { if (NEW.delete(id)) { saveNew(); $$(`[data-w="${id}"] .newb, [data-a="${id}"] .newb`).forEach((b) => b.remove()); } };
   const TIERS = ["S", "A", "B", "C", "D"];
   const tierOf = (w) => w.tier || "U";
-  const tierLabel = (t) => (t === "U" ? "Not on sheet" : `${t} tier`);
-  const tierBadge = (w) => `<span class="tier t${tierOf(w)}" title="${w.tier ? `Aegis ${w.tier} tier${w.rank ? ` #${w.rank} ` : " "}${esc(w.tab || "")}` : "Not on Aegis's sheet"}">${w.tier || "—"}</span>`;
+  const tierLabel = (t) => (t === "U" ? "Unrated" : `${t} tier`);
+  /** The rating sources that count, for the page's wording: "Aegis and Space Monkey". */
+  const SOURCE_NAMES = new Intl.ListFormat("en").format((DATA.ratingSources || []).filter((x) => x.on).map((x) => x.label)) || "your rating sources";
+  /** What each source says about a weapon: "Aegis S · Space Monkey A". */
+  const byLine = (w) => (w.by || []).map((o) => `${o.label} ${o.grade || o.tier}`).join(" · ");
+  /** Said when the sources are two or more tiers apart. */
+  const bySplit = (w) => { const i = (w.by || []).map((o) => TIERS.indexOf(o.tier)); return Math.max(...i) - Math.min(...i) >= 2 ? `<p class="bysplit">They disagree by a lot here. The ${w.tier} tier is their average.</p>` : ""; };
+  const byHead = (o) => `<span class="tier t${o.tier}">${o.grade || o.tier}</span><b>${esc(o.label)}</b><span>${esc([o.rank ? "#" + o.rank : "", o.tab].filter(Boolean).join(" in "))}</span>`;
+  const byShort = (w) => w.by.map((o) => `<div class="byhead">${byHead(o)}</div>${o.summary || o.notes ? `<p>${esc(o.summary || o.notes)}</p>` : ""}`).join("") + bySplit(w);
+  const byFull = (w) => w.by.map((o) => `<div class="dp-quote byq"><div class="byhead">${byHead(o)}</div>${o.summary ? `<p>${esc(o.summary)}.</p>` : ""}${!o.notes ? "" : o.summary ? `<details><summary>Read the review</summary><p>${esc(o.notes)}</p></details>` : `<p>${esc(o.notes)}</p>`}</div>`).join("") + bySplit(w);
+  const tierBadge = (w) => `<span class="tier t${tierOf(w)}" title="${w.tier ? `${w.tier} tier: ${esc(byLine(w))}` : "No rating source lists it"}">${w.tier || "—"}</span>`;
   const EL_ICON = { Kinetic: "3385a924fd3ccb92c343ade19f19a370", Arc: "092d066688b879c807c3b460afdd61e6", Solar: "2a1773e10968f2d088b97c22b22bba9e", Void: "ceb2f6197dccf3958bb31cc783eb97a0", Stasis: "530c4c3e7981dc2aefd24fd3293482bf", Strand: "b2fe51a94f3533f97079dfa0d27a4096" };
   const elIcon = (e) => (EL_ICON[e] ? `<img class="el-ico" src="https://www.bungie.net/common/destiny2_content/icons/DestinyDamageTypeDefinition_${EL_ICON[e]}.png" alt="${esc(e)}" title="${esc(e)}">` : "");
   const elDot = (e) => `<span class="el" style="color:var(--${esc(e)})"><i></i><span>${esc(e)}</span></span>`;
@@ -1962,7 +1982,7 @@ function vrMain() {
 
   /* ---------- Hero ---------- */
   $("#h1").innerHTML = `${NAME ? esc(NAME) + "’s " : ""}<span class="grad-text">Vault Report</span>`;
-  $("#lede").textContent = `${fmt(S.vaultSize)} items rated against Aegis's Endgame Analysis tier list and community god rolls. ${S.weaponShard + S.armorShard} can go, freeing that many vault slots.`;
+  $("#lede").textContent = `${fmt(S.vaultSize)} items rated with ${SOURCE_NAMES} and community god rolls. ${S.weaponShard + S.armorShard} can go, freeing that many vault slots.`;
   // With Settings available, the strictness and focus chips open it.
   const pill = (k, v, title = "", tab = "") => `<${tab ? `button type="button" data-tab="${tab}"` : "span"} class="chip"${title ? ` title="${esc(title)}"` : ""}><span class="k">${k}</span><b>${v}</b></${tab ? "button" : "span"}>`;
   const setTab = window.VR_LOCAL ? "settings" : "";
@@ -2274,7 +2294,7 @@ function vrMain() {
         <div class="art">${src(w.ss) ? `<img src="${src(w.ss)}" alt="">` : ""}<span class="chip slot"><b>${esc(slot)}</b></span></div>
         <div class="body">
           <div class="title">${img(w.ic)}<div style="min-width:0"><h3>${esc(w.n)}</h3><div class="small muted">${esc(typeLine(w))} · ${esc(w.e)}</div></div></div>
-          <div style="display:flex;gap:10px;align-items:center">${tierBadge(w)}<span class="small muted">${w.tier ? `Aegis #${w.rank ?? "?"} in ${esc(w.tab)}` : "Wishlist rated"}</span><span style="margin-left:auto">${scoreCell(w.sc)}</span></div>
+          <div style="display:flex;gap:10px;align-items:center">${tierBadge(w)}<span class="small muted">${w.tier ? `#${w.rank} ${esc(w.t)}` : "Wishlist rated"}</span><span style="margin-left:auto">${scoreCell(w.sc)}</span></div>
           <div class="perkopts">${equipped(w).map(([o, g]) => perk(o, g, "perk")).join("")}</div>
           ${ids.length > 1 ? `<div class="runners">Runners-up ${ids.slice(1, 4).map((id) => `<button data-w="${id}">${esc(W.get(id).n)} · ${W.get(id).sc}</button>`).join("")}</div>` : ""}
         </div></div>`;
@@ -2330,14 +2350,14 @@ function vrMain() {
     const exBySlot = {};
     for (const w of exotics) (exBySlot[w.s] ??= []).push(w);
     const exItem = (w) => `<button class="exitem" data-w="${w.id}">${img(w.ic)}<div style="min-width:0"><div class="nm">${esc(w.n)}</div><div class="sm">${esc(w.t)} · <span class="el" style="color:var(--${esc(w.e)})"><i></i><span>${esc(w.e)}</span></span></div></div><div style="display:flex;gap:8px;align-items:center">${tierBadge(w)}<b class="num" style="font:700 16px var(--display)">${w.sc}</b></div></button>`;
-    const gaps = DATA.gaps.length ? `<div class="elements">${DATA.gaps.map((g) => `<div class="elcard" style="color:var(--${esc(g.element) || "Unknown"})"><div class="head"><span>${esc(g.element || "—")}</span><span class="tier tS">S</span></div><div class="w"><div><div class="nm">${esc(g.name)}</div><div class="sm">${esc([g.frame, g.tab].filter(Boolean).join(" · "))}</div></div></div></div>`).join("")}</div>` : `<div class="empty">You own every S-tier weapon on the sheet.</div>`;
+    const gaps = DATA.gaps.length ? `<div class="elements">${DATA.gaps.map((g) => `<div class="elcard" style="color:var(--${esc(g.element) || "Unknown"})"><div class="head"><span>${esc(g.element || "—")}</span><span class="tier tS">S</span></div><div class="w"><div><div class="nm">${esc(g.name)}</div><div class="sm">${esc([g.frame, g.type].filter(Boolean).join(" · "))}</div></div></div></div>`).join("")}</div>` : `<div class="empty">You own every S-tier weapon.</div>`;
     $("#p-weapons").innerHTML =
       sec("w-types", "Legendary highlights by type", "Top three of every weapon type. Pick a frame or element to see the best in that sub-category.",
         `<div class="cardsize"><span class="label">Card size</span><div class="seg" role="group" aria-label="Card size" id="wsize"><button data-size="big" aria-pressed="${bigCards}">Large</button><button data-size="small" aria-pressed="${!bigCards}">Compact</button></div></div>` + ammoSections, { n: typeCards.length }) +
       sec("w-exotics", '<span style="color:var(--gold)">Exotics</span>', `Your best five exotics per slot, out of ${exotics.length}.`,
         ["Kinetic", "Energy", "Power"].filter((s) => exBySlot[s]).map((s) => subsec("w-ex-" + s, s, `best 5 of ${exBySlot[s].length}`, `<div class="exotics">${exBySlot[s].slice(0, 5).map(exItem).join("")}</div>`)).join("") +
         `<div style="margin-top:16px"><button class="btn" data-set="w" data-view="exotics">See all ${exotics.length} exotics in the full list →</button></div>`, { n: exotics.length, tone: "gold" }) +
-      sec("w-gaps", "Worth farming", "S-tier weapons on Aegis's sheet that you don't own yet.", gaps, { n: DATA.gaps.length });
+      sec("w-gaps", "Worth farming", "S-tier weapons that you don't own yet.", gaps, { n: DATA.gaps.length });
     $("#p-weapons").classList.toggle("cards-big", bigCards);
     $("#wsize").onclick = (e) => {
       const b = e.target.closest("button"); if (!b) return;
@@ -2490,7 +2510,7 @@ function vrMain() {
     const status = (w) => w.status === "chase" ? '<span class="st chase">Chase</span>' : w.status === "upgrade" ? `<span class="st upgrade" title="Your best roll scores ${w.bestRoll}">Upgrade</span>` : `<span class="st have" title="Your best copy scores ${w.bestScore}">Got it</span>`;
     const row = (w, i, key) => `<button class="lootrow" ${w.best ? `data-w="${w.best}" title="Open your best copy"` : `data-loot="${key}|${i}" title="See where to get it"`}>${img(w.icon)}
       <div style="min-width:0"><div class="nm">${esc(w.name)}${w.rarity === "Exotic" ? ' <span class="exo">Exotic</span>' : ""}</div><div class="sm">${esc(typeLine({ f: w.frame, t: w.type }))} · <span class="el" style="color:var(--${esc(w.element)})"><i></i><span>${esc(w.element)}</span></span>${w.owned ? ` · you own ${w.owned}` : ""}</div></div>
-      <span class="tier t${w.tier || "U"}" title="${w.tier ? `Aegis ${w.tier} tier${w.aegisRank ? " #" + w.aegisRank : ""} in ${esc(w.tab || "")}` : "Not on Aegis's sheet"}">${w.tier || "—"}</span>${status(w)}</button>`;
+      ${tierBadge(w)}${status(w)}</button>`;
     const setBox = (st) => `<div class="radset"><div class="top"><b>${esc(st.name)}</b><span class="small muted">armor set</span></div>
       <div class="bon">${st.bonuses.length ? st.bonuses.map((b) => `<span><span class="small">${b.pieces}PC</span> ${esc(b.name)} ${b.tier ? `<span class="tier t${b.tier}">${b.tier}</span>` : '<span class="tier tU">—</span>'}</span>`).join("") : "Not on Aegis's set list yet."}</div>
       <div class="own">${Object.keys(st.ownedSlots).length ? "You own " + Object.entries(st.ownedSlots).map(([c, n]) => `${esc(c)} ${n}/5`).join(" · ") : "You don't own any pieces yet."}</div></div>`;
@@ -2540,17 +2560,17 @@ function vrMain() {
       search: (w) => [w.n, w.t, w.f, w.e, w.mw, ...w.pk.flatMap((p) => p.o)].join(" "),
       facets: [
         ["t", "Type", (w) => w.t], ["e", "Element", (w) => w.e], ["f", "Frame", frameOf], ["s", "Slot", (w) => w.s], ["am", "Ammo", (w) => w.am],
-        ["r", "Rarity", (w) => w.r], ["tier", "Aegis tier", (w) => tierLabel(tierOf(w))], ["v", "Verdict", (w) => VERDICT[w.v]],
+        ["r", "Rarity", (w) => w.r], ["tier", "Tier", (w) => tierLabel(tierOf(w))], ["v", "Verdict", (w) => VERDICT[w.v]],
         ["c", "Shard reason", (w) => (w.c ? CAT_LABEL[w.c] || w.c : null)], ["pk", "Perk", (w) => w.pk.filter((p) => p.k === "perk1" || p.k === "perk2").flatMap((p) => p.o)],
         ["x", "Extras", (w) => Object.entries(WEAPON_EXTRAS).filter(([, f]) => f(w)).map(([k]) => k)], ["loc", "Location", (w) => w.loc],
         ["et", "Tag", tagLabel],
         ...(DIMS.tags && DIMS.loaded ? [["dt", "DIM tag", (w) => (w.tg ? TAG_LABEL[w.tg] : "Untagged")]] : []),
         ...(DIMS.loadouts && DIMS.loaded ? [["dl", "DIM loadout", (w) => (w.lo?.length ? w.lo : ["Not in a loadout"])]] : []),
       ],
-      sorts: { score: ["Vault score", (w) => w.sc], roll: ["Roll score", (w) => w.rs], tier: ["Aegis tier and rank", (w) => (w.tier ? (5 - TIERS.indexOf(w.tier)) * 100 - (w.rank ?? 50) : -1)], power: ["Power level", (w) => w.pw ?? 0], name: ["Name", (w) => w.n.toLowerCase(), "az"], type: ["Type", (w) => w.t, "az"],
+      sorts: { score: ["Vault score", (w) => w.sc], roll: ["Roll score", (w) => w.rs], tier: ["Tier and rank", (w) => (w.tier ? (5 - TIERS.indexOf(w.tier)) * 1000 - w.rank : -1)], power: ["Power level", (w) => w.pw ?? 0], name: ["Name", (w) => w.n.toLowerCase(), "az"], type: ["Type", (w) => w.t, "az"],
         am: ["Ammo type", (w) => ordOf(["Primary", "Special", "Heavy"], w.am), "ord"], e: ["Damage type", (w) => ordOf(ELEMENT_ORDER, w.e), "ord"], f: ["Weapon frame", (w) => (frameOf(w) || "~").toLowerCase(), "az"],
         s: ["Slot", (w) => ordOf(["Kinetic", "Energy", "Power"], w.s), "ord"], role: ["Picked role score", (w) => roleScore(w, ex.w)], ...SHARED_SORTS },
-      groups: { "": "None", et: "Tag", ...(DIMS.tags && DIMS.loaded ? { dt: "DIM tag" } : {}), t: "Type", e: "Element", f: "Frame", s: "Slot", am: "Ammo", tier: "Aegis tier", v: "Verdict", c: "Shard reason", r: "Rarity", name: "Weapon name" },
+      groups: { "": "None", et: "Tag", ...(DIMS.tags && DIMS.loaded ? { dt: "DIM tag" } : {}), t: "Type", e: "Element", f: "Frame", s: "Slot", am: "Ammo", tier: "Tier", v: "Verdict", c: "Shard reason", r: "Rarity", name: "Weapon name" },
       views: {
         "best-type-el": ["Best of every type and element", { group: "t", group2: "e", top: "1" }],
         "solar-autos": ["Best Solar auto rifles", { f: { t: ["Auto Rifle"], e: ["Solar"] } }],
@@ -2560,7 +2580,7 @@ function vrMain() {
         dupes: ["Duplicates", { f: { c: ["Duplicate"] }, group: "name" }],
         god: ["God rolls", { f: { x: ["God roll"] }, group: "t" }],
         exotics: ["Exotics", { f: { r: ["Exotic"] }, group: "s" }],
-        unrated: ["Not on Aegis's sheet", { f: { tier: ["Not on sheet"] } }],
+        unrated: ["Not on any tier list", { f: { tier: ["Unrated"] } }],
         "locked-shard": ["Locked but rated shard", { f: { x: ["Locked"], v: ["Shard"] }, dir: "asc" }],
         ...(DIMS.tags && DIMS.loaded ? {
           "dim-conflict": ["Rated shard, but you tagged it keep", { f: { v: ["Shard"], dt: ["Favorite", "Keep"] }, dir: "asc" }],
@@ -2902,7 +2922,7 @@ function vrMain() {
   const catMark = (c, tip) => { const t = c.a ? "Acquired" : "Not acquired"; return `<span class="catmark ${c.a ? "ok" : "no"}"${tip ? ` data-tip="${t}" tabindex="0"` : ""} role="img" aria-label="${t}"><svg viewBox="0 0 16 16" aria-hidden="true">${c.a ? '<path d="M3.5 8.5l3 3 6-7"/>' : '<path d="M4 4l8 8M12 4l-8 8"/>'}</svg></span>`; };
   const catTip = (w) => (w.ct?.length ? `<div class="vtcat"><span class="vtcl">Catalyst${w.ct.length > 1 ? "s" : ""}</span>${w.ct.map((c) => `<div class="vtcr">${c.ic ? img(c.ic) : ""}<span>${esc(c.n)}</span>${catMark(c)}</div>`).join("")}</div>` : "");
   const tipHtml = (w, a, s) => s ? `<div class="nm"><span>${esc(s.name)}</span></div>${setRows(s, true)}` : w
-    ? `${tipTop(w, `<span class="vtel" style="--el:var(--${esc(w.e)})">${esc(w.e)}</span> ${esc(typeLine(w))}`, ammoIcon(w.am) + champIcon(w.ch))}<div class="vtaegis">${tierBadge(w)}<span>${w.tier ? "tier gun according to Aegis" : "Unrated: not on Aegis's sheet"}</span></div><div class="vtaegis"><b>${w.rs ?? "—"}/100</b><span>Aegis god roll match</span></div><div class="vtrows">${perkRows(w)}</div>${w.r === "Exotic" ? traitBlock(w.fr) + catTip(w) : ""}`
+    ? `${tipTop(w, `<span class="vtel" style="--el:var(--${esc(w.e)})">${esc(w.e)}</span> ${esc(typeLine(w))}`, ammoIcon(w.am) + champIcon(w.ch))}<div class="vtaegis">${tierBadge(w)}<span>${w.tier ? esc(byLine(w)) : "Unrated: not on any tier list"}</span></div><div class="vtaegis"><b>${w.rs ?? "—"}/100</b><span>match with the recommended perks</span></div><div class="vtrows">${perkRows(w)}</div>${w.r === "Exotic" ? traitBlock(w.fr) + catTip(w) : ""}`
     : `${tipTop(a, `${esc(a.cls)} · ${esc(a.arch || "Legacy")}${setLine(a)}`)}${statBars(a, true)}<div class="sm">${a.tot} total${topStat(a) ? ` · highest ${esc(topStat(a))}` : ""}${a.loc ? " · " + esc(a.loc) : ""}</div>${a.si && !isExotic(a) ? setRows(a.si) : ""}${traitBlock(a.trait)}`;
   // Anything showing one item gets the card: data-w / data-a for your own gear, data-vt for items another module rates
   // (the web app's Vendors tab answers window.VR_TIP(id) with { w } or { a }). Not on Overview or Wrapped.
@@ -3569,10 +3589,10 @@ function vrMain() {
   const CAT = {
     duplicate: ["Duplicates", "You already keep a better copy of the same weapon."],
     outscored: ["Outscored", "Another weapon of the same type, frame and element scores well ahead."],
-    "low-tier": ["Below your tier floor", "Aegis tier is under the cutoff for your strictness and the roll is not strong enough to keep."],
-    "d-tier": ["D tier", "Aegis rates these at the bottom of their weapon type."],
+    "low-tier": ["Below your tier floor", "Its tier is under the cutoff for your strictness and the roll is not strong enough to keep."],
+    "d-tier": ["D tier", "At the bottom of their weapon type."],
     "trash-roll": ["Trash rolls", "The community wishlist marks this roll as one to delete."],
-    unrated: ["Unrated", "Not on Aegis's sheet and no wishlist support."],
+    unrated: ["Unrated", "Not on any tier list and no wishlist support."],
     review: ["Review first", "Flagged but never unlocked: extra exotic copies and close calls."],
   };
   RENDER.shard = () => {
@@ -3685,6 +3705,9 @@ function vrMain() {
           <tr><td>Lowest tier kept</td><td>C</td><td>B</td><td>A</td><td>S</td></tr><tr><td>Roll score to keep a spare</td><td>50</td><td>70</td><td>80</td><td>90</td></tr>
           <tr><td>Copies per archetype</td><td>3</td><td>2</td><td>1</td><td>1</td></tr><tr><td>Unrated weapons</td><td>keep</td><td>keep, flagged</td><td>wishlist decides</td><td>shard unless god roll</td></tr>
           <tr><td>Legacy armor</td><td>keep</td><td>keep if close</td><td>shard if outscored</td><td>shard</td></tr></table></div></fieldset>
+      <fieldset id="ratesrc"><legend>Weapon ratings</legend><p class="small muted">Weapon tiers and recommended perks come from these. With more than one on, a weapon gets one tier: their average.</p>
+        <div class="toggles">${(DATA.ratingSources || []).map((x) => `<label><input type="checkbox" name="ratesrc" value="${esc(x.id)}" ${x.on ? "checked" : ""}> <span>${esc(x.label)} <span class="small muted">${x.weapons} weapons${x.importedAt ? `, read ${esc(fmtDateTime(x.importedAt))}` : ""}${x.shipped ? " (the copy that came with the app: its document couldn't be read)" : ""} · <a href="${esc(x.url)}" target="_blank" rel="noopener">Open its document ↗</a></span></span></label>`).join("")}</div>
+        <p class="small" id="ratesrcmsg" aria-live="polite"></p></fieldset>
       <fieldset><legend>Per weapon type</legend><p class="small muted">Be stricter with types you hoard and gentler with the ones you need.</p>
         <div class="typegrid">${types.map((t) => `<label><span>${esc(t)}</span><select data-type="${esc(t)}">${opt("", st.byWeaponType?.[t]?.preset || "", "Same as above")}${Object.entries(PRESET_INFO).map(([k, [l]]) => opt(k, st.byWeaponType?.[t]?.preset || "", l)).join("")}</select></label>`).join("")}</div></fieldset>
       <fieldset><legend>Focus and protection</legend>
@@ -3711,12 +3734,18 @@ function vrMain() {
     };
     $("#theme").onchange = (e) => { document.documentElement.dataset.theme = e.target.value; store.set("vr-theme", e.target.value); };
     $("#dmode").onchange = (e) => setDrawerMode(e.target.value);
+    $("#ratesrc").onchange = (e) => {
+      const none = !$$("#ratesrc input:checked").length;
+      if (none) e.target.checked = true;
+      $("#ratesrcmsg").textContent = none ? "Keep at least one on, or there is nothing to rate with." : "";
+    };
     $("#setform").onsubmit = async (e) => {
       e.preventDefault();
       const f = e.target, byWeaponType = {};
       for (const sel of $$("select[data-type]", f)) if (sel.value) byWeaponType[sel.dataset.type] = { preset: sel.value };
       const body = { preset: f.preset.value, focus: f.focus.value, byWeaponType, protect: f.protect.value.split("\n").map((x) => x.trim()).filter(Boolean),
-        dim: { tags: f.dimtags.checked, loadouts: f.dimloadouts.checked, protectTagged: f.dimprotect.checked } };
+        dim: { tags: f.dimtags.checked, loadouts: f.dimloadouts.checked, protectTagged: f.dimprotect.checked },
+        sources: Object.fromEntries($$("#ratesrc input").map((x) => [x.value, x.checked])) };
       $("#setmsg").textContent = "Saving and re-rating…";
       try {
         const r = await api("/api/settings", body); if (!r.ok) throw new Error(r.error);
@@ -3824,8 +3853,8 @@ function vrMain() {
     const hidden = DATA.weapons.filter((w) => !w.tier && !isExotic(w)).sort((a, b) => b.sc - a.sc)[0];
     const buffet = [...DATA.weapons].sort((a, b) => perkCount(b) - perkCount(a))[0];
     const weird = [
-      lockedLow && [lockedLow, "Loyalty over logic", `Locked, even though Aegis rates it ${lockedLow.tier} tier and it scores ${lockedLow.sc}. Sentimental value counts.`],
-      hidden && [hidden, "Off the map", `Your best weapon that isn't on Aegis's sheet, scoring ${hidden.sc} on wishlist rolls.`],
+      lockedLow && [lockedLow, "Loyalty over logic", `Locked, even though it is ${lockedLow.tier} tier and it scores ${lockedLow.sc}. Sentimental value counts.`],
+      hidden && [hidden, "Off the map", `Your best weapon that isn't on any tier list, scoring ${hidden.sc} on wishlist rolls.`],
       buffet && [buffet, "Perk buffet", `${perkCount(buffet)} selectable perks across its columns, the most in your vault.`],
     ].filter(Boolean);
     if (weird.length) slide("wide alt", `<div class="kicker">Weird finds</div><div class="big">Odd ones in your vault</div><div class="types">${weird.map(([w, t, d]) => `<button class="tcard" data-w="${w.id}" style="text-align:left"><div class="cap" style="color:var(--cyan)">${t}</div><div style="display:flex;gap:12px;align-items:center">${img(w.ic)}<div style="min-width:0"><div class="nm">${esc(w.n)}</div><div class="sm">${esc(typeLine(w))}</div></div></div><p class="small muted">${esc(d)}</p></button>`).join("")}</div>`);
@@ -3963,11 +3992,11 @@ function vrMain() {
   const fact = (k, v) => (v === null || v === undefined || v === "" ? "" : `<div><span>${k}</span><b>${esc(v)}</b></div>`);
 
   const whereBox = (src) => {
-    if (!src || (!src.bungie && !src.aegis && !src.activity)) return `<div class="wherebox"><div class="cap" style="color:var(--green)">Where to get it</div><p class="small muted">No source is listed for this weapon. It may no longer drop.</p></div>`;
+    if (!src || (!src.bungie && !src.sheet && !src.activity)) return `<div class="wherebox"><div class="cap" style="color:var(--green)">Where to get it</div><p class="small muted">No source is listed for this weapon. It may no longer drop.</p></div>`;
     return `<div class="wherebox"><div class="cap" style="color:var(--green)">Where to get it</div>
       ${src.activity ? `<div class="line"><span>${(DATA.rads || []).find((r) => r.key === src.activity.key)?.kind === "dungeon" ? "Dungeon" : "Raid"}</span><b>${esc(src.activity.name)}</b></div>` : ""}
       ${src.bungie ? `<div class="line"><span>Bungie</span><span>${esc(src.bungie)}</span></div>` : ""}
-      ${src.aegis && src.aegis !== "?" ? `<div class="line"><span>Aegis's sheet</span><span>${esc(src.aegis)}</span></div>` : ""}
+      ${src.sheet && src.sheet !== "?" ? `<div class="line"><span>Listed as</span><span>${esc(src.sheet)}</span></div>` : ""}
       ${src.activity && DATA.rads?.length ? `<button class="go" data-rad="${esc(src.activity.key)}">See ${esc(src.activity.name)} in R&amp;Ds →</button>` : ""}</div>`;
   };
   document.addEventListener("click", (e) => {
@@ -3991,8 +4020,8 @@ function vrMain() {
       tier: `<span class="tier t${w.tier || "U"}">${w.tier || "—"}</span>`,
       sub: `<span>${esc(typeLine({ f: w.frame, t: w.type }))}</span> ${elDot(w.element)} <span class="st chase">Chase</span>`,
       body: dpLayout(
-        [dpSec(1, "", `<div class="breakdown"><div${w.tier ? ` class="t${w.tier} tl"` : ""}><b class="num">${w.tier || "—"}</b><span>Aegis tier</span></div><div><b class="num">${w.aegisRank ?? "—"}</b><span>Rank${w.tab ? " in " + esc(w.tab) : ""}</span></div><div><b class="num">${act.score}</b><span>${esc(act.name)} farm score</span></div></div>`, "bare"),
-          w.notes ? dpSec(2, "Aegis says", `<p class="dp-quote">${esc(w.notes)}</p>`) : ""],
+        [dpSec(1, "", `<div class="breakdown"><div${w.tier ? ` class="t${w.tier} tl"` : ""}><b class="num">${w.tier || "—"}</b><span>Tier</span></div><div><b class="num">${w.tierRank ? "#" + w.tierRank : "—"}</b><span>${esc(w.type)} rank</span></div><div><b class="num">${act.score}</b><span>${esc(act.name)} farm score</span></div></div>`, "bare"),
+          w.by.length ? dpSec(2, "What the reviewers say", byFull(w)) : ""],
         [dpSec(3, "", whereBox(w.src || { activity: { key: act.key, name: act.name } }), "bare")], []),
     });
   }
@@ -4146,7 +4175,7 @@ function vrMain() {
     const btn = $("[data-foldall]", drawer); if (btn) btn.textContent = foldLabel(ids);
     hidePtip();
   });
-  const copiesPane = (w, copies) => `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Aegis pick</span><span><i class="lenh"></i>Enhanced</span><span>Hover or tap a perk for details</span></div>${copies.length ? `<button type="button" class="dp-foldall" data-foldall>${foldLabel(copies.map((c) => c.id))}</button>` : ""}<div class="dp-copies">${[copyCard(w, true), ...copies.map((c) => copyCard(c))].join("")}</div>${copies.length ? "" : '<p class="small muted">You have no other copy of this weapon.</p>'}`;
+  const copiesPane = (w, copies) => `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Recommended</span><span><i class="lenh"></i>Enhanced</span><span>Hover or tap a perk for details</span></div>${copies.length ? `<button type="button" class="dp-foldall" data-foldall>${foldLabel(copies.map((c) => c.id))}</button>` : ""}<div class="dp-copies">${[copyCard(w, true), ...copies.map((c) => copyCard(c))].join("")}</div>${copies.length ? "" : '<p class="small muted">You have no other copy of this weapon.</p>'}`;
   /** The copy a control or perk belongs to: its card on the Duplicates tab, otherwise the open weapon. */
   const weaponAt = (el) => W.get(el.closest("[data-pw]")?.dataset.pw || drawer.dataset.item);
   /** Redraws one weapon's controls wherever the panel shows them: the header and its card on the Duplicates tab. */
@@ -4299,14 +4328,14 @@ function vrMain() {
 
   /* Perks: the frame, then a column of round sockets per perk slot, then the masterwork and mods. Hover (or focus) a
      socket for what it does; click one to compare it with the equipped perk and, through the local app, apply it. */
-  const perkTagsHtml = (on, good, enh) => `<div class="ptags">${on ? '<span class="t-on">Equipped</span>' : ""}${good ? '<span class="t-good">Aegis pick</span>' : ""}${enh ? '<span class="t-enh">Enhanced</span>' : ""}</div>`;
+  const perkTagsHtml = (on, good, enh) => `<div class="ptags">${on ? '<span class="t-on">Equipped</span>' : ""}${good ? '<span class="t-good">Recommended</span>' : ""}${enh ? '<span class="t-enh">Enhanced</span>' : ""}</div>`;
   function perkColumns(w) {
     const en = new Set(w.en || []);
     return perkCols(w).map((p, ci) => {
       const eq = p.a || p.o[0];
       return `<div class="pk-col" data-col="${ci}"><div class="pk-lab">${COL_SHORT[p.k] || esc(p.k)}</div><div class="pk-stack">${p.o.map((o, oi) => {
         const u = src(PERK_ICON[o]) || w.pi?.[o], on = o === eq, good = p.m.includes(o), enh = en.has(o);
-        return `<button type="button" class="psock${on ? " on" : ""}${good ? " good" : ""}${enh ? " enh" : ""}" data-ptip="${ci}.${oi}" aria-label="${esc(o)}${on ? ", equipped" : ""}${good ? ", Aegis pick" : ""}. Details${window.VR_LOCAL && !on ? " and apply" : ""}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : `<span class="ptxt">${esc(o)}</span>`}</button>`;
+        return `<button type="button" class="psock${on ? " on" : ""}${good ? " good" : ""}${enh ? " enh" : ""}" data-ptip="${ci}.${oi}" aria-label="${esc(o)}${on ? ", equipped" : ""}${good ? ", recommended" : ""}. Details${window.VR_LOCAL && !on ? " and apply" : ""}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : `<span class="ptxt">${esc(o)}</span>`}</button>`;
       }).join("")}</div></div>`;
     }).join("");
   }
@@ -4331,7 +4360,7 @@ function vrMain() {
   const POOL_LABEL = { barrel: "Barrel", magazine: "Mag", perk1: "Trait 1", perk2: "Trait 2", origin: "Origin", other: "Other" };
   // PICKS-BEGIN
   const perkKey = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "");
-  /** Aegis's picks for a weapon in column order (`poolCols` is [[column, [names, "+" for enhanced]]], `rank` orders columns), then any the pool doesn't list. Each once. */
+  /** The recommended perks for a weapon in column order (`poolCols` is [[column, [names, "+" for enhanced]]], `rank` orders columns), then any the pool doesn't list. Each once. */
   function pickList(rec, poolCols, rank) {
     const want = new Set(rec.map(perkKey)), out = [], seen = new Set();
     const add = (n) => { const k = perkKey(n); if (want.has(k) && !seen.has(k)) { seen.add(k); out.push(n); } };
@@ -4355,13 +4384,13 @@ function vrMain() {
       const items = all.map((raw) => {
         const enh = raw.startsWith("+"), n = enh ? raw.slice(1) : raw, key = perkKey(n);
         const equipped = key === on, own = have.has(key), good = rec.has(key) || !!mine?.m.some((x) => perkKey(x) === key), u = src(PERK_ICON[n]);
-        return `<button type="button" data-k="${k}" data-n="${esc(n)}" aria-pressed="false" class="pool-perk${equipped ? " on" : ""}${own ? " own" : ""}${good ? " good" : ""}" aria-expanded="false" title="${esc(PERK_DESC[n] || n)}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : '<span class="ph"></span>'}<b>${esc(n)}${enh ? `<span class="up" title="${en.has(n) ? "Enhanced on your copy" : "Has an enhanced version"}">⬆</span>` : ""}${equipped ? "<em>Equipped</em>" : own ? "<em>On yours</em>" : ""}${good ? '<em style="color:var(--keep)">Aegis pick</em>' : ""}</b><small>${esc(PERK_DESC[n] || "No description.")}</small></button>`;
+        return `<button type="button" data-k="${k}" data-n="${esc(n)}" aria-pressed="false" class="pool-perk${equipped ? " on" : ""}${own ? " own" : ""}${good ? " good" : ""}" aria-expanded="false" title="${esc(PERK_DESC[n] || n)}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : '<span class="ph"></span>'}<b>${esc(n)}${enh ? `<span class="up" title="${en.has(n) ? "Enhanced on your copy" : "Has an enhanced version"}">⬆</span>` : ""}${equipped ? "<em>Equipped</em>" : own ? "<em>On yours</em>" : ""}${good ? '<em style="color:var(--keep)">Recommended</em>' : ""}</b><small>${esc(PERK_DESC[n] || "No description.")}</small></button>`;
       });
       return `<section class="pool-col"><h3>${POOL_LABEL[k] || esc(k)}<span title="${extra.length ? `${list.length} can roll today, plus ${extra.length} only on your copy` : `${list.length} can roll`}">${list.length}${extra.length ? ` +${extra.length}` : ""}</span></h3>${items.join("")}</section>`;
     };
     poolDlg.innerHTML = `<div class="exdlg-in">
       <div class="pool-head"><div><h2 id="pool-h">${esc(w.n)}: all perks</h2><p class="small muted">${fixed ? "Fixed roll: this weapon always drops with these perks." : "Everything this weapon can currently roll, column by column. Choose perks to preview the stats; nothing changes in game."}</p></div><button type="button" class="dp-pill d-close" aria-label="Close">${svgIcon("close")}</button></div>
-      <div class="pool-key"><span><i class="lon"></i>Equipped</span><span><i class="lown"></i>On your copy</span><span><i class="lgood"></i>Aegis pick</span><span><span class="up">⬆</span>Enhanced version</span><span><i class="lsel"></i>Previewing</span></div>
+      <div class="pool-key"><span><i class="lon"></i>Equipped</span><span><i class="lown"></i>On your copy</span><span><i class="lgood"></i>Recommended</span><span><span class="up">⬆</span>Enhanced version</span><span><i class="lsel"></i>Previewing</span></div>
       <div class="pool-prev" style="--elc:var(--${esc(w.e)})"><div class="pool-art">${w.ic && src(w.ic) ? `<img class="ico" src="${src(w.ic)}" alt="">` : ""}${w.art && src(w.art) ? `<img class="shot" src="${src(w.art)}" alt="">` : ""}</div><div class="pool-stats" aria-live="polite"></div>
         <div class="pool-foot"><span>An estimate from the game's stat data: effects that only apply in some situations aren't counted.</span><button type="button" class="btn ghost" data-poolreset>Reset to equipped</button></div></div>
       <div class="pool-cols">${cols.map(column).join("")}</div></div>`;
@@ -4422,7 +4451,7 @@ function vrMain() {
       if (!over(chip)) break;
     }
   }
-  /** Layout that depends on the room: the Aegis strip's cut and which loadout lists are clamped. */
+  /** Layout that depends on the room: the recommended strip's cut and which loadout lists are clamped. */
   function layoutPerkExtras() {
     $$(".pk-picks", drawer).forEach(fitPicks);
     $$(".lo-dd", drawer).forEach((d) => { const c = d.firstElementChild; d.classList.toggle("more", !!d.offsetParent && c.scrollHeight > c.clientHeight + 1); });
@@ -4446,17 +4475,17 @@ function vrMain() {
       plugTile("Shader", w.sh, w.kl === undefined && !w.orn ? "–" : "Default"),
       plugTile("Ornament", w.orn, w.kl === undefined && !w.sh ? "–" : "Default"),
     ].join("");
-    const legend = `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Aegis pick</span>${en.size ? '<span><i class="lenh"></i>Enhanced</span>' : ""}${pool(w) ? '<button type="button" class="btn ghost pk-all" data-allperks aria-haspopup="dialog">View all perks</button>' : ""}</div>`;
-    // Aegis's picks, small, in the space beside the columns (laid out and cut to fit by fitPicks)
+    const legend = `<div class="pk-legend"><span><i class="lon"></i>Equipped</span><span><i class="lgood"></i>Recommended</span>${en.size ? '<span><i class="lenh"></i>Enhanced</span>' : ""}${pool(w) ? '<button type="button" class="btn ghost pk-all" data-allperks aria-haspopup="dialog">View all perks</button>' : ""}</div>`;
+    // The recommended perks, small, in the space beside the columns (laid out and cut to fit by fitPicks)
     const mine = new Set((w.pk || []).flatMap((p) => p.o).map(perkKey)), have = new Set((w.pk || []).map((p) => perkKey(p.a || p.o[0] || "")));
     const picks = pickList(w.rp || [], pool(w) || [], rank).filter((n) => src(PERK_ICON[n]));
-    const picksHtml = picks.length ? `<div class="pk-cell pk-picks"><div class="pk-pickin"><span class="pk-lab">Aegis picks</span><div class="pk-pickbox">${picks.map((n) => `<button type="button" class="pk-pick${mine.has(perkKey(n)) ? " own" : ""}" data-ptip="pick:${esc(n)}" data-n="${esc(n)}" aria-label="${esc(n)}, Aegis pick${have.has(perkKey(n)) ? ", equipped" : mine.has(perkKey(n)) ? ", on your copy" : ""}"><img src="${src(PERK_ICON[n])}" alt="" loading="lazy" decoding="async"></button>`).join("")}<button type="button" class="pk-more" data-allperks hidden aria-haspopup="dialog"></button></div></div></div>` : "";
+    const picksHtml = picks.length ? `<div class="pk-cell pk-picks"><div class="pk-pickin"><span class="pk-lab">Recommended</span><div class="pk-pickbox">${picks.map((n) => `<button type="button" class="pk-pick${mine.has(perkKey(n)) ? " own" : ""}" data-ptip="pick:${esc(n)}" data-n="${esc(n)}" aria-label="${esc(n)}, recommended${have.has(perkKey(n)) ? ", equipped" : mine.has(perkKey(n)) ? ", on your copy" : ""}"><img src="${src(PERK_ICON[n])}" alt="" loading="lazy" decoding="async"></button>`).join("")}<button type="button" class="pk-more" data-allperks hidden aria-haspopup="dialog"></button></div></div></div>` : "";
     return `<div class="pk-wrap"><div class="pk-row">${frHtml}<div class="pk-cols">${perkColumns(w)}</div>${picksHtml}</div>${legend}<div class="pk-bottom"><div class="pk-socks">${socks}</div>${history(w)}</div></div><div class="pk-detail" aria-live="polite"></div>`;
   }
   /** What a hover card or the detail card shows for one perk socket, mod, the frame or the Overall score. */
   function ptipData(w, key) {
     if (key === "score") return { score: true };
-    if (key === "aegis") return w.notes ? { aegis: w.notes } : null;
+    if (key === "by") return w.by?.length ? { by: true } : null;
     if (key === "lo") return w.lo?.length ? { lo: w.lo } : null;
     if (key.startsWith("pick:")) { const n = key.slice(5), k = perkKey(n), cols = w.pk || [], eq = cols.some((p) => perkKey(p.a || p.o[0] || "") === k); return { n, u: src(PERK_ICON[n]), d: PERK_DESC[n], sub: COL[(pool(w) || []).find(([, l]) => l.some((r) => perkKey(r.replace(/^\+/, "")) === k))?.[0]] || "Perk", on: eq, good: true, enh: (w.en || []).includes(n) }; }
     if (key === "fr") { const fr = w.fr || { n: w.f }; return { n: fr.n, ic: fr.ic, d: fr.d, sub: "Intrinsic" }; }
@@ -4468,10 +4497,10 @@ function vrMain() {
   }
   const scoreTip = (w) => {
     const wp = Math.round(w.ws * 0.6), rp = Math.round(w.rs * 0.4);
-    return `<div class="nm"><span>Overall score ${w.sc}</span></div><div class="sum"><span>${w.tier ? `Aegis tier ${w.tier}${w.rank ? " #" + w.rank : ""}` : "Wishlist rating"} · ${w.ws} × 60%</span><b>${wp}</b><span>Roll score · ${w.rs} × 40%</span><b>${rp}</b><span class="tot">Overall</span><b class="tot">${w.sc}</b></div>`;
+    return `<div class="nm"><span>Overall score ${w.sc}</span></div><div class="sum"><span>${w.tier ? `${w.tier} tier` : "Wishlist rating"} · ${w.ws} × 60%</span><b>${wp}</b><span>Roll score · ${w.rs} × 40%</span><b>${rp}</b><span class="tot">Overall</span><b class="tot">${w.sc}</b></div>`;
   };
   const ptipHtml = (w, t) => t.score ? scoreTip(w)
-    : t.aegis ? `<p><b>Aegis:</b> ${esc(t.aegis)}</p>`
+    : t.by ? byShort(w)
     : t.lo ? `<div class="nm"><span>(${t.lo.length}) DIM loadouts</span></div><ul class="lolist">${t.lo.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`
     : `<div class="ph${t.sq ? " sq" : ""}">${t.u ? `<img src="${t.u}" alt="">` : t.ic ? img(t.ic) : ""}<div><div class="nm"><span>${esc(t.n)}</span></div><div class="sm">${esc(t.sub)}</div></div></div>${t.on || t.good || t.enh ? perkTagsHtml(t.on, t.good, t.enh) : ""}${t.d ? `<p>${esc(t.d)}</p>` : '<p class="sm">No description in this report.</p>'}`;
   function hidePtip() { $("#ptip")?.remove(); }
@@ -4484,8 +4513,8 @@ function vrMain() {
     const below = r.bottom + 8 + th <= innerHeight;
     tip.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - tw / 2, innerWidth - tw - 8))}px`;
     tip.style.top = `${below ? r.bottom + 8 : Math.max(8, r.top - 8 - th)}px`;
-    // The Aegis note lines up with its cell and stays inside the panel.
-    if (t.aegis) tip.style.left = `${Math.max(8, Math.min(r.left, drawer.getBoundingClientRect().right - tw - 8))}px`;
+    // The sources' notes line up with their cell and stays inside the panel.
+    if (t.by) tip.style.left = `${Math.max(8, Math.min(r.left, drawer.getBoundingClientRect().right - tw - 8))}px`;
     // The loadout list can be scrolled, so it overlaps its line a little: the pointer can cross onto it.
     if (t.lo) { tip.style.left = `${Math.max(8, Math.min(r.right - tw, innerWidth - tw - 8))}px`; tip.style.top = `${below ? r.bottom - 4 : Math.max(8, r.top - th + 4)}px`; }
   }
@@ -4498,7 +4527,7 @@ function vrMain() {
   // A tap on the Overall score (no hover on phones) shows its breakdown for a few seconds.
   let ptipTimer = 0;
   drawer.addEventListener("click", (e) => {
-    const note = e.target.closest('[data-ptip="aegis"]');
+    const note = e.target.closest('[data-ptip="by"]');
     if (note) { clearTimeout(ptipTimer); return showPtip(note); } // stays until you tap elsewhere or scroll
     const el = e.target.closest('[data-ptip="score"], [data-ptip="fr"], [data-ptip^="md"]:not([data-modsock]), .dp-copy .psock, .pk-pick, .lo-dd.more'); if (!el) return;
     showPtip(el); clearTimeout(ptipTimer); ptipTimer = setTimeout(hidePtip, el.matches(".lo-dd") ? 15000 : 4000);
@@ -4591,7 +4620,7 @@ function vrMain() {
   const catSlide = (w, c, i, n) => {
     const row = (k, v) => `<div><span>${k}</span>${v}</div>`;
     const prog = c.a && c.p?.length ? `<div class="catprog">${c.p.map((p) => `<div><div class="catbar"><i style="width:${Math.min(100, Math.round((100 * p.cur) / (p.max || 1)))}%"></i></div><b>${p.cur.toLocaleString()} / ${p.max.toLocaleString()}</b></div>`).join("")}</div>` : "";
-    return `<div class="cat-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}"${i ? ' aria-hidden="true"' : ""}><div class="cat-head">${c.ic ? img(c.ic) : '<span class="ph"></span>'}<b>${esc(c.n)}</b>${catMark(c, true)}</div>${c.d || c.u ? `<p>${esc(c.d || c.u)}</p>` : ""}<div class="cat-meta">${c.d && c.u ? row("Unlock", `<b>${esc(c.u)}</b>`) : ""}${w.tier ? row("Aegis tier", tierBadge(w)) : ""}${c.s ? row("Source", `<b>${esc(c.s)}</b>`) : ""}${prog ? row("Progress", prog) : ""}</div></div>`;
+    return `<div class="cat-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}"${i ? ' aria-hidden="true"' : ""}><div class="cat-head">${c.ic ? img(c.ic) : '<span class="ph"></span>'}<b>${esc(c.n)}</b>${catMark(c, true)}</div>${c.d || c.u ? `<p>${esc(c.d || c.u)}</p>` : ""}<div class="cat-meta">${c.d && c.u ? row("Unlock", `<b>${esc(c.u)}</b>`) : ""}${w.tier ? row("Tier", tierBadge(w)) : ""}${c.s ? row("Source", `<b>${esc(c.s)}</b>`) : ""}${prog ? row("Progress", prog) : ""}</div></div>`;
   };
   const catalystBlock = (w) => {
     const n = w.ct?.length || 0;
@@ -4619,7 +4648,7 @@ function vrMain() {
     const copies = DATA.weapons.filter((x) => x.n === w.n && x.id !== w.id).sort((a, b) => b.sc - a.sc);
     const hover = matchMedia("(hover: none)").matches ? "Tap" : "Hover";
     const strip = dpStrip([
-      w.tier ? ["Aegis tier", tierBadge(w), `${w.rank ? "#" + w.rank + " " : ""}${esc(w.tab || "")}`, w.notes ? ` data-ptip="aegis" tabindex="0"` : "", w.notes ? `<span class="hint">› ${hover} for explanation</span>` : ""] : ["Wishlist", `<span class="num">${w.ws}</span>`, "not on Aegis's sheet"],
+      w.tier ? ["Tier", tierBadge(w), `#${w.rank} ${esc(w.t)}`, ` data-ptip="by" tabindex="0"`, `<span class="hint">› ${hover} for explanation</span>`] : ["Wishlist", `<span class="num">${w.ws}</span>`, "not on any tier list"],
       ["Roll", `<span class="num">${w.rs}</span>`, w.god ? "god roll" : w.trash ? "trash roll" : "/ 100", "", w.god ? '<span class="godst">★ Wishlist god roll</span>' : ""],
       w.pw ? ["Light Level", `<span class="num gold">${w.pw}</span>`, w.gt ? "Tier " + w.gt : ""] : null,
     ]);
@@ -4627,7 +4656,8 @@ function vrMain() {
     const kept = copies.find((x) => x.v !== "shard" && (w.c === "duplicate" || x.sc > w.sc));
     const keptCard = kept ? `<button type="button" class="dp-kept" data-w="${kept.id}"><span class="cap">Better copy you keep</span><span class="top">${img(kept.ic)}<span>${tierBadge(kept)} ${kept.lk ? "🔒" : ""}</span><b class="num">${kept.sc}</b></span><span class="ptags">${perkTags(kept)}</span></button>` : "";
     const verdictRow = `<details class="dp-sec dp-verdict ${w.v}" style="--o:2"><summary><h3 class="dp-h">Verdict</h3><span class="vtv ${w.v}">${VERDICT[w.v]}</span><span class="small">${VERDICT_NOTE[w.v]}</span><span class="chev" aria-hidden="true"></span></summary><div class="dp-why">${reasonList(w)}${keptCard}</div></details>`;
-    const facts = `<div class="facts">${fact("Ammo", w.am)}${fact("Champion", w.ch?.length ? [].concat(w.ch).map((c) => "Anti-" + c).join(", ") : null)}${fact("Masterwork", w.mw)}${fact("Gear tier", w.gt ? "Tier " + w.gt : null)}${fact("Where", w.loc)}${fact("Crafted", w.cr ? "Yes" : null)}${fact("Adept", w.ad ? "Yes" : null)}${fact("Aegis list", w.tab)}</div>`;
+    const ratedRow = w.by?.length ? `<details class="dp-sec dp-verdict dp-rated" style="--o:2"><summary><h3 class="dp-h">Reviews</h3><span class="small">${esc(byLine(w))}</span><span class="chev" aria-hidden="true"></span></summary>${byFull(w)}</details>` : "";
+    const facts = `<div class="facts">${fact("Ammo", w.am)}${fact("Champion", w.ch?.length ? [].concat(w.ch).map((c) => "Anti-" + c).join(", ") : null)}${fact("Masterwork", w.mw)}${fact("Gear tier", w.gt ? "Tier " + w.gt : null)}${fact("Where", w.loc)}${fact("Crafted", w.cr ? "Yes" : null)}${fact("Adept", w.ad ? "Yes" : null)}</div>`;
     const actions = movePanel(w, false) + dimPanel(w);
     const tab = (k, label, on) => `<button type="button" role="tab" data-pane-tab="${k}" aria-selected="${on}">${label}</button>`;
     openDrawer({
@@ -4636,10 +4666,10 @@ function vrMain() {
       sub: `<span class="dp-type">${elIcon(w.e) || elDot(w.e)}<span>${esc(typeLine(w))}</span></span><span class="dp-marks">${ammoIcon(w.am)}${champIcon(w.ch)}</span>`,
       score: { v: w.sc, label: "Overall", tip: "score" },
       body: `<div data-pane="info"><div class="dp-sumbar">${strip}</div>` + dpLayout(
-        [verdictRow, dpSec(5, "", whereBox(w.src), "bare"), dpSec(6, "Roles", roleList(w)), dpSec(7, "Actions", actions), dpSec(9, "Details", facts + lookups(w, true))],
+        [verdictRow, ratedRow, dpSec(5, "", whereBox(w.src), "bare"), dpSec(6, "Roles", roleList(w)), dpSec(7, "Actions", actions), dpSec(9, "Details", facts + lookups(w, true))],
         [dpSec(3, "Perks", perkGrid(w), "", w.god ? '<span title="This copy\'s perks match a roll the community wishlist marks as ideal">Wishlist god roll</span>' : ""), dpSec(3, "Catalyst", catalystBlock(w), "", w.ct?.length > 1 ? `${w.ct.length} catalysts` : "")],
         [dpSec(4, "Stats", statBlock(w), "", statAside(w))],
-        dpExplain(`<p><b>Overall score</b> is a 0-100 rating of this copy: 60% weapon plus 40% roll.</p><p><b>Weapon:</b> its Aegis tier (S 100, A 85, B 70, C 50, D 30), up to 5 more for a high rank in its tier. Weapons Aegis doesn't list use their wishlist rating.</p><p><b>Roll:</b> how well this copy's perks match Aegis's picks: each trait column is worth 35%, barrel and magazine 10% each, origin trait and masterwork 5% each.</p><p><b>Keep or Shard</b> also depends on your Strictness, duplicate copies and the wishlist, so the score alone doesn't decide it.</p>`),
+        dpExplain(`<p><b>Overall score</b> is a 0-100 rating of this copy: 60% weapon plus 40% roll.</p><p><b>Weapon:</b> its tier (S 100, A 85, B 70, C 50, D 30), up to 5 more for a high rank in its tier. The tier comes from ${esc(SOURCE_NAMES)}; a weapon rated by more than one gets the average. Weapons none of them lists use their wishlist rating.</p><p><b>Roll:</b> how well this copy's perks match the recommended ones: each trait column is worth 35%, barrel and magazine 10% each, origin trait and masterwork 5% each.</p><p><b>Keep or Shard</b> also depends on your Strictness, duplicate copies and the wishlist, so the score alone doesn't decide it.</p>`),
       ) + `</div><div data-pane="dupes" hidden><div class="dp-dupes">${copiesPane(w, copies)}</div></div>`,
     }, stepping);
     layoutPerkExtras();

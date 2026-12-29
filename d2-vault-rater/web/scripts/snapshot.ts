@@ -1,7 +1,8 @@
 /**
  * Builds the data the site ships with (run before `vite build`; see package.json "snapshot"):
  *   public/data/manifest-v<format>-<version>.json  the stripped manifest for the live game version
- *   public/data/sources.json             Aegis's tier list and armor set tiers, used if the sheets can't be read
+ *   public/data/ratings/<source>.json    each rating source's last import, used if its document can't be read
+ *   public/data/sources.json             Aegis's armor set tiers, used if that sheet can't be read
  * The manifest key comes from BUNGIE_API_KEY (or ../.env). Sources come from the local app's cache
  * (~/.d2-vault-rater/sources), so run the local app's refresh first if they're old.
  */
@@ -11,6 +12,7 @@ import { join, resolve } from "node:path";
 import { MANIFEST_SNAPSHOT, TABLES, type LiteManifest, type TableKey } from "../src/strip";
 import { stripBuildDefs } from "../src/builds/defs.strip";
 import { versionSlug } from "../../src/bungie/defs.js";
+import { RATING_SOURCES } from "../../src/sources/ratings.js";
 import { readEnv } from "../local-server.ts";
 
 const here = resolve(import.meta.dirname, "..");
@@ -58,8 +60,14 @@ if (!existsSync(join(out, buildsFile))) {
 }
 
 const src = join(process.env.VAULT_RATER_HOME || join(homedir(), ".d2-vault-rater"), "sources");
-const aegis = JSON.parse(readFileSync(join(src, "aegis.json"), "utf8"));
-for (const w of aegis.weapons) w.hashes = [];
+mkdirSync(join(out, "ratings"), { recursive: true });
+for (const s of RATING_SOURCES) {
+  const { importedAt, weapons, shipped } = JSON.parse(readFileSync(join(src, `${s.id}.json`), "utf8"));
+  if (shipped) throw new Error(`${s.label} was last read from the shipped copy; refresh the local app while its document is up.`);
+  for (const w of weapons) w.hashes = [];
+  writeFileSync(join(out, "ratings", `${s.id}.json`), JSON.stringify({ importedAt, weapons, unmatched: [], warnings: [] }));
+  console.log(`Wrote ratings/${s.id}.json (${weapons.length} weapons, ${importedAt})`);
+}
 const armorSets = JSON.parse(readFileSync(join(src, "armor-sets.json"), "utf8"));
-writeFileSync(join(out, "sources.json"), JSON.stringify({ aegis: { ...aegis, unmatched: [], warnings: [] }, armorSets }));
-console.log(`Wrote sources.json (Aegis ${aegis.importedAt}, armor sets ${armorSets.importedAt})`);
+writeFileSync(join(out, "sources.json"), JSON.stringify({ armorSets }));
+console.log(`Wrote sources.json (armor sets ${armorSets.importedAt})`);

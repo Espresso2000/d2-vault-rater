@@ -5,12 +5,12 @@
  */
 import "./vendors.css";
 import type { Manifest } from "../../../src/bungie/defs.js";
-import type { AegisData } from "../../../src/sources/aegis.js";
+import type { Ratings } from "../../../src/sources/ratings.js";
 import { loadArmorSets } from "../../../src/sources/armorSets.js";
 import { loadWishlists } from "../../../src/sources/wishlist.js";
 import type { Settings } from "../../../src/rating/settings.js";
 import type { ArmorRating } from "../../../src/rating/armor.js";
-import type { WeaponRating } from "../../../src/rating/weapons.js";
+import { ratedLine, type WeaponRating } from "../../../src/rating/weapons.js";
 import type { Vault } from "../../../src/vault/types.js";
 import { fetchVendors } from "../../../src/vendors/vendors.js";
 import { rateVendors, type Buy, type RatedSale, type RatedVendor } from "../../../src/vendors/rate.js";
@@ -22,7 +22,7 @@ import { loadingBlock } from "../loading";
 export interface VendorsInput {
   vault: Vault;
   manifest: Manifest;
-  aegis: AegisData;
+  ratings: Ratings;
   settings: Settings;
 }
 
@@ -80,7 +80,7 @@ const weaponTip = (r: WeaponRating, rolled: boolean) => {
   return {
     w: {
       id: r.instanceId, n: r.name, e: r.element, t: r.type, f: r.frame, r: r.rarity, gt: r.gearTier,
-      sc: r.score, rs: r.rollScore, v: r.verdict, tier: r.aegis?.tier ?? null, rank: r.aegis?.rank ?? null, tab: r.aegis?.tab ?? "", rmw: r.recMasterwork,
+      sc: r.score, rs: r.rollScore, v: r.verdict, tier: r.rated?.tier ?? null, rank: r.rated?.rank ?? null, by: r.rated?.by, rmw: r.recMasterwork,
       // Before purchase the roll isn't decided, so there are no perks to show.
       pk: rolled ? r.perks.map((p) => ({ k: p.kind, a: p.active, o: p.options, m: p.options.filter((o) => good.has(o)) })) : [],
       pi: Object.assign({}, ...r.perks.map((p) => p.icons ?? {})),
@@ -119,7 +119,7 @@ async function load(force = false) {
       progress = { phase: "rating", done: 0, total: raw.reduce((n, v) => n + v.weapons.length + v.armor.length, 0) };
       draw();
       // Rating costs tens of milliseconds per item: it hands the page back between items so nothing freezes.
-      const rated = await rateVendors(raw, input.vault, { aegis: input.aegis, wishlists: loadWishlists(), manifest: input.manifest, armorSets: loadArmorSets() }, input.settings, (done, total) => {
+      const rated = await rateVendors(raw, input.vault, { ratings: input.ratings, wishlists: loadWishlists(), manifest: input.manifest, armorSets: loadArmorSets() }, input.settings, (done, total) => {
         progress = { phase: "rating", done, total };
         updateProgress();
       });
@@ -150,7 +150,7 @@ const rank = (k: string) => (PERK_ORDER.includes(k) ? PERK_ORDER.indexOf(k) : 99
 
 const img = (src: string, cls = "") => (src ? `<img${cls ? ` class="${cls}"` : ""} src="${esc(src)}" alt="" loading="lazy" decoding="async">` : `<span class="ph"></span>`);
 const buyBadge = (b: Buy) => `<span class="vbuy ${b}">${BUY_LABEL[b]}</span>`;
-const tierBadge = (r: WeaponRating) => `<span class="tier t${r.aegis?.tier ?? "U"}" title="${r.aegis ? `Aegis ${r.aegis.tier} tier${r.aegis.rank ? ` #${r.aegis.rank}` : ""} ${esc(r.aegis.tab)}` : "Not on Aegis's sheet"}">${r.aegis?.tier ?? "—"}</span>`;
+const tierBadge = (r: WeaponRating) => `<span class="tier t${r.rated?.tier ?? "U"}" title="${r.rated ? esc(ratedLine(r.rated)) : "Not on a tier list"}">${r.rated?.tier ?? "—"}</span>`;
 const elDot = (e: string) => `<span class="el" style="color:var(--${esc(e)})"><i></i><span>${esc(e)}</span></span>`;
 const score = (n: number) => `<b class="vsc num${n >= 90 ? " hi" : ""}">${n}</b>`;
 
@@ -184,9 +184,9 @@ function weaponCard({ rating: r, sale, buy, owned }: RatedSale<WeaponRating>) {
     </summary>
     <div class="vbody">
       <ul class="reasons">${r.reasons.map((x, i) => `<li class="r-${r.reasonDirs[i]}">${esc(x)}</li>`).join("")}</ul>
-      ${r.aegis?.notes ? `<div class="vnotes"><b>Aegis:</b> ${esc(r.aegis.notes)}</div>` : ""}
+      ${(r.rated?.by ?? []).filter((o) => o.notes).map((o) => `<div class="vnotes"><b>${esc(o.label)} (${o.grade ?? o.tier}):</b> ${esc(o.notes)}</div>`).join("")}
       ${sale.rolled ? `<div class="perkcols">${cols.map((p) => `<div class="perkcol"><div class="cap">${COL[p.kind] ?? esc(p.kind)}</div><div class="perkopts">${p.options.map((o) => perkIcon(o, p.icons?.[o], ["perk", p.active === o ? "on" : "", good.has(o) ? "good" : ""].filter(Boolean).join(" "))).join("")}</div></div>`).join("")}</div>` : ""}
-      <div class="vfacts">${fact("Weapon", r.weaponScore)}${fact("Roll", sale.rolled ? r.rollScore : "—")}${fact("Aegis", r.aegis ? `${r.aegis.tier}${r.aegis.rank ? " #" + r.aegis.rank : ""}` : "Not on sheet")}</div>
+      <div class="vfacts">${fact("Weapon", r.weaponScore)}${fact("Roll", sale.rolled ? r.rollScore : "—")}${fact("Tier", r.rated ? `${r.rated.tier} #${r.rated.rank}` : "Not listed")}</div>
     </div></details>`;
 }
 

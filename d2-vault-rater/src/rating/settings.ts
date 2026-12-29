@@ -10,7 +10,7 @@ export const SHARD_CATEGORIES = ["duplicate", "d-tier", "low-tier", "outscored",
 export type ShardCategory = (typeof SHARD_CATEGORIES)[number];
 
 export interface Strictness {
-  /** Lowest Aegis tier kept even without a great roll. */
+  /** Lowest tier kept even without a great roll. */
   minTierKept: Tier;
   /** Roll score (0-100) a non-best copy needs to be kept. */
   minRollKept: number;
@@ -18,7 +18,7 @@ export interface Strictness {
   copiesPerArchetype: number;
   /** Score gap below the group's best that marks a weapon outscored. */
   outscoredGap: number;
-  /** How weapons missing from Aegis's sheet are treated. */
+  /** How weapons no rating source lists are treated. */
   unrated: "keep" | "keep-flagged" | "wishlist" | "shard-unless-godroll";
   /** Armor copies kept per class + slot + archetype + tertiary stat. */
   armorCopies: number;
@@ -100,6 +100,8 @@ export const SettingsSchema = z.object({
   roleThreshold: z._default(between(0, 100), 65),
   tone: z._default(z.enum(["short", "detailed"]), "detailed"),
   wishlists: z._default(z.array(z.string()), []),
+  /** Weapon rating sources by id; one set to false doesn't count. Sources left out count. */
+  sources: z._default(z.record(z.string(), z.boolean()), {}),
   aegisTabs: z._default(z.array(z.object({ name: z.string(), gid: z.string() })), []),
   /** Read DIM Sync data into the report. Each adds a request to DIM's API; turn off for faster reports. */
   dim: z._default(
@@ -138,6 +140,8 @@ export function applyPageSettings(st: Settings, body: Record<string, unknown>): 
   }
   if (typeof body.preset === "string" && (PRESETS as readonly string[]).includes(body.preset)) st.preset = body.preset as Preset;
   if (body.focus === "pve" || body.focus === "pvp" || body.focus === "both") st.focus = body.focus;
+  if (body.sources && typeof body.sources === "object")
+    for (const [id, on] of Object.entries(body.sources)) if (typeof on === "boolean") st.sources[id] = on;
   if (Array.isArray(body.protect)) st.protect = body.protect.filter((x): x is string => typeof x === "string");
   if (body.byWeaponType && typeof body.byWeaponType === "object") st.byWeaponType = body.byWeaponType as Settings["byWeaponType"];
   return st;

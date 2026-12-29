@@ -55,6 +55,13 @@ export function writeText(file: string, text: string): void {
   if (!volatile(file)) void idbSet("file:" + file, text);
 }
 
+/** A rating file the site serves (public/data/ratings), or null. */
+export async function readShipped(name: string): Promise<string | null> {
+  const r = await fetch(`data/ratings/${name}`);
+  // A host that answers unknown paths with the page itself would send HTML here.
+  return r.ok && !/html/.test(r.headers.get("content-type") ?? "") ? r.text() : null;
+}
+
 export function writeJson(file: string, value: unknown): void {
   mem.set(file, value);
   if (!volatile(file)) void idbSet("file:" + file, value);

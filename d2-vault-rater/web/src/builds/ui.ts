@@ -815,7 +815,7 @@ function modSockets(b: Build, slots: readonly GearSlot[]) {
 }
 
 const pickSorts = (kind: GearTab, c: Ctx): [string, string][] =>
-  kind === "weapons" ? [["score", "Vault score"], ["tier", "Aegis tier"], ["name", "Name"]]
+  kind === "weapons" ? [["score", "Vault score"], ["tier", "Tier"], ["name", "Name"]]
   : kind === "armor" ? [["score", "Vault score"], ["total", "Stat total"], ...STAT_HASHES.map((h): [string, string] => [`s${h}`, `${c.statNames[h]} stat`]), ["name", "Name"]]
   : [["name", "Name"], ["cost", "Energy cost"]];
 

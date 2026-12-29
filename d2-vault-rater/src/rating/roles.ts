@@ -1,10 +1,10 @@
 /**
- * Weapon roles: add clear (area damage), majors (easy damage perks, over about 10%) and movement (Aegis's
- * movement weapons). Each is scored 0-100 on its own, so a weapon can hold several; the page shows the
- * ones at or above the threshold. Pure: the perk map and Aegis data come in as arguments.
+ * Weapon roles: add clear (area damage), majors (easy damage perks, over about 10%) and movement (weapons a
+ * rating source tags for it). Each is scored 0-100 on its own, so a weapon can hold several; the page shows the
+ * ones at or above the threshold. Pure: the perk map and the sources' tags come in as arguments.
  *
  * score = 100 * clamp(0.30 archetype + 0.35 perks + 0.15 tags + 0.20 quality), each part 0..1.
- * Movement skips the formula: only weapons Aegis calls movement hold it.
+ * Movement skips the formula: only weapons tagged movement hold it.
  */
 import { normalizeName } from "../bungie/defs.js";
 import { ROLE_TYPES, type Role } from "../data/encounters.js";
@@ -31,8 +31,6 @@ const typeFit = (role: RoleId, type: string) =>
   role === "add-clear" ? ROLE_TYPES["add-clear"][type] ?? 0 : role === "major" ? Math.max(0.5, ...(["boss-burst", "boss-sustained", "precision"] as Role[]).map((r) => ROLE_TYPES[r][type] ?? 0)) : 0;
 /** Aegis perk tags that name a role, for perks the seed map doesn't list ("spree" is Rampage and friends: both). */
 const PERK_TAG_ROLE: Record<string, RoleId[]> = { splash: ["add-clear"], sustained: ["major"], burst: ["major"], spree: ["add-clear", "major"] };
-/** Aegis calls a weapon a movement weapon in its exotic Tags column, or in its notes ("non-movement" doesn't count). */
-export const isMovementWeapon = (tags: string[] = [], notes = "") => tags.includes("movement") || /(?<!non-)\bmovement\b/i.test(notes);
 
 export interface RolePerkMap {
   /** Normalized perk name -> roles it serves. */
@@ -63,17 +61,15 @@ export function buildRolePerkMap(aegisPerks: AegisPerk[] = [], seed: Record<stri
 
 export interface RoleInput {
   w: WeaponRecord;
-  /** Aegis exotic tags for this weapon. */
+  /** What the rating sources tag this weapon with. */
   tags?: string[];
-  /** Aegis notes for this weapon. */
-  notes?: string;
   /** The copy's overall rating, 0-100. */
   score: number;
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
-export function scoreRoles({ w, tags = [], notes = "", score }: RoleInput, map: RolePerkMap): { scores: RoleScores; why: Partial<Record<RoleId, string[]>> } {
+export function scoreRoles({ w, tags = [], score }: RoleInput, map: RolePerkMap): { scores: RoleScores; why: Partial<Record<RoleId, string[]>> } {
   // Everything equipped that can carry a role: each perk column's active plug, plus the frame or exotic trait.
   const equipped = [...w.columns.map((c) => c.active), w.intrinsic?.name].filter((n): n is string => !!n);
   const scores = {} as RoleScores;
@@ -81,9 +77,9 @@ export function scoreRoles({ w, tags = [], notes = "", score }: RoleInput, map: 
   for (const role of LEAF_ROLES) {
     const notesOut: string[] = [];
     if (role === "movement") {
-      const hit = isMovementWeapon(tags, notes);
+      const hit = tags.includes("movement");
       scores[role] = hit ? Math.round(100 * clamp(0.65 + 0.35 * (score / 100))) : 0;
-      if (hit) why[role] = ["Aegis lists it as a movement weapon"];
+      if (hit) why[role] = ["listed as a movement weapon"];
       continue;
     }
     const fit = typeFit(role, w.type);

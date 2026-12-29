@@ -1,34 +1,13 @@
+/** Aegis's Endgame Analysis sheet: a rating source, plus the perk list the weapon roles use. */
 import { join } from "node:path";
-import { paths, readJson, readJsonCached, writeJson } from "../config.js";
-import { normalizeName, weaponHashesByName, type Manifest } from "../bungie/manifest.js";
+import { paths, readJsonCached, writeJson } from "../config.js";
+import type { Tier } from "../rating/settings.js";
 import { gvizCsvUrl, parseCsv } from "./csv.js";
+import { noPicks, TIERS, withMovement, type ColumnKey, type FetchContext, type RatingSource, type SourceWeapon } from "./ratingSource.js";
 
 export const AEGIS_SHEET_ID = "1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY";
-export const TIERS = ["S", "A", "B", "C", "D"] as const;
 /** Gid of the "Exotic Weapons" tab, imported even if the htmlview tab list misses it. */
 export const AEGIS_EXOTIC_TAB = { name: "Exotic Weapons", gid: "1789798057" };
-export type Tier = (typeof TIERS)[number];
-
-export type ColumnKey = "barrel" | "magazine" | "masterwork" | "perk1" | "perk2" | "origin";
-
-export interface AegisWeapon {
-  tab: string;
-  name: string;
-  season: string;
-  element: string;
-  frame: string;
-  source: string;
-  recommended: Record<ColumnKey, string[]>;
-  notes: string;
-  rank: number | null;
-  tier: Tier;
-  /** Exotic sheet grade below D ("E" or "F"); `tier` is clamped to D for those. */
-  grade?: "E" | "F";
-  /** Exotic sheet Tags column, lowercased ("dps", "roam", "boss", "add clear", "movement", "utility", "support"). Missing in imports from before it was kept, and for legendaries. */
-  tags?: string[];
-  /** Manifest hashes that carry this name (empty when unmatched). */
-  hashes: number[];
-}
 
 /** One row of the sheet's Perks tab. */
 export interface AegisPerk {
@@ -47,21 +26,11 @@ export interface AegisPerkData {
   perks: AegisPerk[];
 }
 
-export interface AegisData {
-  importedAt: string;
-  tabs: { name: string; gid: string; rows: number }[];
-  weapons: AegisWeapon[];
-  unmatched: string[];
-  warnings: string[];
-}
-
-export const aegisFile = () => join(paths.sourcesDir, "aegis.json");
 export const aegisPerksFile = () => join(paths.sourcesDir, "aegis-perks.json");
 /** Gid of the "Perks" tab, used when the htmlview tab list misses it. */
 export const AEGIS_PERKS_TAB = { name: "Perks", gid: "1589555995" };
-const aliasFile = () => join(paths.sourcesDir, "aliases.json");
 
-type Field = keyof Omit<AegisWeapon, "tab" | "recommended" | "hashes" | "rank" | "tier"> | ColumnKey | "rank" | "tier";
+type Field = "name" | "season" | "element" | "frame" | "source" | "notes" | "rank" | "tier" | ColumnKey;
 
 /** Map a header cell (gviz joins stacked header rows, e.g. "PERKS Barrel") to a field. */
 export function headerField(h: string): Field | null {
@@ -93,7 +62,7 @@ const splitCell = (v: string) =>
 const splitTags = (v: string) => v.toLowerCase().split(/\r?\n|\s*[,/]\s*/).map((x) => x.trim()).filter(Boolean);
 
 /** Parse one tab's CSV. Returns null when the tab is not a weapon tier tab. */
-export function parseAegisTab(tab: string, csv: string): AegisWeapon[] | null {
+export function parseAegisTab(tab: string, csv: string): SourceWeapon[] | null {
   const rows = parseCsv(csv);
   const headerAt = rows.findIndex((r) => {
     const f = r.map(headerField);
@@ -101,7 +70,7 @@ export function parseAegisTab(tab: string, csv: string): AegisWeapon[] | null {
   });
   if (headerAt < 0) return null;
   const fields = rows[headerAt].map(headerField);
-  const out: AegisWeapon[] = [];
+  const out: SourceWeapon[] = [];
   for (const r of rows.slice(headerAt + 1)) {
     const get = (f: Field) => r[fields.indexOf(f)] ?? "";
     // Reissues carry a second line in the name cell ("Prosecutor\nRotN version"); match on the first line.
@@ -109,6 +78,8 @@ export function parseAegisTab(tab: string, csv: string): AegisWeapon[] | null {
     const tier = get("tier").trim().toUpperCase() as Tier;
     if (!name || !TIERS.includes(tier)) continue;
     const rank = parseInt(get("rank"), 10);
+    const notes = [...version, get("notes").trim()].filter(Boolean).join(". ");
+    const tags = withMovement([], notes);
     out.push({
       tab,
       name,
@@ -124,7 +95,8 @@ export function parseAegisTab(tab: string, csv: string): AegisWeapon[] | null {
         perk2: splitCell(get("perk2")),
         origin: splitCell(get("origin")),
       },
-      notes: [...version, get("notes").trim()].filter(Boolean).join(". "),
+      notes,
+      ...(tags.length ? { tags } : {}),
       rank: Number.isFinite(rank) ? rank : null,
       tier,
       hashes: [],
@@ -137,7 +109,7 @@ export function parseAegisTab(tab: string, csv: string): AegisWeapon[] | null {
  * Parse the "Exotic Weapons" tab. It has no perk columns and grades S to F, so it is not a tier tab:
  * E and F rows are kept as tier D with `grade` set, and the Usage cell becomes the notes.
  */
-export function parseAegisExotics(tab: string, csv: string): AegisWeapon[] | null {
+export function parseAegisExotics(tab: string, csv: string): SourceWeapon[] | null {
   const rows = parseCsv(csv);
   const norm = (c: string) => c.toLowerCase().replace(/[^\w ]+/g, " ").trim().split(/\s+/).slice(-1)[0] ?? "";
   const headerAt = rows.findIndex((r) => {
@@ -146,7 +118,7 @@ export function parseAegisExotics(tab: string, csv: string): AegisWeapon[] | nul
   });
   if (headerAt < 0) return null;
   const cols = rows[headerAt].map(norm);
-  const out: AegisWeapon[] = [];
+  const out: SourceWeapon[] = [];
   for (const r of rows.slice(headerAt + 1)) {
     const get = (k: string) => (r[cols.indexOf(k)] ?? "").trim();
     const name = get("name");
@@ -161,9 +133,9 @@ export function parseAegisExotics(tab: string, csv: string): AegisWeapon[] | nul
       // The exotic tab's "type" column is the ammo slot (primary, special, power), not a frame.
       frame: "",
       source: "",
-      recommended: { barrel: [], magazine: [], masterwork: [], perk1: [], perk2: [], origin: [] },
+      recommended: noPicks(),
       notes: get("usage"),
-      tags: splitTags(get("tags")),
+      tags: withMovement(splitTags(get("tags")), get("usage")),
       rank: null,
       tier: below ? "D" : (raw as Tier),
       ...(below ? { grade: raw as "E" | "F" } : {}),
@@ -211,23 +183,11 @@ async function getText(url: string): Promise<string> {
   return res.text();
 }
 
-export function matchHashes(weapons: AegisWeapon[], m: Manifest): string[] {
-  const byName = weaponHashesByName(m);
-  const aliases = readJson<Record<string, string>>(aliasFile(), {});
-  const unmatched: string[] = [];
-  for (const w of weapons) {
-    const alias = aliases[w.name];
-    w.hashes = byName.get(normalizeName(alias ?? w.name)) ?? [];
-    if (!w.hashes.length) unmatched.push(`${w.name} (${w.tab})`);
-  }
-  return unmatched;
-}
-
 /**
- * Import every weapon tab of Aegis's sheet. Tabs come from the htmlview page, plus any listed in
- * settings (`aegisTabs`) in case Google changes that page.
+ * Read every weapon tab of the sheet. Tabs come from the htmlview page, plus any listed in settings
+ * (`aegisTabs`) in case Google changes that page. The perk list is saved on the side.
  */
-export async function importAegis(m: Manifest, extraTabs: { name: string; gid: string }[] = []): Promise<AegisData> {
+async function fetchAegis({ settings }: FetchContext): Promise<{ weapons: SourceWeapon[]; warnings: string[] }> {
   const warnings: string[] = [];
   let tabs: { name: string; gid: string }[] = [];
   try {
@@ -235,24 +195,20 @@ export async function importAegis(m: Manifest, extraTabs: { name: string; gid: s
   } catch (e) {
     warnings.push(`Could not list tabs: ${(e as Error).message}`);
   }
-  for (const t of [AEGIS_EXOTIC_TAB, ...extraTabs]) if (!tabs.some((x) => x.gid === t.gid)) tabs.push(t);
-  if (!tabs.length) throw new Error("No Aegis tabs found. Add them to settings.aegisTabs as {name, gid}.");
+  for (const t of [AEGIS_EXOTIC_TAB, ...settings.aegisTabs]) if (!tabs.some((x) => x.gid === t.gid)) tabs.push(t);
 
-  const weapons: AegisWeapon[] = [];
-  const used: AegisData["tabs"] = [];
+  const weapons: SourceWeapon[] = [];
   for (const t of tabs) {
-    if (t.name === AEGIS_PERKS_TAB.name) continue; // shares the exotic tab's Name, Tier and Usage headers
     try {
       const csv = await getText(gvizCsvUrl(AEGIS_SHEET_ID, t.gid));
-      const rows = parseAegisTab(t.name, csv) ?? parseAegisExotics(t.name, csv);
-      if (rows?.length) {
-        weapons.push(...rows);
-        used.push({ ...t, rows: rows.length });
-      }
+      // Only the exotic tab is read by its looser header: the Perks, Aspects and Fragments tabs share it.
+      weapons.push(...((t.gid === AEGIS_EXOTIC_TAB.gid ? parseAegisExotics(t.name, csv) : parseAegisTab(t.name, csv)) ?? []));
     } catch (e) {
       warnings.push(`Tab ${t.name}: ${(e as Error).message}`);
     }
   }
+  // Without the tab list only the exotic tab is left: that is a failed read, not a short list.
+  if (!weapons.some((w) => w.tab !== AEGIS_EXOTIC_TAB.name)) throw new Error(warnings[0] ?? "no weapon tabs found");
   // The perk list is kept apart from the weapons; when it can't be read the previous one stays.
   try {
     const t = tabs.find((x) => x.name === AEGIS_PERKS_TAB.name) ?? AEGIS_PERKS_TAB;
@@ -262,20 +218,16 @@ export async function importAegis(m: Manifest, extraTabs: { name: string; gid: s
   } catch (e) {
     warnings.push(`Perks tab: ${(e as Error).message}; kept the previous perk list.`);
   }
-  const prev = readJson<AegisData | null>(aegisFile(), null);
-  if (!weapons.length) {
-    if (prev) return { ...prev, warnings: [...warnings, "Import found no weapons; kept the previous import."] };
-    throw new Error(`Aegis import found no weapon rows. ${warnings.join("; ")}`);
-  }
-  const unmatched = matchHashes(weapons, m);
-  const data: AegisData = { importedAt: new Date().toISOString(), tabs: used, weapons, unmatched, warnings };
-  writeJson(aegisFile(), data);
-  return data;
+  return { weapons, warnings };
 }
 
-export function loadAegis(): AegisData | null {
-  return readJsonCached<AegisData | null>(aegisFile(), null);
-}
+export const aegisSource: RatingSource = {
+  id: "aegis",
+  label: "Aegis",
+  url: `https://docs.google.com/spreadsheets/d/${AEGIS_SHEET_ID}`,
+  version: 2,
+  fetch: fetchAegis,
+};
 
 export function loadAegisPerks(): AegisPerk[] {
   return readJsonCached<AegisPerkData | null>(aegisPerksFile(), null)?.perks ?? [];

@@ -2,7 +2,8 @@ import "./env.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parseAegisTab, matchHashes, type AegisData } from "../src/sources/aegis.js";
+import { parseAegisTab } from "../src/sources/aegis.js";
+import { matchHashes, mergeRatings } from "../src/sources/ratings.js";
 import { decodeProfile } from "../src/vault/decode.js";
 import { SettingsSchema } from "../src/rating/settings.js";
 import { decodeVendors, isSaleId, type RawVendors } from "../src/vendors/vendors.js";
@@ -12,7 +13,8 @@ import { manifest, profile } from "./fixtures/build.js";
 const m = manifest();
 const csv = readFileSync(new URL("./fixtures/aegis-smg.csv", import.meta.url), "utf8");
 const weapons = parseAegisTab("SMGs", csv)!;
-const aegis: AegisData = { importedAt: "", tabs: [{ name: "SMGs", gid: "1", rows: weapons.length }], weapons, unmatched: matchHashes(weapons, m), warnings: [] };
+matchHashes(weapons, m);
+const ratings = mergeRatings([{ id: "aegis", label: "Aegis", weapons }], m);
 
 // frame, barrel, mag, perk1, perk2, origin (see rater.test.ts)
 const GOD = [10, 20, 30, 41, 50, 60];
@@ -64,7 +66,7 @@ test("vendor weapons are rated against the vault: a god roll beats a meh copy yo
   const vault = decodeProfile(profile([{ id: "u2", hash: 1001, plugs: MEH }]), m);
   const stock = decodeVendors(vendors(), m, {});
   const settings = SettingsSchema.parse({});
-  const [z] = await rateVendors(stock, vault, { aegis, wishlists: null, manifest: m, armorSets: null }, settings);
+  const [z] = await rateVendors(stock, vault, { ratings, wishlists: null, manifest: m, armorSets: null }, settings);
   const u = z.weapons.find((s) => s.rating.name === "Unforgiven")!;
   assert.equal(u.owned?.count, 1);
   assert.ok(u.rating.score > u.owned!.score);

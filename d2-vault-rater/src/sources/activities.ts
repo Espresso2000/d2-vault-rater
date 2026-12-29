@@ -6,11 +6,11 @@ import { stripActivities, stripCollectibles, type Raw } from "../bungie/strip.js
 import { liteTable } from "../bungie/tables.js";
 import { baseName, DAMAGE_TYPES as DAMAGE, normalizeName, stripReissue, versionSlug, type Manifest } from "../bungie/manifest.js";
 import { setKey, type ArmorSetData } from "./armorSets.js";
-import type { AegisData } from "./aegis.js";
+import type { Ratings } from "./ratings.js";
 
 /**
  * Every raid and dungeon currently in the game. Loot comes from Bungie's collections
- * ("Source: ..." text on each collectible) plus the source column of Aegis's sheet, so a weapon
+ * ("Source: ..." text on each collectible) plus what the rating sources say, so a weapon
  * either list ties to the activity shows up. `match` holds the names both sources use.
  */
 export const ACTIVITIES: { key: string; name: string; kind: "raid" | "dungeon"; match: string[] }[] = [
@@ -54,8 +54,8 @@ export interface LootWeapon {
   element: string;
   rarity: "Exotic" | "Legendary";
   icon: string;
-  /** Where the link came from: Bungie's collections, Aegis's sheet, or an exotic quest in the activity. */
-  from: ("collections" | "aegis" | "quest")[];
+  /** Where the link came from: Bungie's collections, a rating source, or an exotic quest in the activity. */
+  from: ("collections" | "sheet" | "quest")[];
 }
 
 export interface ActivityLoot {
@@ -95,7 +95,7 @@ async function extraTable<T>(name: keyof typeof EXTRA, version: string): Promise
 const sourceMatches = (source: string, names: string[]) =>
   !/eververse|promotional|guided game/i.test(source) && names.some((n) => source.includes(n));
 
-export async function importActivityLoot(m: Manifest, aegis: AegisData | null, sets: ArmorSetData | null): Promise<ActivityData> {
+export async function importActivityLoot(m: Manifest, ratings: Ratings | null, sets: ArmorSetData | null): Promise<ActivityData> {
   const activities = await extraTable<ActivityDef>("DestinyActivityDefinition", m.version);
   const collectibles = await extraTable<CollectibleDef>("DestinyCollectibleDefinition", m.version);
 
@@ -136,24 +136,24 @@ export async function importActivityLoot(m: Manifest, aegis: AegisData | null, s
         if (setName) armorSets.add(sets?.sets[setKey(setName)]?.name ?? setName.replace(/\s+Set$/, ""));
       }
     }
-    // Aegis's sheet: weapons whose source names this activity.
-    for (const w of aegis?.weapons ?? []) {
+    // The rating sources: weapons whose source text names this activity.
+    for (const w of ratings?.weapons ?? []) {
       if (!w.source.split(/\s*,\s*/).some((s) => a.match.includes(s.trim()))) continue;
       const k = normalizeName(w.name);
       const have = weapons.get(k);
       if (have) {
-        if (!have.from.includes("aegis")) have.from.push("aegis");
+        if (!have.from.includes("sheet")) have.from.push("sheet");
         continue;
       }
       const def = w.hashes.map((h) => m.items[h]).find(Boolean);
       weapons.set(k, {
         name: w.name,
         hash: def?.hash ?? null,
-        type: def?.itemTypeDisplayName ?? w.tab,
+        type: def?.itemTypeDisplayName ?? w.type,
         element: w.element || DAMAGE[def?.defaultDamageType ?? 0] || "Kinetic",
         rarity: def?.inventory?.tierType === 6 ? "Exotic" : "Legendary",
         icon: bungieUrl(def?.displayProperties.icon),
-        from: ["aegis"],
+        from: ["sheet"],
       });
     }
     for (const name of QUEST_EXOTICS[a.key] ?? []) {
@@ -189,14 +189,14 @@ export async function importActivityLoot(m: Manifest, aegis: AegisData | null, s
 export interface WeaponSource {
   /** Bungie's collections text, e.g. "Vesper's Host" or "Complete activities on Io". */
   bungie: string | null;
-  /** The source column on Aegis's sheet. */
-  aegis: string | null;
+  /** What the rating sources say. */
+  sheet: string | null;
   /** The raid or dungeon that drops it, when it is in RADS. */
   activity: { key: string; name: string } | null;
 }
 
 /** Where each weapon comes from, by item hash and name. */
-export async function buildSourceLookup(m: Manifest, aegis: AegisData | null, loot: ActivityData | null): Promise<(hash: number, name: string) => WeaponSource> {
+export async function buildSourceLookup(m: Manifest, ratings: Ratings | null, loot: ActivityData | null): Promise<(hash: number, name: string) => WeaponSource> {
   const collectibles = await extraTable<CollectibleDef>("DestinyCollectibleDefinition", m.version).catch(() => ({}) as Record<string, CollectibleDef>);
   // Same-named reissues have different hashes; remember a source per name too.
   const byName = new Map<string, string>();
@@ -208,7 +208,7 @@ export async function buildSourceLookup(m: Manifest, aegis: AegisData | null, lo
     // Fallback only (used when the item's own collectible has no source); keeps the first one found.
     if (!byName.has(k)) byName.set(k, clean(c.sourceString));
   }
-  const aegisByName = new Map((aegis?.weapons ?? []).map((w) => [normalizeName(w.name), w.source.replace(/\n/g, ", ")]));
+  const sheetByName = new Map((ratings?.weapons ?? []).map((w) => [normalizeName(w.name), w.source.replace(/\n/g, ", ")]));
   const actByName = new Map<string, { key: string; name: string }>();
   for (const a of loot?.activities ?? []) for (const w of a.weapons) actByName.set(normalizeName(w.name), { key: a.key, name: a.name });
   return (hash, name) => {
@@ -217,7 +217,7 @@ export async function buildSourceLookup(m: Manifest, aegis: AegisData | null, lo
     const own = ch ? collectibles[String(ch)]?.sourceString : undefined;
     return {
       bungie: own && !/cannot be reacquired/i.test(own) ? clean(own) : byName.get(k) ?? null,
-      aegis: aegisByName.get(k) || null,
+      sheet: sheetByName.get(k) || null,
       activity: actByName.get(k) ?? null,
     };
   };

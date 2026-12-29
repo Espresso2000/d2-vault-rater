@@ -12,7 +12,7 @@ import { loadLiteManifest } from "./manifest";
 import { ensureSources } from "./sources";
 import { fetchVault } from "../../src/vault/fetch.js";
 import { fetchWrapped } from "../../src/vault/wrapped.js";
-import { loadAegis } from "../../src/sources/aegis.js";
+import { loadRatings } from "../../src/sources/ratings.js";
 import { loadWishlists } from "../../src/sources/wishlist.js";
 import { loadArmorSets } from "../../src/sources/armorSets.js";
 import { buildSourceLookup, loadActivityLoot } from "../../src/sources/activities.js";
@@ -56,7 +56,7 @@ const log = (s: string) => {
 
 function showSignIn(message = "") {
   shell(`${message ? `<p class="vr-err">${esc(message)}</p>` : ""}
-    <p class="lede">Sign in with your Bungie account. Vault Rater reads your vault and rates every weapon and armor piece against Aegis's tier list.
+    <p class="lede">Sign in with your Bungie account. Vault Rater reads your vault and rates every weapon and armor piece against community tier lists.
     It never changes anything in game until you preview a change and confirm it.</p>
     <div class="vr-actions"><button class="btn primary" id="vr-signin">Sign in with Bungie</button></div>
     ${appConfig().tokenEndpoint ? "" : `<p class="small muted">Bungie keeps you signed in for about an hour; after that this page asks you to sign in again.</p>`}`);
@@ -125,14 +125,14 @@ async function run() {
   const settings = loadSettings();
   const m = await loadLiteManifest(log);
   const status = await ensureSources(m, settings, log);
-  const aegis = loadAegis();
-  if (!aegis) throw new Error("Aegis's tier list could not be loaded.");
+  const ratings = loadRatings(settings, m);
+  if (!ratings) throw new Error("No weapon ratings could be loaded.");
 
   // Wrapped only needs the manifest: fetch it alongside the vault instead of after rating.
   const wrappedP = fetchWrapped(m).catch(() => null);
   // Fixed for the visit, so the Vault tab's Refresh doesn't rebuild them.
   const loot = loadActivityLoot();
-  const sourceOfP = buildSourceLookup(m, aegis, loot);
+  const sourceOfP = buildSourceLookup(m, loadRatings(null, m), loot);
   /** Reads the vault (and DIM) and rates it. Runs again for the Vault tab's Refresh, reusing what's loaded above. */
   const rate = async () => {
     log("Reading your vault…");
@@ -147,12 +147,12 @@ async function run() {
     const rated = withDimKeep(settings, dim);
 
     log("Rating weapons and armor…");
-    const w = rateWeapons(vault.weapons, { manifest: m, aegis, wishlists: loadWishlists() }, rated);
+    const w = rateWeapons(vault.weapons, { manifest: m, ratings, wishlists: loadWishlists() }, rated);
     const a = rateArmor(vault, rated, loadArmorSets());
     const plan = (currentPlan = planDimActions(vault, w, a, rated));
     log("Reading your account stats and clears…");
     const wrapped = await wrappedP;
-    const activities = loot ? rateActivities(loot, aegis, w.ratings, a.ratings, loadArmorSets(), wrapped?.activityStats) : [];
+    const activities = loot ? rateActivities(loot, ratings, w.ratings, a.ratings, loadArmorSets(), wrapped?.activityStats) : [];
 
     // Images load straight from bungie.net, so each key is just the URL.
     const images: Record<string, string> = {};
@@ -187,7 +187,7 @@ async function run() {
   const back = sessionStorage.getItem("vr-return-hash");
   if (back) (sessionStorage.removeItem("vr-return-hash"), history.replaceState(null, "", back));
   lazyBuilds({ vault, data, manifest: m });
-  lazyVendors({ vault, manifest: m, aegis, settings });
+  lazyVendors({ vault, manifest: m, ratings, settings });
   window.VR_START!(data, images);
   watchSession();
 }

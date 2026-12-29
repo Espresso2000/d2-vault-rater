@@ -1,9 +1,10 @@
 /**
- * Rating sources in the browser. Aegis's sheet, the armor set sheets and the voltron wishlist all
- * allow cross-origin reads, so they refresh live once a day like the local app. If a sheet can't be
- * read, the snapshot shipped with the site (public/data/sources.json) is used instead.
+ * Rating sources in the browser. The weapon rating documents, the armor set sheets and the voltron
+ * wishlist all allow cross-origin reads, so they refresh live once a day like the local app. If one
+ * can't be read, the copy shipped with the site is used instead (public/data/ratings for weapon
+ * ratings, public/data/sources.json for armor sets).
  */
-import { importAegis, loadAegis, matchHashes, aegisFile, type AegisData } from "../../src/sources/aegis.js";
+import { importRatings, loadRatings, ratingsAgeHours } from "../../src/sources/ratings.js";
 import { importArmorSets, loadArmorSets, armorSetsFile, type ArmorSetData } from "../../src/sources/armorSets.js";
 import { parseWishlist, loadWishlists, wishlistFile, DEFAULT_WISHLISTS, type WishRoll } from "../../src/sources/wishlist.js";
 import { importBossDamage, loadBossDamage } from "../../src/sources/bossDamage.js";
@@ -14,11 +15,10 @@ import type { Settings } from "../../src/rating/settings.js";
 
 const ageHours = (iso?: string) => (iso ? (Date.now() - Date.parse(iso)) / 3_600_000 : Infinity);
 
-let snapshot: Promise<{ aegis: AegisData; armorSets: ArmorSetData } | null> | null = null;
+let snapshot: Promise<{ armorSets: ArmorSetData } | null> | null = null;
 const loadSnapshot = () => (snapshot ??= fetch("data/sources.json").then((r) => (r.ok ? r.json() : null)).catch(() => null));
 
 export interface SourceStatus {
-  aegis: string;
   wishlist: string;
   armorSets: string;
   warnings: string[];
@@ -28,24 +28,7 @@ export async function ensureSources(m: Manifest, settings: Settings, log: (s: st
   const warnings: string[] = [];
   const stale = (iso?: string) => force || ageHours(iso) > 24;
 
-  let aegis = loadAegis();
-  // Re-match names to hashes when the game version changed since the import.
-  // Imports from before the Exotic Weapons tab was read lack exotic tiers, so redo them whatever their age.
-  if (stale(aegis?.importedAt) || !aegis?.tabs.some((t) => t.name === "Exotic Weapons")) {
-    log("Importing Aegis's tier list…");
-    try {
-      aegis = await importAegis(m, settings.aegisTabs);
-    } catch (e) {
-      warnings.push(`Aegis's sheet: ${(e as Error).message}`);
-    }
-  }
-  if (!aegis) {
-    const snap = await loadSnapshot();
-    if (!snap) throw new Error("Couldn't read Aegis's tier list and the site has no snapshot of it.");
-    const fromSnap: AegisData = { ...snap.aegis, warnings: ["Using the tier list snapshot shipped with the site."] };
-    fromSnap.unmatched = matchHashes(fromSnap.weapons, m);
-    writeJson(aegisFile(), (aegis = fromSnap));
-  }
+  if (force || ratingsAgeHours() > 24) for (const r of await importRatings(m, settings, log)) warnings.push(...r.data.warnings);
 
   if (stale(loadBossDamage()?.importedAt)) {
     log("Importing Aegis's Boss Damage sheet…");
@@ -88,9 +71,9 @@ export async function ensureSources(m: Manifest, settings: Settings, log: (s: st
   // Loot imported before clears were counted has no activity hashes: import it again.
   if (stale(loot?.importedAt) || loot?.manifestVersion !== m.version || loot.activities.some((a) => !a.hashes)) {
     log("Mapping raid and dungeon loot…");
-    await importActivityLoot(m, aegis as AegisData, sets).catch((e) => warnings.push(`Raid and dungeon loot: ${(e as Error).message}`));
+    await importActivityLoot(m, loadRatings(null, m), sets).catch((e) => warnings.push(`Raid and dungeon loot: ${(e as Error).message}`));
   }
 
   const when = (iso?: string) => (iso ? new Date(iso).toLocaleString() : "not loaded");
-  return { aegis: when(loadAegis()?.importedAt), wishlist: when(loadWishlists()?.importedAt), armorSets: when(loadArmorSets()?.importedAt), warnings };
+  return { wishlist: when(loadWishlists()?.importedAt), armorSets: when(loadArmorSets()?.importedAt), warnings };
 }

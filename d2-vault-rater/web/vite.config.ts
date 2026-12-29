@@ -45,7 +45,7 @@ function reportPage(): Plugin {
         const background = readFileSync(resolve(here, "src/background.html"), "utf8");
         return tpl
           .replace("__TITLE__", "Vault Rater")
-          .replace("</head>", `<meta name="description" content="Rate your Destiny 2 vault against Aegis's tier list.">\n</head>`)
+          .replace("</head>", `<meta name="description" content="Rate your Destiny 2 vault against community tier lists.">\n</head>`)
           .replace("<body>", `<body class="vr-booting">\n${background}\n${shell}`)
           .replace(/<\/body>\s*<\/html>\s*$/, `<script type="module" src="/src/main.ts"></script>\n</body>\n</html>\n`);
       },

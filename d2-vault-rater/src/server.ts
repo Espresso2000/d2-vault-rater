@@ -10,7 +10,7 @@ import { startLogin, finishLogin } from "./bungie/oauth.js";
 import { loadManifest, currentManifest } from "./bungie/manifest.js";
 import { fetchVault, currentVault } from "./vault/fetch.js";
 import { fetchWrapped } from "./vault/wrapped.js";
-import { importAegis, loadAegis } from "./sources/aegis.js";
+import { importRatings, loadRatings } from "./sources/ratings.js";
 import { importBossDamage } from "./sources/bossDamage.js";
 import { importWishlists, loadWishlists, DEFAULT_WISHLISTS } from "./sources/wishlist.js";
 import { importArmorSets, loadArmorSets } from "./sources/armorSets.js";
@@ -44,9 +44,9 @@ const wrap =
     }
   };
 
-async function sources() {
+async function sources(settings = loadSettings()) {
   const manifest = currentManifest() ?? (await loadManifest());
-  return { manifest, aegis: loadAegis(), wishlists: loadWishlists() };
+  return { manifest, ratings: loadRatings(settings, manifest), wishlists: loadWishlists() };
 }
 
 /** DIM data for this session, re-read at most every five minutes. */
@@ -71,11 +71,11 @@ async function rateAll() {
   const saved = loadSettings();
   const dim = await dimData(saved);
   const settings = withDimKeep(saved, dim.data);
-  const src = await sources();
-  if (!src.aegis) throw new Error("Aegis's tier list has not been imported yet. Call refresh_sources first.");
+  const src = await sources(saved);
+  if (!src.ratings) throw new Error("No weapon ratings have been imported yet. Call refresh_sources first.");
   const sets = loadArmorSets();
   // Sources come from readJsonCached, so the same object means the same file contents.
-  const inputs = [vault, JSON.stringify(settings), src.manifest, src.aegis, src.wishlists, sets];
+  const inputs = [vault, JSON.stringify(settings), src.manifest, src.ratings, src.wishlists, sets];
   if (!rated || inputs.some((x, i) => x !== rated!.inputs[i]))
     rated = { inputs, weaponReport: rateWeapons(vault.weapons, src, settings), armorReport: rateArmor(vault, settings, sets) };
   return { vault, settings, weaponReport: rated.weaponReport, armorReport: rated.armorReport };
@@ -87,7 +87,7 @@ const brief = (r: WeaponRating) => ({
   type: `${r.frame.replace(/ Frame$/, "")} ${r.type}`.trim(),
   element: r.element,
   slot: r.slot,
-  tier: r.aegis?.tier ?? "unrated",
+  tier: r.rated?.tier ?? "unrated",
   score: r.score,
   roll: r.rollScore,
   verdict: r.verdict,
@@ -96,7 +96,7 @@ const brief = (r: WeaponRating) => ({
   perks: r.perks.filter((p) => p.kind === "perk1" || p.kind === "perk2").map((p) => p.options.join(" / ")),
   matched: r.matched,
   reasons: r.reasons,
-  aegisNotes: r.aegis?.notes || undefined,
+  sources: r.rated?.by.map((o) => ({ source: o.label, tier: o.grade ?? o.tier, why: o.summary, notes: o.notes || undefined })),
   icon: r.icon,
   screenshot: r.screenshot ?? undefined,
 });
@@ -139,21 +139,21 @@ server.registerTool(
 server.registerTool(
   "refresh_sources",
   {
-    description: "Download the Destiny manifest, re-import Aegis's tier list sheet, and re-import community wishlists. Run once before the first rating and whenever the player wants fresh data.",
+    description: "Download the Destiny manifest, re-import every weapon rating source, and re-import community wishlists. Run once before the first rating and whenever the player wants fresh data.",
     inputSchema: { force_manifest: z.boolean().optional() },
   },
   wrap(async ({ force_manifest }: { force_manifest?: boolean }) => {
     const settings = loadSettings();
     const manifest = await loadManifest({ force: force_manifest });
-    const aegis = await importAegis(manifest, settings.aegisTabs);
+    const ratings = await importRatings(manifest, settings);
     await importBossDamage();
     const wl = await importWishlists(settings.wishlists.length ? settings.wishlists : DEFAULT_WISHLISTS);
     const armorSets = await importArmorSets().catch((e) => ({ sets: {}, warnings: [`Armor set tiers not loaded: ${(e as Error).message}`] }));
     return {
       manifestVersion: manifest.version,
-      aegis: { tabs: aegis.tabs, weapons: aegis.weapons.length, unmatched: aegis.unmatched.slice(0, 40), unmatchedCount: aegis.unmatched.length, warnings: aegis.warnings },
+      ratings: ratings.map(({ label, data: d }) => ({ source: label, weapons: d.weapons.length, unmatched: d.unmatched.slice(0, 40), unmatchedCount: d.unmatched.length, warnings: d.warnings })),
       wishlists: { sources: wl.sources, rolls: wl.rolls.length },
-      activities: await importActivityLoot(manifest, aegis, loadArmorSets()).then((d) => d.activities.map((x) => `${x.name}: ${x.weapons.length} weapons, sets ${x.armorSets.join(", ") || "none"}`)).catch((e) => `not loaded: ${(e as Error).message}`),
+      activities: await importActivityLoot(manifest, loadRatings(null, manifest), loadArmorSets()).then((d) => d.activities.map((x) => `${x.name}: ${x.weapons.length} weapons, sets ${x.armorSets.join(", ") || "none"}`)).catch((e) => `not loaded: ${(e as Error).message}`),
       armorSets: { sets: Object.keys(armorSets.sets).length, rated: Object.values(armorSets.sets).filter((x) => x.bonuses.some((b) => b.tier)).length, warnings: armorSets.warnings },
     };
   }),
@@ -251,7 +251,7 @@ server.registerTool(
 server.registerTool(
   "rate_weapons",
   {
-    description: "Score every weapon against Aegis's tier list and its roll, then return best per slot, element and archetype, duplicates, the shard list and S-tier gaps. detail='full' adds every weapon.",
+    description: "Score every weapon against the enabled rating sources' merged tier and its roll, then return best per slot, element and archetype, duplicates, the shard list and S-tier gaps. detail='full' adds every weapon.",
     inputSchema: { detail: z.enum(["summary", "full"]).optional() },
   },
   wrap(async ({ detail }: { detail?: "summary" | "full" }) => {
@@ -297,14 +297,14 @@ server.registerTool(
 server.registerTool(
   "rate_activities",
   {
-    description: "Rank every raid and dungeon by how worth farming it is for this vault: loot quality on Aegis's sheet, S/A-tier loot the player lacks or owns only with a weak roll, and armor set bonuses they don't have yet. Run refresh_sources first.",
+    description: "Rank every raid and dungeon by how worth farming it is for this vault: loot quality on the merged tier list, S/A-tier loot the player lacks or owns only with a weak roll, and armor set bonuses they don't have yet. Run refresh_sources first.",
     inputSchema: {},
   },
   wrap(async () => {
     const { weaponReport: w, armorReport: a } = await rateAll();
     const loot = loadActivityLoot();
     if (!loot) throw new Error("Raid and dungeon loot has not been imported yet. Call refresh_sources first.");
-    return rateActivities(loot, loadAegis(), w.ratings, a.ratings, loadArmorSets()).map((r) => ({
+    return rateActivities(loot, (await sources()).ratings, w.ratings, a.ratings, loadArmorSets()).map((r) => ({
       rank: r.rank,
       name: r.name,
       kind: r.kind,
@@ -372,8 +372,8 @@ server.registerTool(
     const searches = plan_id ? loadPlan(plan_id).searches : undefined;
     const wrapped = await fetchWrapped((await sources()).manifest).catch(() => null);
     const loot = loadActivityLoot();
-    const activities = loot ? rateActivities(loot, loadAegis(), w.ratings, a.ratings, loadArmorSets(), wrapped?.activityStats) : [];
-    const sourceOf = await buildSourceLookup((await sources()).manifest, loadAegis(), loot);
+    const activities = loot ? rateActivities(loot, (await sources()).ratings, w.ratings, a.ratings, loadArmorSets(), wrapped?.activityStats) : [];
+    const sourceOf = await buildSourceLookup((await sources()).manifest, loadRatings(null, currentManifest()), loot);
     const opts = { vaultSize: vault.weapons.length + vault.armor.length, settings, searches, vault, wrapped, activities, sourceOf, encounters: planEncounters(w.ratings) } as Parameters<typeof writeHtml>[2];
     const d = await dimData(settings);
     opts.dim = d.data && { ...d.data, tags: settings.dim.tags ? d.data.tags : {}, loadouts: settings.dim.loadouts ? d.data.loadouts : [] };

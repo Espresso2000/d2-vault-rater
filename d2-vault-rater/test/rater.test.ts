@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseCsv } from "../src/sources/csv.js";
-import { parseAegisTab, parseAegisExotics, parseTabList, matchHashes, type AegisData } from "../src/sources/aegis.js";
+import { parseAegisTab, parseAegisExotics, parseTabList } from "../src/sources/aegis.js";
+import { matchHashes, mergeRatings } from "../src/sources/ratings.js";
 import { parseWishlist } from "../src/sources/wishlist.js";
 import { decodeProfile } from "../src/vault/decode.js";
 import { moveItems } from "../src/bungie/transfer.js";
@@ -17,11 +18,11 @@ import { manifest, profile } from "./fixtures/build.js";
 const csv = readFileSync(new URL("./fixtures/aegis-smg.csv", import.meta.url), "utf8");
 const m = manifest();
 
-function aegis(): AegisData {
+function aegisRows() {
   const weapons = parseAegisTab("SMGs", csv)!;
-  const unmatched = matchHashes(weapons, m);
-  return { importedAt: "", tabs: [{ name: "SMGs", gid: "1", rows: weapons.length }], weapons, unmatched, warnings: [] };
+  return { weapons, unmatched: matchHashes(weapons, m) };
 }
+const ratings = () => mergeRatings([{ id: "aegis", label: "Aegis", weapons: aegisRows().weapons }], m);
 
 // frame, barrel, mag, perk1, perk2, origin
 const GOD_UNFORGIVEN = [10, 20, 30, 41, 50, 60];
@@ -83,7 +84,7 @@ test("names compare without accents: Jötunn and Jotunn are the same weapon", as
 });
 
 test("Aegis names map to manifest hashes", () => {
-  const a = aegis();
+  const a = aegisRows();
   assert.deepEqual(a.weapons.find((w) => w.name === "Unforgiven")!.hashes, [1001]);
   assert.ok(a.unmatched.some((u) => u.startsWith("The Recluse")));
 });
@@ -125,7 +126,7 @@ test("profile decodes into weapon columns and armor stats", () => {
 });
 
 test("weapon rating: god roll scores high, duplicate and D tier get sharded at balanced", () => {
-  const r = rateWeapons(vault().weapons, { aegis: aegis(), wishlists: null, manifest: m }, SettingsSchema.parse({}));
+  const r = rateWeapons(vault().weapons, { ratings: ratings(), wishlists: null, manifest: m }, SettingsSchema.parse({}));
   const by = (id: string) => r.ratings.find((x) => x.instanceId === id)!;
   assert.equal(by("u1").rollScore, 100);
   assert.ok(by("u1").score >= 95, `god roll scored ${by("u1").score}`);
@@ -179,7 +180,7 @@ test("full perk pool: random sets, enhanced versions folded, fixed sockets kept"
 
 test("every verdict reason says whether it argues to keep or to shard", () => {
   const v = vault();
-  const w = rateWeapons(v.weapons, { aegis: aegis(), wishlists: null, manifest: m }, SettingsSchema.parse({}));
+  const w = rateWeapons(v.weapons, { ratings: ratings(), wishlists: null, manifest: m }, SettingsSchema.parse({}));
   const a = rateArmor(v, SettingsSchema.parse({ preset: "strict" }));
   for (const r of [...w.ratings, ...a.ratings]) assert.equal(r.reasonDirs.length, r.reasons.length, r.instanceId);
   const dirs = (id: string) => Object.fromEntries(w.ratings.find((x) => x.instanceId === id)!.reasons.map((text, i) => [text.split(/[ :;]/)[0], w.ratings.find((x) => x.instanceId === id)!.reasonDirs[i]]));
@@ -204,9 +205,9 @@ test("strictness presets and per type overrides change the outcome", () => {
     ]),
     m,
   ).weapons;
-  const src = { aegis: aegis(), wishlists: null, manifest: m };
+  const src = { ratings: ratings(), wishlists: null, manifest: m };
   assert.equal(rateWeapons(small, src, SettingsSchema.parse({})).ratings.find((x) => x.instanceId === "pj")!.category, "d-tier");
-  const lenient = rateWeapons(small, { aegis: aegis(), wishlists: null, manifest: m }, settings);
+  const lenient = rateWeapons(small, { ratings: ratings(), wishlists: null, manifest: m }, settings);
   // With a D floor the weak roll is no longer cut for its tier, only for being far behind Unforgiven.
   assert.equal(lenient.ratings.find((x) => x.instanceId === "pj")!.category, "outscored");
   const typed = SettingsSchema.parse({ preset: "lenient", byWeaponType: { "Submachine Gun": { preset: "ruthless" } } });
@@ -216,7 +217,7 @@ test("strictness presets and per type overrides change the outcome", () => {
 
 test("enhanced perks earn a small bonus", () => {
   const v = decodeProfile(profile([{ id: "x", hash: 1002, plugs: [11, 21, 31, 43, 52, 61] }]), m);
-  const r = rateWeapons(v.weapons, { aegis: aegis(), wishlists: null, manifest: m }, SettingsSchema.parse({}));
+  const r = rateWeapons(v.weapons, { ratings: ratings(), wishlists: null, manifest: m }, SettingsSchema.parse({}));
   // perk1 matched and enhanced (35 * 1.1), perk2 miss, barrel/mag miss, origin hit, MW hit
   assert.equal(r.ratings[0].rollScore, Math.round(35 * 1.1 + 5 + 5));
 });
@@ -278,7 +279,7 @@ test("armor rating keeps the Tier 5 piece and shards the weaker copy at strict",
 test("DIM plan, CSV, apply and undo; protected items are never unlocked", async () => {
   const v = vault();
   const settings = SettingsSchema.parse({ preset: "ruthless" });
-  const w = rateWeapons(v.weapons, { aegis: aegis(), wishlists: null, manifest: m }, settings);
+  const w = rateWeapons(v.weapons, { ratings: ratings(), wishlists: null, manifest: m }, settings);
   const a = rateArmor(v, settings);
   const plan = planDimActions(v, w, a, settings);
   const item = (id: string) => plan.items.find((i) => i.instanceId === id)!;
@@ -319,10 +320,10 @@ test("RADS loot links to your best copy even when the sheet spells the name diff
   const { buildSiteData } = await import("../src/report/siteData.js");
   const v = vault();
   const settings = SettingsSchema.parse({});
-  const w = rateWeapons(v.weapons, { aegis: aegis(), wishlists: null, manifest: m }, settings);
+  const w = rateWeapons(v.weapons, { ratings: ratings(), wishlists: null, manifest: m }, settings);
   const a = rateArmor(v, settings);
-  const loot = { name: "UNFORGIVEN", hash: null, type: "Submachine Gun", element: "Void", rarity: "Legendary" as const, icon: "", from: ["aegis" as const] };
-  const act = { key: "x", name: "X", kind: "raid" as const, image: "", rank: 1, score: 0, verdict: "Low priority" as const, parts: { quality: 0, need: 0, sets: 0 }, weapons: [{ ...loot, tier: null, aegisRank: null, tab: null, frame: "", notes: "", owned: 2, bestScore: null, bestRoll: null, status: "have" as const }], sets: [], counts: { chase: 0, upgrade: 0, have: 1, sTier: 0 } };
+  const loot = { name: "UNFORGIVEN", hash: null, type: "Submachine Gun", element: "Void", rarity: "Legendary" as const, icon: "", from: ["sheet" as const] };
+  const act = { key: "x", name: "X", kind: "raid" as const, image: "", rank: 1, score: 0, verdict: "Low priority" as const, parts: { quality: 0, need: 0, sets: 0 }, weapons: [{ ...loot, tier: null, tierRank: null, frame: "", by: [], owned: 2, bestScore: null, bestRoll: null, status: "have" as const }], sets: [], counts: { chase: 0, upgrade: 0, have: 1, sTier: 0 } };
   const data = buildSiteData(w, a, { vaultSize: 0, settings, vault: v, activities: [act] }, () => null, null);
   const best = w.ratings.filter((r) => r.name === "Unforgiven").sort((x, y) => y.score - x.score)[0];
   assert.equal(data.rads[0].weapons[0].best, best.instanceId);
@@ -331,7 +332,7 @@ test("RADS loot links to your best copy even when the sheet spells the name diff
 test("report markdown has images and every section", () => {
   const v = vault();
   const settings = SettingsSchema.parse({});
-  const w = rateWeapons(v.weapons, { aegis: aegis(), wishlists: null, manifest: m }, settings);
+  const w = rateWeapons(v.weapons, { ratings: ratings(), wishlists: null, manifest: m }, settings);
   const a = rateArmor(v, settings);
   const md = buildMarkdown(w, a, { vaultSize: 9, settings });
   for (const h of ["## Top picks by slot", "## Best by element", "## Best by archetype", "## Duplicates", "## Shard list", "## Armor"]) assert.ok(md.includes(h), h);
@@ -343,7 +344,7 @@ test("the report embeds only the best raid's and best dungeon's banner art", asy
   const { buildSiteData } = await import("../src/report/siteData.js");
   const v = vault();
   const settings = SettingsSchema.parse({});
-  const w = rateWeapons(v.weapons, { aegis: aegis(), wishlists: null, manifest: m }, settings);
+  const w = rateWeapons(v.weapons, { ratings: ratings(), wishlists: null, manifest: m }, settings);
   const act = (key: string, kind: string, score: number) => ({ key, name: key, kind, score, image: `art:${key}`, weapons: [] });
   const embeds: Record<string, boolean> = {};
   const key = (url: string | null | undefined, embed = true) => (url?.startsWith("art:") && (embeds[url] = embed), url ?? null);
@@ -462,6 +463,8 @@ test("Aegis exotic tab: S to F grades become tiers, E/F clamp to D and score bel
   const rows = parseAegisExotics("Exotic Weapons", exCsv)!;
   assert.deepEqual(rows.map((r) => [r.name, r.tier, r.grade ?? null]), [["Praxic Blade", "B", null], ["Ace of Spades", "D", "F"]]);
   assert.equal(rows[0].notes, "Hyperblade for movement");
+  const points = Object.fromEntries(mergeRatings([{ id: "aegis", label: "Aegis", weapons: rows }]).weapons.map((w) => [w.name, w.points]));
+  assert.deepEqual(points, { "Praxic Blade": 70, "Ace of Spades": 10 });
   assert.equal(parseAegisExotics("SMGs", csv), null);
 });
 

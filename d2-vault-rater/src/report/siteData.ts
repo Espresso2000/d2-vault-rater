@@ -5,6 +5,7 @@ import { setKey, type ArmorSetData } from "../sources/armorSets.js";
 import { baseName } from "../bungie/defs.js";
 import { groupBy } from "../util.js";
 import { ROLE_LABEL } from "../rating/roles.js";
+import { sourceStatus } from "../sources/ratings.js";
 
 /**
  * The data the report page renders: every weapon and armor piece, highlights, RADS, Wrapped and DIM.
@@ -55,10 +56,10 @@ export function buildSiteData(w: WeaponReport, a: ArmorReport, o: ReportOptions,
     r: r.rarity,
     ic: imageKey(r.icon),
     ss: o.allScreenshots || withShot.has(r.instanceId) ? imageKey(r.screenshot) : null,
-    tier: r.aegis?.tier ?? null,
-    rank: r.aegis?.rank ?? null,
-    tab: r.aegis?.tab ?? null,
-    notes: r.aegis?.notes || null,
+    tier: r.rated?.tier ?? null,
+    rank: r.rated?.rank ?? null,
+    // What each rating source says: its own tier, rank and notes.
+    by: r.rated?.by,
     sc: r.score,
     ws: r.weaponScore,
     rs: r.rollScore,
@@ -249,6 +250,8 @@ export function buildSiteData(w: WeaponReport, a: ArmorReport, o: ReportOptions,
         }
       : null,
     settings: { preset: o.settings.preset, focus: o.settings.focus, byWeaponType: o.settings.byWeaponType, protect: o.settings.protect },
+    // Every weapon rating source, on or off, for the switches in Settings.
+    ratingSources: sourceStatus(o.settings),
     roles: { threshold: o.settings.roleThreshold, label: ROLE_LABEL },
     weaponTypes: [...new Set(w.ratings.map((r) => r.type))].sort(),
   };

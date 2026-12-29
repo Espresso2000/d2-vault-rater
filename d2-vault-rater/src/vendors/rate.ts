@@ -4,7 +4,7 @@
  * joined your vault": it is compared with your own copies and archetype, never with other sale items.
  */
 import { baseName, type Manifest } from "../bungie/manifest.js";
-import type { AegisData } from "../sources/aegis.js";
+import type { Ratings } from "../sources/ratings.js";
 import type { ArmorSetData } from "../sources/armorSets.js";
 import type { WishlistData } from "../sources/wishlist.js";
 import { rateArmor, type ArmorRating } from "../rating/armor.js";
@@ -48,7 +48,7 @@ const tick = () => new Promise<void>((done) => setTimeout(done, 0));
 export async function rateVendors(
   stock: VendorStock[],
   vault: Vault,
-  sources: { aegis: AegisData | null; wishlists: WishlistData | null; manifest: Manifest | null; armorSets: ArmorSetData | null },
+  sources: { ratings: Ratings | null; wishlists: WishlistData | null; manifest: Manifest | null; armorSets: ArmorSetData | null },
   settings: Settings,
   progress?: (done: number, total: number) => void,
 ): Promise<RatedVendor[]> {

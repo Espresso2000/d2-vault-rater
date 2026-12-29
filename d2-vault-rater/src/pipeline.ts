@@ -3,7 +3,7 @@ import { loadManifest } from "./bungie/manifest.js";
 import { loadTokens } from "./bungie/client.js";
 import { fetchVault } from "./vault/fetch.js";
 import { fetchWrapped } from "./vault/wrapped.js";
-import { importAegis, loadAegis } from "./sources/aegis.js";
+import { importRatings, loadRatings, ratingsAgeHours } from "./sources/ratings.js";
 import { importBossDamage, loadBossDamage } from "./sources/bossDamage.js";
 import { importWishlists, loadWishlists, DEFAULT_WISHLISTS } from "./sources/wishlist.js";
 import { importArmorSets, loadArmorSets } from "./sources/armorSets.js";
@@ -28,17 +28,17 @@ export function loggedIn(): boolean {
 export function sourcesAgeHours(): number {
   // Loot imported before clears were counted has no activity hashes: import it again.
   if (loadActivityLoot()?.activities.some((a) => !a.hashes)) return Infinity;
-  const dates = [loadAegis()?.importedAt, loadWishlists()?.importedAt, loadArmorSets()?.importedAt, loadActivityLoot()?.importedAt, loadBossDamage()?.importedAt];
+  const dates = [loadWishlists()?.importedAt, loadArmorSets()?.importedAt, loadActivityLoot()?.importedAt, loadBossDamage()?.importedAt];
   if (dates.some((d) => !d)) return Infinity;
-  return Math.max(...dates.map((d) => (Date.now() - Date.parse(d!)) / 3_600_000));
+  return Math.max(ratingsAgeHours(), ...dates.map((d) => (Date.now() - Date.parse(d!)) / 3_600_000));
 }
 
 export async function refreshSources(log: (s: string) => void = () => {}) {
   const settings = loadSettings();
   log("Downloading the Destiny manifest (first run takes a minute)...");
   const manifest = await loadManifest();
-  log("Importing Aegis's tier list...");
-  const aegis = await importAegis(manifest, settings.aegisTabs);
+  const ratings = await importRatings(manifest, settings, log);
+  for (const r of ratings) for (const x of r.data.warnings) log(x);
   log("Importing Aegis's Boss Damage sheet...");
   await importBossDamage();
   log("Importing community wishlists...");
@@ -46,8 +46,8 @@ export async function refreshSources(log: (s: string) => void = () => {}) {
   log("Importing armor set tiers...");
   const sets = await importArmorSets().catch(() => null);
   log("Mapping raid and dungeon loot...");
-  const acts = await importActivityLoot(manifest, aegis, sets ?? loadArmorSets()).catch(() => null);
-  return { aegisWeapons: aegis.weapons.length, unmatched: aegis.unmatched, rolls: wl.rolls.length, sets: sets ? Object.keys(sets.sets).length : 0, activities: acts?.activities.length ?? 0 };
+  const acts = await importActivityLoot(manifest, loadRatings(null, manifest), sets ?? loadArmorSets()).catch(() => null);
+  return { ratings: ratings.map((r) => ({ label: r.label, weapons: r.data.weapons.length, unmatched: r.data.unmatched })), rolls: wl.rolls.length, sets: sets ? Object.keys(sets.sets).length : 0, activities: acts?.activities.length ?? 0 };
 }
 
 export interface ReportResult {
@@ -63,8 +63,8 @@ export async function buildReport(log: (s: string) => void = () => {}): Promise<
   if (sourcesAgeHours() > 24) await refreshSources(log);
   const saved = loadSettings();
   const manifest = await loadManifest();
-  const aegis = loadAegis();
-  if (!aegis) throw new Error("Aegis's tier list could not be loaded.");
+  const ratings = loadRatings(saved, manifest);
+  if (!ratings) throw new Error("No weapon ratings could be loaded.");
   // Wrapped only needs the manifest: fetch it alongside the vault instead of after rating.
   const wrappedP = fetchWrapped(manifest).catch(() => null);
   log("Reading your vault...");
@@ -76,15 +76,15 @@ export async function buildReport(log: (s: string) => void = () => {}): Promise<
   if (dimError) log(`DIM data skipped: ${dimError}`);
   const settings = withDimKeep(saved, dim);
   log("Rating weapons and armor...");
-  const w = rateWeapons(vault.weapons, { manifest, aegis, wishlists: loadWishlists() }, settings);
+  const w = rateWeapons(vault.weapons, { manifest, ratings, wishlists: loadWishlists() }, settings);
   const a = rateArmor(vault, settings, loadArmorSets());
   const plan = planDimActions(vault, w, a, settings);
   log("Fetching your account stats for Wrapped and your clears...");
   const wrapped = await wrappedP;
   const loot = loadActivityLoot();
-  const activities = loot ? rateActivities(loot, aegis, w.ratings, a.ratings, loadArmorSets(), wrapped?.activityStats) : [];
+  const activities = loot ? rateActivities(loot, ratings, w.ratings, a.ratings, loadArmorSets(), wrapped?.activityStats) : [];
   log("Writing the report (downloading images the first time)...");
-  const { file } = await writeSite(w, a, { vaultSize: vault.weapons.length + vault.armor.length, settings, searches: plan.searches, vault, wrapped, activities, sourceOf: await buildSourceLookup(manifest, aegis, loot), encounters: planEncounters(w.ratings), dim, dimError, plan });
+  const { file } = await writeSite(w, a, { vaultSize: vault.weapons.length + vault.armor.length, settings, searches: plan.searches, vault, wrapped, activities, sourceOf: await buildSourceLookup(manifest, loadRatings(null, manifest), loot), encounters: planEncounters(w.ratings), dim, dimError, plan });
   return {
     file,
     plan,

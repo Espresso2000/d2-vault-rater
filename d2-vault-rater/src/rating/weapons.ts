@@ -1,14 +1,14 @@
 import { baseName, normalizeName, type Manifest } from "../bungie/manifest.js";
-import { loadAegisPerks, type AegisData, type AegisPerk, type AegisWeapon, type ColumnKey } from "../sources/aegis.js";
+import { loadAegisPerks, type AegisPerk } from "../sources/aegis.js";
+import { TIER_POINTS, type Opinion, type RatedWeapon, type Ratings } from "../sources/ratings.js";
+import type { ColumnKey } from "../sources/ratingSource.js";
 import { buildRolePerkMap, scoreRoles, type RoleId, type RoleScores } from "./roles.js";
 import type { WishlistData } from "../sources/wishlist.js";
 import type { WeaponRecord } from "../vault/types.js";
 import { strictnessFor, type Settings, type ShardCategory, type Tier } from "./settings.js";
 import { groupBy } from "../util.js";
 
-export const TIER_POINTS: Record<Tier, number> = { S: 100, A: 85, B: 70, C: 50, D: 30 };
-/** Exotic-sheet grades below D. */
-const GRADE_POINTS = { E: 20, F: 10 } as const;
+
 export const TIER_ORDER: Tier[] = ["S", "A", "B", "C", "D"];
 export const COLUMN_WEIGHTS: Record<ColumnKey, number> = {
   perk1: 0.35,
@@ -34,17 +34,18 @@ export interface WeaponRating {
   icon: string;
   screenshot: string | null;
   locked: boolean;
-  aegis: { tier: Tier; grade?: "E" | "F"; rank: number | null; tab: string; notes: string } | null;
+  /** The rating sources' merged view of this weapon; null when none of them lists it. */
+  rated: { tier: Tier; rank: number; type: string; by: Opinion[] } | null;
   /** Tier the score was based on; for unrated weapons, the wishlist fallback. */
   effectiveTier: Tier;
   weaponScore: number;
   rollScore: number;
   score: number;
-  /** Rolled options that match Aegis's picks, by column. */
+  /** Rolled options that match the sources' picks, by column. */
   matched: Partial<Record<ColumnKey, string[]>>;
-  /** Every perk Aegis recommends for this weapon, whether this copy has it or not. */
+  /** Every perk the sources recommend for this weapon, whether this copy has it or not. */
   recPerks?: string[];
-  /** Aegis's recommended masterwork stats for this weapon. */
+  /** The recommended masterwork stats for this weapon. */
   recMasterwork?: string[];
   perks: { kind: string; active: string; options: string[]; icons?: Record<string, string>; descriptions?: Record<string, string>; socket?: number }[];
   /** 0-100 score for every weapon role, and what earned each one. */
@@ -70,7 +71,7 @@ export interface WeaponReport {
   bestByArchetype: Record<string, WeaponRating[]>;
   duplicates: { name: string; keep: string; shard: string[] }[];
   shard: WeaponRating[];
-  gaps: { name: string; tab: string; tier: Tier; element: string; frame: string }[];
+  gaps: { name: string; type: string; tier: Tier; element: string; frame: string }[];
   unratedCount: number;
 }
 
@@ -82,25 +83,22 @@ const COLUMN_FOR_KIND: Record<string, ColumnKey | undefined> = {
   origin: "origin",
 };
 
-function aegisIndex(aegis: AegisData | null) {
-  const byHash = new Map<number, AegisWeapon>();
-  const byName = new Map<string, AegisWeapon>();
-  const tierPosition = new Map<AegisWeapon, number>(); // 0..1, 0 = top of its tier in its tab
-  for (const w of aegis?.weapons ?? []) {
-    // Reissue rows share a name with the original; keep the better-tiered row.
-    const better = (old?: AegisWeapon) => !old || TIER_ORDER.indexOf(w.tier) < TIER_ORDER.indexOf(old.tier);
-    for (const h of w.hashes) if (better(byHash.get(h))) byHash.set(h, w);
-    if (better(byName.get(normalizeName(w.name)))) byName.set(normalizeName(w.name), w);
+/** Finds a weapon's merged rating by item hash, then by name. */
+function ratingFinder(ratings: Ratings | null) {
+  const byHash = new Map<number, RatedWeapon>();
+  const byName = new Map<string, RatedWeapon>();
+  for (const w of ratings?.weapons ?? []) {
+    for (const h of w.hashes) byHash.set(h, w);
+    byName.set(normalizeName(w.name), w);
   }
-  for (const list of groupBy(aegis?.weapons ?? [], (w) => `${w.tab}|${w.tier}`).values()) {
-    list.sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
-    list.forEach((w, i) => tierPosition.set(w, list.length > 1 ? i / (list.length - 1) : 0));
-  }
-  return {
-    find: (w: WeaponRecord) =>
-      byHash.get(w.itemHash) ?? byName.get(baseName(w.name)) ?? null,
-    tierPosition,
-  };
+  return (w: WeaponRecord) => byHash.get(w.itemHash) ?? byName.get(baseName(w.name)) ?? null;
+}
+
+/** "Aegis S tier (#4 Auto Rifle)" from one source, or "A tier (#9 Auto Rifle): Aegis S, Space Monkey B" from several. */
+export function ratedLine(r: NonNullable<WeaponRating["rated"]>): string {
+  const place = `tier (#${r.rank} ${r.type})`;
+  const grade = (o: Opinion) => o.grade ?? o.tier;
+  return r.by.length === 1 ? `${r.by[0].label} ${grade(r.by[0])} ${place}` : `${r.tier} ${place}: ${r.by.map((o) => `${o.label} ${grade(o)}`).join(", ")}`;
 }
 
 /** ~275k wishlist rolls grouped by item, once per loaded wishlist: each rating (and each vendor item) then reads only its own. */
@@ -120,7 +118,7 @@ function wishIndex(wl: WishlistData | null, m: Manifest | null, owned: Set<numbe
   return byItem;
 }
 
-export function scoreRoll(w: WeaponRecord, a: AegisWeapon | null) {
+export function scoreRoll(w: WeaponRecord, a: Pick<RatedWeapon, "recommended"> | null) {
   const matched: Partial<Record<ColumnKey, string[]>> = {};
   if (!a) return { rollScore: w.rarity === "Exotic" ? 100 : 50, matched };
   let total = 0;
@@ -161,17 +159,17 @@ export const archetype = (r: { frame: string; type: string }) => {
 
 export function rateWeapons(
   weapons: WeaponRecord[],
-  sources: { aegis: AegisData | null; wishlists: WishlistData | null; manifest: Manifest | null; /** Aegis perk list; read from disk when left out. */ perks?: AegisPerk[]; },
+  sources: { ratings: Ratings | null; wishlists: WishlistData | null; manifest: Manifest | null; /** Aegis perk list; read from disk when left out. */ perks?: AegisPerk[]; },
   settings: Settings,
 ): WeaponReport {
   const roleMap = buildRolePerkMap(sources.perks ?? loadAegisPerks());
-  const ai = aegisIndex(sources.aegis);
+  const findRating = ratingFinder(sources.ratings);
   const wi = wishIndex(sources.wishlists, sources.manifest, new Set(weapons.map((w) => w.itemHash)));
   const protect = new Set(settings.protect.map(normalizeName));
   const dimKeep = new Set(settings.dimKeep);
 
   const ratings: WeaponRating[] = weapons.map((w) => {
-    const a = ai.find(w);
+    const a = findRating(w);
     const { rollScore, matched } = scoreRoll(w, a);
     const options = new Set(w.columns.flatMap((c) => c.options.map(normalizeName)));
     const rolls = wi.get(w.itemHash) ?? [];
@@ -179,10 +177,9 @@ export function rateWeapons(
     const godRoll = rolls.some((r) => !r.trash && fits(r));
     const trashRoll = rolls.some((r) => r.trash && fits(r));
     const effectiveTier: Tier = a ? a.tier : godRoll ? "B" : "C";
-    const pos = a ? ai.tierPosition.get(a) ?? 1 : 1;
-    const weaponScore = Math.min(100, (a?.grade ? GRADE_POINTS[a.grade] : TIER_POINTS[effectiveTier]) + (a ? Math.round(5 * (1 - pos)) : 0));
+    const weaponScore = Math.min(100, Math.round(a?.points ?? TIER_POINTS[effectiveTier]));
     const score = Math.round(WEAPON_WEIGHT * weaponScore + ROLL_WEIGHT * rollScore);
-    const { scores: roles, why: roleWhy } = scoreRoles({ w, tags: a?.tags, notes: a?.notes, score }, roleMap);
+    const { scores: roles, why: roleWhy } = scoreRoles({ w, tags: a?.tags, score }, roleMap);
     return {
       instanceId: w.instanceId,
       itemHash: w.itemHash,
@@ -196,7 +193,7 @@ export function rateWeapons(
       icon: w.icon,
       screenshot: w.screenshot,
       locked: w.locked,
-      aegis: a ? { tier: a.tier, grade: a.grade, rank: a.rank, tab: a.tab, notes: a.notes } : null,
+      rated: a ? { tier: a.tier, rank: a.rank, type: a.type, by: a.by } : null,
       effectiveTier,
       weaponScore,
       rollScore,
@@ -274,8 +271,8 @@ export function rateWeapons(
       r.category = cat;
       why(reason, "shard");
     };
-    if (r.aegis) why(`Aegis ${r.aegis.grade ?? r.aegis.tier} tier${r.aegis.rank ? ` (#${r.aegis.rank} ${r.aegis.tab})` : ""}`, tierBelow(r.aegis.tier, s.minTierKept) ? "shard" : "keep");
-    else why(r.godRoll ? "not in Aegis's sheet; matches a community god roll" : "not in Aegis's sheet", r.godRoll ? "keep" : "info");
+    if (r.rated) why(ratedLine(r.rated), tierBelow(r.rated.tier, s.minTierKept) ? "shard" : "keep");
+    else why(r.godRoll ? "not on a tier list; matches a community god roll" : "not on a tier list", r.godRoll ? "keep" : "info");
     const hits = [...(r.matched.perk1 ?? []), ...(r.matched.perk2 ?? [])];
     if (hits.length) why(`recommended perks: ${hits.join(", ")}`, "keep");
 
@@ -303,7 +300,7 @@ export function rateWeapons(
       shard("trash-roll", "matches a community trash roll");
       continue;
     }
-    if (!r.aegis && r.rarity !== "Exotic") {
+    if (!r.rated && r.rarity !== "Exotic") {
       if (s.unrated === "shard-unless-godroll" && !r.godRoll) {
         shard("unrated", "unrated and not a known god roll");
         continue;
@@ -318,8 +315,8 @@ export function rateWeapons(
         continue;
       }
     }
-    if (r.aegis && tierBelow(r.aegis.tier, s.minTierKept) && r.rollScore < s.minRollKept) {
-      shard(r.aegis.tier === "D" ? "d-tier" : "low-tier", `below your ${s.minTierKept}-tier floor without a strong roll (roll ${r.rollScore})`);
+    if (r.rated && tierBelow(r.rated.tier, s.minTierKept) && r.rollScore < s.minRollKept) {
+      shard(r.rated.tier === "D" ? "d-tier" : "low-tier", `below your ${s.minTierKept}-tier floor without a strong roll (roll ${r.rollScore})`);
       continue;
     }
     if (rank > 0) {
@@ -352,11 +349,11 @@ export function rateWeapons(
 
   const ownedHashes = new Set(weapons.map((w) => w.itemHash));
   const ownedNames = new Set(weapons.map((w) => normalizeName(w.name)));
-  const gaps = (sources.aegis?.weapons ?? [])
+  const gaps = (sources.ratings?.weapons ?? [])
     .filter((a) => a.tier === "S" && !a.hashes.some((h) => ownedHashes.has(h)) && !ownedNames.has(normalizeName(a.name)))
-    .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))
+    .sort((a, b) => b.points - a.points)
     .slice(0, 15)
-    .map((a) => ({ name: a.name, tab: a.tab, tier: a.tier, element: a.element, frame: a.frame }));
+    .map((a) => ({ name: a.name, type: a.type, tier: a.tier, element: a.element, frame: a.frame }));
 
   return {
     ratings: ratings.sort(sortDesc),
@@ -366,6 +363,6 @@ export function rateWeapons(
     duplicates,
     shard: ratings.filter((r) => r.verdict !== "keep"),
     gaps,
-    unratedCount: ratings.filter((r) => !r.aegis && r.rarity !== "Exotic").length,
+    unratedCount: ratings.filter((r) => !r.rated && r.rarity !== "Exotic").length,
   };
 }

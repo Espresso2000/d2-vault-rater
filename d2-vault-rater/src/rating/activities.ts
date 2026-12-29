@@ -1,8 +1,8 @@
 import { baseName as base, normalizeName } from "../bungie/manifest.js";
-import type { AegisData, AegisWeapon } from "../sources/aegis.js";
+import { TIER_POINTS, type Opinion, type Ratings } from "../sources/ratings.js";
 import type { ActivityData, LootWeapon } from "../sources/activities.js";
 import { SET_TIER_POINTS, setKey, type ArmorSetData, type SetTier } from "../sources/armorSets.js";
-import { TIER_ORDER, TIER_POINTS, type WeaponRating } from "./weapons.js";
+import type { WeaponRating } from "./weapons.js";
 import type { ArmorRating } from "./armor.js";
 import type { ActivityStats } from "../vault/wrapped.js";
 import type { Tier } from "./settings.js";
@@ -16,10 +16,11 @@ export type LootStatus = "chase" | "upgrade" | "have";
 
 export interface RatedLoot extends LootWeapon {
   tier: string | null;
-  aegisRank: number | null;
-  tab: string | null;
+  /** Place among rated weapons of its type. */
+  tierRank: number | null;
   frame: string;
-  notes: string;
+  /** What each rating source says about it. */
+  by: Opinion[];
   /** Copies you own, your best vault score and roll score among them. */
   owned: number;
   bestScore: number | null;
@@ -59,22 +60,18 @@ const sumStats = (list: ActivityStats[]): ActivityStats => ({
 
 /**
  * Ranks raids and dungeons (each kind on its own) by how much they would add to this vault:
- * 40% loot quality (the activity's three best weapons on Aegis's sheet),
+ * 40% loot quality (the activity's three best weapons),
  * 40% need (good loot you lack, or own only with a weak roll), 20% armor set bonus you don't have yet.
  */
 export function rateActivities(
   loot: ActivityData,
-  aegis: AegisData | null,
+  ratings: Ratings | null,
   weapons: WeaponRating[],
   armor: ArmorRating[],
   sets: ArmorSetData | null,
   stats: Record<number, ActivityStats> | null = null,
 ): RatedActivity[] {
-  const byName = new Map<string, AegisWeapon>();
-  for (const w of aegis?.weapons ?? []) {
-    const k = normalizeName(w.name), old = byName.get(k);
-    if (!old || TIER_ORDER.indexOf(w.tier) < TIER_ORDER.indexOf(old.tier)) byName.set(k, w);
-  }
+  const byName = new Map((ratings?.weapons ?? []).map((w) => [normalizeName(w.name), w]));
   const mine = groupBy(weapons, (r) => base(r.name));
   const slots = new Map<string, Map<string, Set<string>>>();
   for (const a of armor) {
@@ -86,15 +83,15 @@ export function rateActivities(
 
   const rated = loot.activities.map((act) => {
     const ws: RatedLoot[] = act.weapons.map((w) => {
-      const ae = byName.get(normalizeName(w.name)) ?? null;
+      const r = byName.get(normalizeName(w.name));
       const copies = mine.get(base(w.name)) ?? [];
       const bestScore = copies.length ? Math.max(...copies.map((c) => c.score)) : null;
       const bestRoll = copies.length ? Math.max(...copies.map((c) => c.rollScore)) : null;
       const status: LootStatus = !copies.length ? "chase" : (bestRoll ?? 0) >= GOOD_ROLL || copies.some((c) => c.godRoll) ? "have" : "upgrade";
-      return { ...w, tier: ae?.tier ?? null, aegisRank: ae?.rank ?? null, tab: ae?.tab ?? null, frame: ae?.frame ?? "", notes: ae?.notes ?? "", owned: copies.length, bestScore, bestRoll, status };
+      return { ...w, tier: r?.tier ?? null, tierRank: r?.rank ?? null, frame: r?.frame ?? "", by: r?.by ?? [], owned: copies.length, bestScore, bestRoll, status };
     });
     const pts = (w: RatedLoot) => (w.tier ? TIER_POINTS[w.tier as Tier] : UNRATED_POINTS);
-    ws.sort((a, b) => pts(b) - pts(a) || (a.aegisRank ?? 99) - (b.aegisRank ?? 99) || a.name.localeCompare(b.name));
+    ws.sort((a, b) => pts(b) - pts(a) || (a.tierRank ?? 99) - (b.tierRank ?? 99) || a.name.localeCompare(b.name));
 
     const top = ws.slice(0, 3).map(pts);
     const quality = top.length ? Math.round(top.reduce((n, x) => n + x, 0) / top.length) : 0;
