@@ -24,7 +24,7 @@
 | [src/sources/ratingSource.ts:64](../../src/sources/ratingSource.ts#L64) | What a weapon rating source is. |
 | [src/sources/ratings.ts:16](../../src/sources/ratings.ts#L16) | The list of rating sources: import, fallback copies, hash matching, and the merged rating. |
 | [src/sources/aegis.ts:224](../../src/sources/aegis.ts#L224) | Aegis's weapon tier tabs: tab list and CSV parsing. |
-| [src/sources/spaceMonkey.ts:124](../../src/sources/spaceMonkey.ts#L124) | Space Monkey's guide, with the tiers from `space-monkey-tiers.csv`. |
+| [src/sources/spaceMonkey.ts:139](../../src/sources/spaceMonkey.ts#L139) | Space Monkey's guide, with the tiers from `space-monkey-tiers.csv`. |
 | [src/rating/catalogue.ts:30](../../src/rating/catalogue.ts#L30) | Every rated weapon in the game, for Chase Weapons. |
 | [src/sources/armorSets.ts:99](../../src/sources/armorSets.ts#L99) | Aegis's armor set tab and the community bonus sheet. |
 | [src/sources/wishlist.ts:24](../../src/sources/wishlist.ts#L24) | DIM wishlist parsing and import. |

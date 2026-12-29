@@ -1,9 +1,9 @@
 /**
  * SpaceMonkey's Weapon Guide: a Google Doc of written reviews, newest section first. It has no tiers,
  * so those come from a table shipped with the app (space-monkey-tiers.csv), read out of the reviews;
- * the perks, notes and sections come from the document itself.
+ * the perks, notes and sections come from the document itself. Everything in its "My Favorites" list is S.
  */
-import { normalizeName, stripReissue } from "../bungie/defs.js";
+import { normalizeName, stripReissue, weaponHashesByName } from "../bungie/defs.js";
 import type { Tier } from "../rating/settings.js";
 import { parseCsv } from "./csv.js";
 import { noPicks, TIERS, withMovement, type ColumnKey, type FetchContext, type RatingSource, type SourceWeapon } from "./ratingSource.js";
@@ -96,28 +96,43 @@ export function parseTiers(csv: string): Map<string, GuideTier> {
   return new Map(rows.filter((r) => TIERS.includes(r[2] as Tier)).map(([name, , tier, season, , reason = ""]) => [normalizeName(name), { tier: tier as Tier, season: Number(season), reason }]));
 }
 
+/** The names in the guide's "My Favorites" section, with its headings and "n/a"s: callers keep the ones that are weapons. */
+export function parseFavorites(md: string): string[] {
+  const [, section = ""] = md.split(/^# \**My Favou?rites\b.*$/im);
+  // "**Compact Defender** w/Repulsor Brace **\=** **\*Evening SI4** w/Heal Clip"
+  return section.split(/^# /m)[0].split("\n").flatMap((l) => plain(l).split(/\s*[>=]\s*/)).map((x) => x.replace(/^[*$\s]+/, "").replace(/\s*\bw\/.*$/, "").trim()).filter(Boolean);
+}
+
 /**
  * The reviews that have a tier. A weapon reviewed more than once keeps its newest review, and reviews
  * older than anything in the table are left out: they describe a game that has since changed.
+ * A favorite is always S, with or without a review.
  */
-export function rateGuide(entries: GuideEntry[], tiers: Map<string, GuideTier>): { weapons: SourceWeapon[]; warnings: string[] } {
+export function rateGuide(entries: GuideEntry[], tiers: Map<string, GuideTier>, favorites: string[] = []): { weapons: SourceWeapon[]; warnings: string[] } {
   const oldest = Math.min(...[...tiers.values()].map((t) => t.season));
   const weapons: SourceWeapon[] = [], untiered: string[] = [];
   const seen = new Set<string>();
+  const favorite = new Map(favorites.map((name) => [normalizeName(name), name]));
+  const FAVORITE = "One of Space Monkey's favorites.";
   for (const e of entries) {
     const key = normalizeName(e.name);
     if (seen.has(key)) continue;
     seen.add(key);
-    const t = tiers.get(key);
+    const fav = favorite.has(key) && Number(e.season) >= oldest;
+    const t = tiers.get(key) ?? (fav ? { tier: "S" as Tier, season: Number(e.season), reason: "" } : undefined);
+    if (t) favorite.delete(key);
     // No tier yet, or a newer review than the one the tier was read from.
     if ((!t && Number(e.season) >= oldest) || (t && Number(e.season) > t.season)) untiered.push(e.name);
     if (!t) continue;
     const tags = withMovement([], e.notes);
     weapons.push({
       name: e.name, tab: e.section, season: e.season, element: e.element, frame: e.frame, source: e.source, recommended: e.recommended,
-      summary: t.reason, notes: e.notes, ...(tags.length ? { tags } : {}), rank: null, tier: t.tier, itemHash: e.hash, hashes: [],
+      summary: fav ? `${FAVORITE} ${t.reason}`.trim() : t.reason, notes: e.notes, ...(tags.length ? { tags } : {}), rank: null, tier: fav ? "S" : t.tier, itemHash: e.hash, hashes: [],
     });
   }
+  // The ones without a current review, such as exotics.
+  for (const name of favorite.values())
+    weapons.push({ name, tab: "My Favorites", season: "", element: "", frame: "", source: "", recommended: noPicks(), summary: FAVORITE, notes: "", rank: null, tier: "S", hashes: [] });
   return { weapons, warnings: untiered.length ? [`${untiered.length} new reviews have no tier yet in ${TIERS_FILE}: ${untiered.slice(0, 8).join(", ")}${untiered.length > 8 ? "…" : ""}`] : [] };
 }
 
@@ -125,12 +140,13 @@ export const spaceMonkeySource: RatingSource = {
   id: "space-monkey",
   label: "Space Monkey",
   url: DOC,
-  version: 1,
-  async fetch({ shipped }: FetchContext) {
+  version: 2,
+  async fetch({ manifest, shipped }: FetchContext) {
     const tiers = await shipped(TIERS_FILE);
     if (!tiers) throw new Error(`${TIERS_FILE} is missing`);
     const res = await fetch(`${DOC}/export?format=md`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return rateGuide(parseGuide(await res.text()), parseTiers(tiers));
+    const md = await res.text(), known = weaponHashesByName(manifest);
+    return rateGuide(parseGuide(md), parseTiers(tiers), parseFavorites(md).filter((name) => known.has(normalizeName(name))));
   },
 };

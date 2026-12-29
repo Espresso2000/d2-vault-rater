@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { enabledSources, importRatings, mergeRatings, RATING_SOURCES } from "../src/sources/ratings.js";
 import { noPicks, type RatingSource, type SourceWeapon } from "../src/sources/ratingSource.js";
-import { parseGuide, parseTiers, rateGuide } from "../src/sources/spaceMonkey.js";
+import { parseFavorites, parseGuide, parseTiers, rateGuide } from "../src/sources/spaceMonkey.js";
 import { applyPageSettings, SettingsSchema, type Tier } from "../src/rating/settings.js";
 import { manifest } from "./fixtures/build.js";
 
@@ -79,4 +79,21 @@ test("Space Monkey's guide: newest review wins, PvP rolls are skipped, and tiers
   assert.deepEqual([w.name, w.itemHash, w.tier, w.season, w.source, w.summary, w.notes], ["New & Good", 11, "A", "29", "Monument of Triumph · Moon", "Strong, easy", "Great movement tool."]);
   assert.deepEqual([w.recommended.magazine, w.recommended.perk1, w.tags], [["Alloy Magazine", "Ricochet Rounds"], ["Firefly", "Outlaw"], ["movement"]]);
   assert.match(warnings[0], /^1 new reviews.*No Tier Yet$/);
+});
+
+test("Space Monkey's favorites are S tier, reviewed or not", () => {
+  const md = [
+    "# **SpaceMonkey’s Weapon Guide**", "[My Favorites](#my-favorites)", "# **My Favorites** {#my-favorites}", "## Kinetic Slot  {#kinetic-slot}",
+    "SNIPER RIFLE  \n**Good One** w/Vorpal \\+ Bait & Switch **\\> \\*Praedyth’s Pick** w/Triple Tap **\\=** **The Third** w/Eager Edge", "BOW  \n**n/a**", "**\\*Exotic 7G-0X**",
+    "# **Final Update (S29) Weapons**", "[**The Third**](https://www.light.gg/db/items/3/x/) - Sword - *Stasis, Vortex*", "Utility only.",
+    "[**Not Listed**](https://www.light.gg/db/items/4/x/) - Sword - *Arc, Wave*", "Bad.",
+  ].join("\n\n");
+  const names = parseFavorites(md);
+  for (const n of ["Good One", "Praedyth's Pick", "The Third", "Exotic 7G-0X"]) assert.ok(names.includes(n), n);
+  assert.ok(!names.includes("Not Listed"));
+  const { weapons, warnings } = rateGuide(parseGuide(md), parseTiers("Weapon,Type,Tier,Season,Section,Reason\nThe Third,Sword,C,29,X,Utility only\nNot Listed,Sword,D,29,X,Bad\n"), ["The Third", "Exotic 7G-0X"]);
+  assert.deepEqual(weapons.map((w) => [w.name, w.tier, w.summary]), [
+    ["The Third", "S", "One of Space Monkey's favorites. Utility only"], ["Not Listed", "D", "Bad"], ["Exotic 7G-0X", "S", "One of Space Monkey's favorites."],
+  ]);
+  assert.deepEqual(warnings, []);
 });

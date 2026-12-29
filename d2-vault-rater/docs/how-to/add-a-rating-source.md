@@ -13,7 +13,9 @@ Space Monkey's guide gives no tiers. They were read from its reviews by hand and
 1. Edit the Tier (S to D) or Reason of a row, or add a row.
 2. Import again: `npm run vault -- refresh`.
 
-The perks and the text of the review still come from the live guide. A review without a row in the CSV isn't rated; the import warns how many there are ([src/sources/spaceMonkey.ts:103](../../src/sources/spaceMonkey.ts#L103)).
+The perks and the text of the review still come from the live guide. A review without a row in the CSV isn't rated; the import warns how many there are ([src/sources/spaceMonkey.ts:111](../../src/sources/spaceMonkey.ts#L111)).
+
+Every weapon in the guide's *My Favorites* list is S tier, whatever its row says ([src/sources/spaceMonkey.ts:100](../../src/sources/spaceMonkey.ts#L100)). The list is read from the live guide at each import, exotics included. Names the guide has cut short there match no weapon and are skipped.
 
 ## Add a source
 
