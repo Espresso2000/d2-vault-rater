@@ -380,16 +380,7 @@ button.elcard:hover { border-color: color-mix(in srgb, currentColor 45%, transpa
 .mini img, .mini .ph { width: 48px; height: 48px; border-radius: 9px; }
 .mini .right { display: flex; align-items: center; gap: 8px; }
 .mini .right b { font: 600 16px var(--display); min-width: 28px; text-align: right; }
-.subchips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-.subsep { flex: none; width: 1px; height: 16px; margin-inline: 4px; background: var(--line-hi); }
 /* One scrolling line per chip row keeps type cards short. */
-.tcard .subchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 24px; }
-.tcard .subchips::-webkit-scrollbar { display: none; }
-.subchip { flex: none; display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent; background: var(--glass-hi); border-radius: 999px; padding: 3px 10px; font-size: 12px; color: var(--muted); transition: color .15s ease, background .15s ease; }
-.subchip i { width: 7px; height: 7px; border-radius: 50%; background: var(--dot); }
-.subchip span { font-size: 11px; color: var(--faint); }
-.subchip:hover { color: var(--ink); }
-.subchip[aria-pressed="true"] { border-color: rgba(var(--c3),.4); background: rgba(var(--c3),.10); color: #c3f7e1; }
 .exotics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 10px; }
 .exitem { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: var(--r); background: linear-gradient(120deg, rgba(242,193,78,.07), var(--glass) 60%); border: 1px solid rgba(242,193,78,.16); text-align: left; transition: border-color .2s ease; }
 .exitem:hover { border-color: rgba(242,193,78,.45); }
@@ -635,35 +626,16 @@ kbd { display: inline-block; min-width: 24px; padding: 2px 7px; border-radius: 6
 .perkline span { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: var(--glass-hi); color: var(--muted); white-space: nowrap; }
 .perkline span.good { color: #c3f7e1; background: rgba(51,227,160,.10); }
 .perkline:empty { display: none; }
-.mini .perkline, .tc-art { display: none; }
-/* Large type cards: banner art of the top pick, bigger icons and trait perks */
-.cardsize { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 14px; }
-.cards-big .types { --gap: 22px; }
-.cards-big .tcard { padding: 0 22px 20px; gap: 12px; overflow: hidden; border-radius: 3px 22px; }
-.cards-big .tcard:not(:has(.tc-art)) { padding-top: 16px; }
-.cards-big .tc-art { display: block; position: relative; margin: 0 -22px -34px; aspect-ratio: 16 / 5; overflow: hidden; }
-.cards-big .tc-art img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .7; transition: transform .8s ease, opacity .3s ease; }
-.cards-big .tc-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,8,22,.05), rgba(10,15,36,.96)); }
+.mini .perkline { display: none; }
 /* No screenshot: the top pick's icon at its own size on a soft gradient, rather than stretched and blurred */
-.cards-big .tc-art.ic { display: flex; align-items: center; justify-content: flex-end; padding: 0 22px 34px; background: var(--grad-soft); }
-.cards-big .tc-art.ic img { width: auto; height: auto; max-height: 100%; border-radius: 12px; opacity: .55; }
-.cards-big .tcard:hover .tc-art img { transform: scale(1.04); opacity: .85; }
-.cards-big .tcard:hover .tc-art.ic img { transform: none; }
-.cards-big .tcard header { position: relative; z-index: 1; }
-.cards-big .tcard h3 { font-size: 22px; }
-.cards-big .mini { grid-template-columns: 22px 56px minmax(0, 1fr) auto; gap: 12px; padding: 8px 10px; }
-.cards-big .mini img, .cards-big .mini .ph { width: 56px; height: 56px; border-radius: 10px; }
-.cards-big .mini .rk { font-size: 15px; }
-.cards-big .mini .nm { font-size: 15.5px; }
-.cards-big .mini .right b { font-size: 20px; }
 /* Perk symbols with their names (wrapping), and a short info line; the small cards keep neither */
-.ptags, .minfo { display: none; }
-.cards-big .mini .ptags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 6px; }
+.mini .ptags, .mini .minfo { display: none; }
+.tcard .mini:first-child .ptags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 6px; }
 .ptag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 2px; border-radius: 999px; background: var(--glass-hi); font-size: 11.5px; color: var(--muted); white-space: nowrap; max-width: 100%; min-width: 0; }
 .ptag i { font-style: normal; overflow: hidden; text-overflow: ellipsis; }
 .ptag img { width: 20px !important; height: 20px !important; border-radius: 50% !important; flex: none; }
 .ptag.good { color: #c3f7e1; background: rgba(51,227,160,.10); box-shadow: inset 0 0 0 1px rgba(51,227,160,.35); }
-.cards-big .mini .minfo:not(:empty) { display: block; margin-top: 5px; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tcard .mini:first-child .minfo:not(:empty) { display: block; margin-top: 5px; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .minfo .god { color: var(--green); }
 .row .c-verdict { min-width: 70px; display: flex; justify-content: flex-end; }
 .list.rows { grid-template-columns: repeat(auto-fill, minmax(min(520px, 100%), 1fr)); gap: 8px 12px; }
@@ -951,7 +923,6 @@ details.full div { white-space: pre-line; color: var(--muted); font-size: 12.5px
 .chgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 12px; align-items: start; margin-top: 8px; }
 .chcard { display: grid; gap: 10px; min-width: 0; padding: 16px; border: 1px solid var(--line); border-top: 2px solid var(--elc); border-radius: var(--r); background: var(--glass); }
 .chcard h3 { font: 600 16px var(--display); color: var(--elc); }
-.chcard h4 { margin-bottom: -8px; font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
 .chcard details summary { cursor: pointer; padding: 6px 8px; font-size: 13px; color: var(--cyan); }
 .chlead, .chrow { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .chtop { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
@@ -962,7 +933,6 @@ details.full div { white-space: pre-line; color: var(--muted); font-size: 12.5px
 .chtop .nm { font: 600 17px var(--display); }
 .chrow:not(:has(.chhide)) { padding-right: 36px; }
 .chase :is(.nm, .sm), .chrow :is(.nm, .sm) { display: block; }
-.chfrom { color: var(--ink); }
 .chrow .lootrow { flex: 1; min-width: 0; grid-template-columns: 22px 34px minmax(0, 1fr) auto auto; color: inherit; }
 .chn { font-size: 12.5px; color: var(--faint); text-align: right; }
 .chrow .chhide { width: 32px; }
@@ -975,6 +945,18 @@ details.full div { white-space: pre-line; color: var(--muted); font-size: 12.5px
 .chperks > div { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 8px; align-items: start; }
 .chperks > div > span { padding-top: 4px; font-size: 12px; color: var(--faint); }
 .chtags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.chkind { font: 600 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
+.chcard .go { justify-self: start; border: 0; background: none; color: var(--cyan); font-size: 12.5px; padding: 2px 0; }
+.chcard .go:hover { text-decoration: underline; }
+.chwarn { display: block; margin-top: 2px; font-size: 12.5px; color: var(--gold); }
+.chcard h3 + .chlead { margin-top: -4px; }
+.chnext > summary { cursor: pointer; padding: 4px 0; font-size: 13px; color: var(--cyan); }
+.chnext > summary .num { color: var(--faint); }
+.chnext[open] > summary { margin-bottom: 4px; }
+.chcard .chget { display: grid; gap: 3px; margin: -16px -16px 2px; padding: 12px 16px; border-radius: var(--r) var(--r) 0 0; background: rgba(51,227,160,.09); border-bottom: 1px solid rgba(51,227,160,.25); }
+.chcard .chget > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.chcard .chget b { font: 600 17px var(--display); }
+.chcard .chget p { font-size: 13px; color: var(--muted); }
 .toast .btn { margin-left: 10px; }
 @media (max-width: 700px) { .chrow .sm { white-space: normal; } .chbar .ctl { flex: 1 1 45%; } .chbar select { flex: 1; min-width: 0; max-width: none; } .chfilters > summary { display: block; padding: 4px 2px; cursor: pointer; color: var(--cyan); } .chfilters[open] > summary { margin-bottom: 8px; } .chrow .lootrow { grid-template-columns: 18px 34px minmax(0, 1fr) auto auto; } .chrow .lootrow > :nth-last-child(-n+2) { display: inline-flex; } }
 .st { font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; background: color-mix(in srgb, currentColor 14%, transparent); }
@@ -1765,9 +1747,6 @@ body.vr-booting > .topbar, body.vr-booting > main, body.vr-booting > footer { di
   .fb-sortbtn .chv { display: none; }
 }
 @media (max-width: 560px) {
-  .cards-big .tc-art { aspect-ratio: 16 / 7; }
-  .cards-big .mini { grid-template-columns: 16px 48px minmax(0, 1fr) auto; gap: 10px; }
-  .cards-big .mini img, .cards-big .mini .ph { width: 48px; height: 48px; }
   .armor-best { grid-template-columns: minmax(0, 1fr); }
   .tile .big { font-size: 30px; }
   .tile { padding: 14px; }
@@ -2250,8 +2229,8 @@ function vrMain() {
   /** The perks equipped on the gun, in column order. Names are wide, so they show only the two traits. Older reports have no `a`: the first option stands in. */
   const equipped = (w) => perkCols(w).filter((p) => (perkSymbols ? PERK_ORDER.includes(p.k) : p.k === "perk1" || p.k === "perk2")).map((p) => { const o = p.a || p.o[0]; return [o, p.m.includes(o)]; });
   const traitChips = (w) => equipped(w).map(([o, good]) => perk(o, good)).join("");
-  /** Large type cards: every equipped perk as its symbol with the name beside it, the description on hover. */
-  const perkTags = (w) => perkCols(w).filter((p) => PERK_ORDER.includes(p.k)).map((p) => {
+  /** The two equipped traits as their symbol with the name beside it, the description on hover. */
+  const perkTags = (w) => perkCols(w).filter((p) => ["perk1", "perk2"].includes(p.k)).map((p) => {
     const o = p.a || p.o[0], u = src(PERK_ICON[o]);
     return `<span class="ptag${p.m.includes(o) ? " good" : ""}" title="${esc(PERK_DESC[o] ? `${o}: ${PERK_DESC[o]}` : o)}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : ""}<i>${esc(o)}</i></span>`;
   }).join("");
@@ -2366,14 +2345,11 @@ function vrMain() {
   const CHAMP_ICON = { Barrier: "07b9ba0194e85e46b258b04783e93d5d", Overload: "da558352b624d799cf50de14d7cb9565", Unstoppable: "825a438c85404efd6472ff9e97fc7251" };
   // w.ch lists every champion the weapon stuns (its frame's or exotic trait's).
   const champIcon = (chs) => [].concat(chs || []).filter((ch) => CHAMP_ICON[ch]).map((ch) => `<img class="ammo-ico champ-ico" src="https://www.bungie.net/common/destiny2_content/icons/DestinyBreakerTypeDefinition_${CHAMP_ICON[ch]}.png" alt="Anti-${ch}" title="Anti-${ch}: stuns ${ch} champions">`).join("");
-  const typeCards = [];
-  let bigCards = store.get("vr-cards") !== "small";
+  const wr = { view: store.get("vr-wview") === "chase" ? "chase" : "report", ammo: store.get("vr-wammo") || "all" };
   RENDER.weapons = () => {
     // One card per weapon type and ammo, straight from the game's ammo type (a Heavy bow is not a Primary bow).
     // The title only names the ammo when a type spans more than one.
-    const groups = {};
-    const cards = new Map();
-    const ammos = {};
+    const cards = new Map(), ammos = {};
     // Ergo Sum is the one exotic with random rolls worth comparing copies of, so it gets a card of its own.
     const rolled = (w) => w.n === "Ergo Sum";
     for (const w of DATA.weapons) if (!isExotic(w)) (ammos[w.t] ??= new Set()).add(w.am || "Other");
@@ -2382,55 +2358,42 @@ function vrMain() {
       if (!cards.has(key)) cards.set(key, { type: w.t, ammo: am, split, solo, title: solo ? w.n : split ? `${am} ${w.t}` : w.t, all: [], leg: [] });
       const c = cards.get(key); c.all.push(w); if (solo || !isExotic(w)) c.leg.push(w);
     }
-    typeCards.length = 0;
-    // Types with only exotics get no card; their exotics are in the Exotics section below.
-    for (const c of [...cards.values()].filter((c) => c.leg.length).sort((a, b) => a.solo - b.solo || a.title.localeCompare(b.title))) { c.i = typeCards.push(c) - 1; c.sub = ""; (groups[c.ammo] ??= []).push(c); }
-    const ammoSections = [...AMMO_ORDER, ...Object.keys(groups).filter((k) => !AMMO_ORDER.includes(k))].filter((k) => groups[k]).map((k) =>
-      subsec("w-ammo-" + k, `${esc(k)} ammo`, `${groups[k].length} types`, `<div class="types">${groups[k].map((c) => `<article class="tcard" id="tc${c.i}">${typeCardBody(c)}</article>`).join("")}</div>`)).join("");
+    // Types with only exotics get no card; their exotics are under Exotics.
+    const types = [...cards.values()].filter((c) => c.leg.length).sort((a, b) => a.solo - b.solo || a.title.localeCompare(b.title));
+    const ammoOf = (c) => (AMMO_ORDER.includes(c.ammo) ? AMMO_ORDER.indexOf(c.ammo) : 9);
+    types.sort((a, b) => ammoOf(a) - ammoOf(b));
     const exotics = DATA.weapons.filter(isExotic).sort(by((w) => w.sc));
     const exBySlot = {};
     for (const w of exotics) (exBySlot[w.s] ??= []).push(w);
     const exItem = (w) => `<button class="exitem" data-w="${w.id}">${img(w.ic)}<div style="min-width:0"><div class="nm">${esc(w.n)}</div><div class="sm">${esc(w.t)} · <span class="el" style="color:var(--${esc(w.e)})"><i></i><span>${esc(w.e)}</span></span></div></div><div style="display:flex;gap:8px;align-items:center">${tierBadge(w)}<b class="num" style="font:700 16px var(--display)">${w.sc}</b></div></button>`;
-    $("#p-weapons").innerHTML =
-      sec("w-types", "Legendary highlights by type", "Top three of every weapon type. Pick a frame or element to see the best in that sub-category.",
-        `<div class="cardsize"><span class="label">Card size</span><div class="seg" role="group" aria-label="Card size" id="wsize"><button data-size="big" aria-pressed="${bigCards}">Large</button><button data-size="small" aria-pressed="${!bigCards}">Compact</button></div></div>` + ammoSections, { n: typeCards.length }) +
-      sec("w-exotics", '<span style="color:var(--gold)">Exotics</span>', `Your best five exotics per slot, out of ${exotics.length}.`,
-        ["Kinetic", "Energy", "Power"].filter((s) => exBySlot[s]).map((s) => subsec("w-ex-" + s, s, `best 5 of ${exBySlot[s].length}`, `<div class="exotics">${exBySlot[s].slice(0, 5).map(exItem).join("")}</div>`)).join("") +
-        `<div style="margin-top:16px"><button class="btn" data-set="w" data-view="exotics">See all ${exotics.length} exotics in the full list →</button></div>`, { n: exotics.length, tone: "gold" }) +
-      sec("w-chase", "Chase Weapons", `The best weapons you still need, from every weapon rated by ${esc(SOURCE_NAMES)}, with the next best in each category.`, '<div class="chase" id="chase"></div>', { n: CHASE.filter(CH_SHOW.up[1]).length, tone: "gold" });
+    const AMMOS = [["all", "All", types.length], ...AMMO_ORDER.map((k) => [k, k, types.filter((c) => c.ammo === k).length]), ["exotic", "Exotics", exotics.length]].filter(([k, , n]) => n || k === "all");
+    if (!AMMOS.some(([k]) => k === wr.ammo)) wr.ammo = "all";
+    $("#p-weapons").innerHTML = `<div class="pagebar"><div class="seg" role="group" aria-label="Weapon report" id="wview"><button data-v="report">Weapon Report</button><button data-v="chase">Chase Weapons <span class="num" id="chcount"></span></button></div></div>
+      <div id="wreport" style="display:grid;gap:18px"><div class="pagebar"><div class="seg" role="group" aria-label="Ammo" id="wammo">${AMMOS.map(([k, l, n]) => `<button data-a="${k}">${l}<span class="num">${n}</span></button>`).join("")}</div></div><div id="wbody"></div></div>
+      <div id="wchase"><div class="chase" id="chase"></div></div>`;
     drawChase(true);
-    $("#p-weapons").classList.toggle("cards-big", bigCards);
-    $("#wsize").onclick = (e) => {
-      const b = e.target.closest("button"); if (!b) return;
-      bigCards = b.dataset.size === "big"; store.set("vr-cards", bigCards ? "big" : "small");
-      $$("#wsize button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      $("#p-weapons").classList.toggle("cards-big", bigCards);
+    const drawReport = () => {
+      $$("#wammo button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.a === wr.ammo)));
+      $("#wbody").innerHTML = wr.ammo === "exotic"
+        ? `<p class="small muted" style="margin-bottom:12px">Your best five exotics per slot, out of ${exotics.length}.</p>` + ["Kinetic", "Energy", "Power"].filter((s) => exBySlot[s]).map((s) => `<h3 class="chh">${s} <span class="small muted">best 5 of ${exBySlot[s].length}</span></h3><div class="exotics">${exBySlot[s].slice(0, 5).map(exItem).join("")}</div>`).join("") + `<div style="margin-top:16px"><button class="btn" data-set="w" data-view="exotics">See all ${exotics.length} exotics in the full list →</button></div>`
+        : `<div class="types">${types.filter((c) => wr.ammo === "all" || c.ammo === wr.ammo).map((c) => `<article class="tcard">${typeCardBody(c)}</article>`).join("")}</div>`;
     };
-    $("#p-weapons").onclick = (e) => {
-      const b = e.target.closest("[data-sub]"); if (!b) return;
-      e.stopPropagation();
-      const c = typeCards[b.dataset.card]; c.sub = b.dataset.sub;
-      $(`#tc${c.i}`).innerHTML = typeCardBody(c);
+    const drawView = () => {
+      $$("#wview button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === wr.view)));
+      $("#wreport").hidden = wr.view !== "report"; $("#wchase").hidden = wr.view !== "chase";
     };
+    $("#chcount").textContent = CHASE.filter(CH_SHOW.up[1]).length;
+    $("#wview").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; wr.view = b.dataset.v; store.set("vr-wview", wr.view); drawView(); };
+    $("#wammo").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; wr.ammo = b.dataset.a; store.set("vr-wammo", wr.ammo); drawReport(); };
+    drawView(); drawReport();
   };
+  /** A weapon type: your best three (exotics compete on score like everything else), the first with its perks. */
   function typeCardBody(c) {
-    const count = (f) => { const m = {}; for (const w of c.leg) { const k = f(w); if (k) m[k] = (m[k] || 0) + 1; } return Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
-    const frames = count(frameOf), els = count((w) => w.e);
-    const [kind, val] = c.sub ? c.sub.split(":") : ["", ""];
-    const match = (w) => !kind || (kind === "f" ? frameOf(w) : w.e) === val;
     const seen = new Set();
-    const rank = (ws) => ws.filter(match).sort(by((w) => w.sc)).filter((w) => c.solo || (!seen.has(w.n) && seen.add(w.n)));
-    // Exotics compete for the top three on score like everything else.
-    const best = rank(c.solo ? c.leg : c.all).slice(0, 3);
+    const best = (c.solo ? c.leg : c.all).slice().sort(by((w) => w.sc)).filter((w) => c.solo || (!seen.has(w.n) && seen.add(w.n))).slice(0, 3);
     const keep = c.leg.filter((w) => w.v === "keep").length;
-    const chip = (sub, label, n) => `<button class="subchip" data-card="${c.i}" data-sub="${esc(sub)}" aria-pressed="${c.sub === sub}"${sub.startsWith("e:") ? ` style="--dot:var(--${esc(label)})"` : ""}>${sub.startsWith("e:") ? "<i></i>" : ""}${esc(label)}${n ? `<span>${n}</span>` : ""}</button>`;
-    const subs = c.leg.length > 1 ? `<div class="subchips">${chip("", "All")}${frames.length > 1 ? frames.map(([f, n]) => chip("f:" + f, f, n)).join("") : ""}${els.length > 1 ? `<i class="subsep" aria-hidden="true"></i>${els.map(([e, n]) => chip("e:" + e, e, n)).join("")}` : ""}</div>` : "";
-    const exo = c.all.length - c.leg.length;
-    // Banner: a screenshot from this type when one exists, otherwise the top pick's icon, blurred.
-    const withShot = [...best, ...c.all].find((w) => src(w.ss)), icon = src(best[0]?.ic);
-    const art = withShot ? `<div class="tc-art"><img src="${src(withShot.ss)}" alt="" loading="lazy" decoding="async"></div>` : icon ? `<div class="tc-art ic"><img src="${icon}" alt="" loading="lazy" decoding="async"></div>` : "";
-    return `${art}<header><h3>Best ${esc(c.title.endsWith("s") ? c.title : c.title + "s")}</h3><span class="small num">${c.solo ? `${c.leg.length} exotic` : `${c.leg.length} legendary${exo ? ` · ${exo} exotic` : ""}`} · ${keep} kept</span></header>${subs}
-      <div>${best.length ? best.map(mini).join("") : `<p class="small muted" style="padding:8px">${c.leg.length ? "None in this sub-category." : "You only own exotics of this type."}</p>`}</div>
+    return `<header><h3>Best ${esc(c.title.endsWith("s") ? c.title : c.title + "s")}</h3><span class="small num">${c.all.length} owned · ${keep} kept</span></header>
+      <div>${best.map(mini).join("")}</div>
       ${c.solo ? "" : `<button class="linkbtn" data-set="w" data-view="type:${esc(c.type)}${c.split ? "|" + esc(c.ammo) : ""}">See all ${c.all.length}, best first →</button>`}`;
   }
 
@@ -2721,13 +2684,33 @@ function vrMain() {
   /** A row on the list. Inside a category (cat), what every row shares is left out. */
   const chRow = (c, n = c.place, cat = false) => `<div class="chrow"><button type="button" class="lootrow" ${chOpen(c)}><span class="num chn">${n}</span>${img(c.ic)}<span style="min-width:0"><span class="nm">${esc(c.n)}</span><span class="sm">${cat && !isExotic(c) ? esc(frameOf(c)) : `${esc(typeLine(c))} · ${elDot(c.e)}`} · ${esc(fromOf(c).join(", "))}</span></span>${c.own || c.hid ? chState(c) : "<span></span>"}${tierBadge(c)}</button>${hideBtn(c)}</div>`;
   const chWhy = (c) => (c.own ? `You own it. Your best copy scores ${c.own.sc}.` : !c.mine ? "You own nothing rated in this category." : c.up ? `Beats your best, ${c.mine.n} (${c.mine.tier} tier).` : `Your ${c.mine.n} (${c.mine.tier} tier) is rated as high or higher.`);
-  const chLead = (c) => `<div class="chlead"><button type="button" class="chtop" ${chOpen(c)}><span class="ico${isExotic(c) ? " exotic" : ""}">${img(c.ic)}${tierBadge(c)}</span><span style="min-width:0"><span class="nm">${esc(c.n)}</span><span class="sm">${esc(typeLine(c))} · ${elDot(c.e)}</span><span class="sm chfrom">${esc(fromOf(c).join(", "))}</span></span></button>${c.own ? chState(c) : ""}${hideBtn(c)}</div>
-    <p class="small muted">${esc(chWhy(c))}</p>${recPerks(c, ["perk1", "perk2"], 3)}`;
-  /** One category: the weapon to chase, then how the rest of the category ranks. */
+  /** How to get a weapon, in plain words: what kind of place, which one, and what to do there. */
+  const howTo = (c) => {
+    const { activity, bungie, sheet } = c.src, rad = activity && (DATA.rads || []).find((r) => r.key === activity.key);
+    if (activity) return { kind: rad?.kind === "dungeon" ? "Dungeon" : "Raid", place: activity.name, text: "Drops from clearing its encounters.", warn: "", rad: rad ? activity.key : "" };
+    const all = `${bungie || ""} ${sheet || ""}`, tag = sheet && sheet !== "?" ? sheet.split(/,\s*/)[0] : "", quoted = bungie?.match(/"([^"]+)"/)?.[1], sentence = (bungie || "").length > 36;
+    const kind = c.r === "Exotic" ? "Exotic" : /\braid\b/i.test(all) ? "Raid" : /dungeon/i.test(all) ? "Dungeon" : /crucible|iron banner|trials/i.test(all) ? "PvP" : /rank-up|packages|x[uû]r|banshee/i.test(all) ? "Vendor" : "Activity";
+    const place = quoted || (sentence ? tag || bungie : bungie || tag);
+    // Nothing here says what is playable today, so only what the text itself shows is flagged: unlisted raids, past seasons, yearly events.
+    const warn = !place ? "No source is listed. It may no longer drop." : /pre-order|deluxe|bonus/i.test(all) ? "A bonus from a past edition. It can't be earned now." : /festival of the lost|dawning|solstice|guardian games/i.test(all) ? "Only drops during this yearly event." : /season of|episode|season pass|rewards pass/i.test(all) ? "From a past season. It may no longer be earnable." : kind === "Raid" || kind === "Dungeon" ? "Not in your R&Ds list, so it may be retired. Check in game." : "";
+    return { kind, place: place || "No known source", text: place && sentence && !quoted && place !== bungie ? bungie : "", warn, rad: "" };
+  };
+  const goRad = (h) => (h.rad ? `<button type="button" class="go" data-rad="${esc(h.rad)}">See it in R&amp;Ds →</button>` : "") + (h.warn ? `<span class="chwarn">${esc(h.warn)}</span>` : "");
+  const chHero = (c) => `<div class="chlead"><button type="button" class="chtop" ${chOpen(c)}><span class="ico${isExotic(c) ? " exotic" : ""}">${img(c.ic)}${tierBadge(c)}</span><span style="min-width:0"><span class="nm">${esc(c.n)}</span><span class="sm">${esc(typeLine(c))} · ${elDot(c.e)}</span></span></button>${c.own ? chState(c) : ""}${hideBtn(c)}</div>`;
+  const chWhat = (lead, rest) => {
+    const over = rest.filter((c) => c.place < lead.place);
+    return `<p class="small muted">${esc(chWhy(lead))}${over.length ? ` Rated higher: ${over.map((c) => `${esc(c.n)} (${c.own ? "yours" : c.hid ? "hidden" : "not owned"})`).join(", ")}.` : ""}</p>`;
+  };
+  const chNext = (lead, rest, open) => {
+    const next = rest.filter((c) => c.place > lead.place);
+    return next.length ? `<details class="chnext"${open ? " open" : ""}><summary>Next best <span class="num">${next.length}</span></summary>${next.map((c) => chRow(c, c.place, true)).join("")}</details>` : "";
+  };
+  /** One category: the weapon to chase, where to get it, then how the rest of the category ranks. */
   const chCard = (lead, rest) => {
-    const over = rest.filter((c) => c.place < lead.place), next = rest.filter((c) => c.place > lead.place);
-    return `<article class="chcard" style="--elc:var(--${isExotic(lead) ? "exotic" : esc(lead.e)})"><h3>${esc(lead.cat)}</h3>${over.length ? `<p class="small muted">Rated higher: ${over.map((c) => `${esc(c.n)} (${c.own ? "yours" : c.hid ? "hidden" : "not owned"})`).join(", ")}</p>` : ""}${chLead(lead)}
-      ${next.length ? `<h4>Next best</h4><div>${next.slice(0, 3).map((c) => chRow(c, c.place, true)).join("")}</div>${next.length > 3 ? `<details><summary>Show the other ${next.length - 3}</summary>${next.slice(3).map((c) => chRow(c, c.place, true)).join("")}</details>` : ""}` : ""}</article>`;
+    const h = howTo(lead), style = `--elc:var(--${isExotic(lead) ? "exotic" : esc(lead.e)})`;
+    const head = `<h3>${esc(lead.cat)}</h3>`;
+    return `<article class="chcard" style="${style}"><div class="chget"><div><span class="chkind">${h.kind}</span><b>${esc(h.place)}</b></div>${h.text ? `<p>${esc(h.text)}</p>` : ""}${goRad(h)}</div>
+      ${head}${chHero(lead)}${chWhat(lead, rest)}${recPerks(lead, ["perk1", "perk2"], 3)}${chNext(lead, rest)}</article>`;
   };
   function drawChase(full) {
     const box = $("#chase"); if (!box) return;
@@ -2816,7 +2799,7 @@ function vrMain() {
     if (on) CH_HIDDEN.add(n);
     store.set("vr-chase-hidden", JSON.stringify([...CH_HIDDEN]));
     chaseRank(CHASE, CH_HIDDEN); drawChase();
-    const badge = $('[data-sec="w-chase"] > summary .badge'); if (badge) badge.textContent = CHASE.filter(CH_SHOW.up[1]).length;
+    const badge = $("#chcount"); if (badge) badge.textContent = CHASE.filter(CH_SHOW.up[1]).length;
     if (drawer.contains(h)) openChase(RATED.get($("#dp-title").textContent)?.n || n);
     toast(on ? `${n} is hidden.` : `${n} is back on the list.`);
     if (on) $("#toast").insertAdjacentHTML("beforeend", ` <button type="button" class="btn" data-chhide="${esc(n)}">Undo</button>`);
