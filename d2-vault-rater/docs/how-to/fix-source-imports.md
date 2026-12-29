@@ -9,9 +9,9 @@ Sources refresh by themselves after a day ([src/pipeline.ts:61](../../src/pipeli
 
 ## A weapon in a rating source isn't recognised
 
-Rows are matched to the manifest by the item they link to, then by name, ignoring Adept-style suffixes, case and punctuation ([src/sources/ratings.ts:89](../../src/sources/ratings.ts#L89)). Rows that match nothing are reported: `refresh_sources` returns the first 40 and the count ([src/server.ts:153](../../src/server.ts#L153)); the CLI's `refresh` prints the list ([src/pipeline.ts:48](../../src/pipeline.ts#L48)).
+Rows are matched to the manifest by the item they link to, then by name, ignoring Adept-style suffixes, case and punctuation ([src/sources/ratings.ts:91](../../src/sources/ratings.ts#L91)). Rows that match nothing are reported: `refresh_sources` returns the first 40 and the count ([src/server.ts:153](../../src/server.ts#L153)); the CLI's `refresh` prints the list ([src/pipeline.ts:48](../../src/pipeline.ts#L48)).
 
-Map a source's name to the game's name in `~/.d2-vault-rater/sources/aliases.json` ([src/sources/ratings.ts:91](../../src/sources/ratings.ts#L91)):
+Map a source's name to the game's name in `~/.d2-vault-rater/sources/aliases.json` ([src/sources/ratings.ts:93](../../src/sources/ratings.ts#L93)):
 
 ```json
 { "Name On The Sheet": "Name In Game" }
@@ -31,7 +31,7 @@ The `gid` is the number after `#gid=` in the tab's URL. A tab is used only if it
 
 ## A source's document can't be read
 
-Each source is read on its own ([src/sources/ratings.ts:111](../../src/sources/ratings.ts#L111)). When one can't be read, or no weapons are found in it, its last import is kept; with no earlier import, the copy shipped with the app is used ([src/sources/ratings.ts:126-133](../../src/sources/ratings.ts#L126-L133)). That goes for the local app and the web app alike. Settings shows which sources are on; see [Add a weapon rating source](add-a-rating-source.md) for how the shipped copies are made.
+Each source is read on its own ([src/sources/ratings.ts:113](../../src/sources/ratings.ts#L113)). When one can't be read, or no weapons are found in it, its last import is kept; with no earlier import, the copy shipped with the app is used ([src/sources/ratings.ts:128-135](../../src/sources/ratings.ts#L128-L135)). That goes for the local app and the web app alike. Settings shows which sources are on; see [Add a weapon rating source](add-a-rating-source.md) for how the shipped copies are made.
 
 ## Armor sets or raid loot are missing
 

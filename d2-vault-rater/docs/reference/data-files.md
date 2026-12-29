@@ -12,8 +12,8 @@ Everything lives in one folder, `~/.d2-vault-rater` unless `VAULT_RATER_HOME` sa
 | `dim-app.json` | The DIM API key registered for the rater | [src/dim/sync.ts:14](../../src/dim/sync.ts#L14) |
 | `dim-token.json` | DIM Sync access token and expiry | [src/dim/sync.ts:15](../../src/dim/sync.ts#L15) |
 | `manifest/<version>/<table>.lite.json` | Manifest tables cut down to the fields the rater reads, one folder per game version. The item table is `.lite.v2.json`, named for its strip format, so an older cache without perk icons is rebuilt (a full `<table>.json` from older versions is stripped once and can be deleted). `DestinyRecordDefinition.lite.json` keeps only the exotic catalyst records (name, icon, unlock text, source) | [src/bungie/tables.ts:11-25](../../src/bungie/tables.ts#L11-L25), [src/bungie/manifest.ts:29-33](../../src/bungie/manifest.ts#L29-L33), [src/sources/activities.ts:87-93](../../src/sources/activities.ts#L87-L93) |
-| `sources/<source>.json` | Each weapon rating source's last import (`aegis`, `space-monkey`), with matched item hashes | [src/sources/ratings.ts:64](../../src/sources/ratings.ts#L64) |
-| `sources/aliases.json` | Your own `{"Name in the source": "Manifest name"}` fixes, read on import | [src/sources/ratings.ts:91](../../src/sources/ratings.ts#L91) |
+| `sources/<source>.json` | Each weapon rating source's last import (`aegis`, `space-monkey`), with matched item hashes | [src/sources/ratings.ts:66](../../src/sources/ratings.ts#L66) |
+| `sources/aliases.json` | Your own `{"Name in the source": "Manifest name"}` fixes, read on import | [src/sources/ratings.ts:93](../../src/sources/ratings.ts#L93) |
 | `sources/wishlists.json` | Parsed wishlist rolls, without notes | [src/sources/wishlist.ts:21](../../src/sources/wishlist.ts#L21) |
 | `sources/armor-sets.json` | Armor set bonuses with Aegis's tiers | [src/sources/armorSets.ts:41](../../src/sources/armorSets.ts#L41) |
 | `sources/activities.json` | Raid and dungeon loot | [src/sources/activities.ts:79](../../src/sources/activities.ts#L79) |

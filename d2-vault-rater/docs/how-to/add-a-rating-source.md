@@ -4,7 +4,7 @@ Weapon ratings come from a list of sources that are merged into one rating (see 
 
 ## Switch a source on or off
 
-Open Settings on the page and tick the sources that count under the weapon rating heading, or set `"sources": { "space-monkey": false }` in `settings.json` ([src/rating/settings.ts:104](../../src/rating/settings.ts#L104)). Any mix works. With every one off, all of them count ([src/sources/ratings.ts:74](../../src/sources/ratings.ts#L74)).
+Open Settings on the page and tick the sources that count under the weapon rating heading, or set `"sources": { "space-monkey": false }` in `settings.json` ([src/rating/settings.ts:104](../../src/rating/settings.ts#L104)). Any mix works. With every one off, all of them count ([src/sources/ratings.ts:76](../../src/sources/ratings.ts#L76)).
 
 ## Change a Space Monkey tier
 

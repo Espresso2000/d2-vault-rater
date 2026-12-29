@@ -31,6 +31,7 @@ test("merged weapons keep every source's perks once, and rank within their type"
   ]);
   const by = Object.fromEntries(weapons.map((w) => [w.name, w]));
   assert.deepEqual(by.X.recommended.perk1, ["Rampage", "Outlaw", "Frenzy"]);
+  assert.deepEqual(by.X.by.map((o) => [o.id, o.picks]), [["a", ["Rampage", "Outlaw"]], ["b", ["outlaw", "Frenzy"]]], "each source's own picks are kept");
   assert.deepEqual([by.X.points, by.X.rank], [105, 1]);
   assert.deepEqual([by.Y.rank, by.Z.rank], [2, 2], "equal points share a place");
 });

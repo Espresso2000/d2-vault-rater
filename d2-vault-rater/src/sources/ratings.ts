@@ -34,6 +34,8 @@ export interface Opinion {
   season: string;
   notes: string;
   summary?: string;
+  /** Every perk and masterwork this source recommends. */
+  picks: string[];
 }
 
 /** A weapon as every source that counts sees it together. */
@@ -184,7 +186,7 @@ export function mergeRatings(sources: { id: string; label: string; weapons: Sour
       rank: 0,
       recommended,
       tags: [...new Set(rows.flatMap((r) => r.w.tags ?? []))],
-      by: rows.map(({ s, w }) => ({ id: s.id, label: s.label, tier: w.tier, grade: w.grade, rank: w.rank, tab: w.tab, season: w.season, notes: w.notes, summary: w.summary })),
+      by: rows.map(({ s, w }) => ({ id: s.id, label: s.label, tier: w.tier, grade: w.grade, rank: w.rank, tab: w.tab, season: w.season, notes: w.notes, summary: w.summary, picks: COLUMNS.flatMap((c) => w.recommended[c]) })),
     };
   });
   for (const list of groupBy(weapons, (w) => w.type).values()) {
